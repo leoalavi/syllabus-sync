@@ -793,6 +793,7 @@
   "deleteNotification": "Usuń powiadomienie",
   "notificationLoadError": "Nie udało się załadować powiadomień",
   "retry": "Spróbuj ponownie",
+  "dataLoadFailed": "Nie udało się wczytać części Twoich danych, więc to, co widzisz, może być niepełne lub nieaktualne.",
   "signOut": "Wyloguj się",
   "switchToLight": "Przełącz na tryb oświetlenia",
   "switchToDark": "Przełącz na tryb ciemny",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Rejestracja nie powiodła się",
   "opensInNewTab": " (otwiera się w nowej karcie)",
   "loadingEvents": "Ładowanie wydarzeń",
+  "independenceNotice": "{{appName}} jest rozwijany niezależnie i nie jest oficjalnie powiązany z {{university}}, popierany ani prowadzony przez tę instytucję.",
+  "academicDatesNotice": "Najważniejsze daty pochodzą z opublikowanego kalendarza akademickiego {{university}} i mogą ulec zmianie. Zanim zaczniesz polegać na dacie, zawsze sprawdź oficjalny kalendarz.",
+  "handbookLinkNotice": "Aktualne informacje o przedmiocie znajdziesz w oficjalnym Course Handbook",
+  "previousWeek": "Poprzedni tydzień",
+  "nextWeek": "Następny tydzień",
+  "timeRange": "Zakres czasu",
   "deadlines": "Terminy",
   "heroSection": "Sekcja Hero"
 }

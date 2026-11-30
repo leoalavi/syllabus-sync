@@ -4,11 +4,11 @@ import { APP_CONFIG } from '@/lib/config';
 import TermsClient from './terms-client';
 
 export const metadata: Metadata = {
-  title: `Terms of Service — ${APP_CONFIG.name}`,
-  description: `Read the Terms of Service for ${APP_CONFIG.name}. Understand your rights and responsibilities when using our platform.`,
+  title: `Terms of Use — ${APP_CONFIG.name}`,
+  description: 'Terms of use for Syllabus Sync, Sylla and Campus Navigation.',
   openGraph: {
-    title: `Terms of Service — ${APP_CONFIG.name}`,
-    description: `Read the Terms of Service for ${APP_CONFIG.name}.`,
+    title: `Terms of Use — ${APP_CONFIG.name}`,
+    description: 'Terms of use for Syllabus Sync, Sylla and Campus Navigation.',
     type: 'website',
   },
 };

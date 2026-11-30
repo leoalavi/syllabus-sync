@@ -85,8 +85,16 @@ function makeSupabaseClient(options: {
 }
 
 function makeAdminClient(deleteError: { message: string } | null = null) {
+  // Storage holds two avatars the first time it is listed, then nothing.
+  const list = vi
+    .fn()
+    .mockResolvedValueOnce({ data: [{ name: 'a.png' }, { name: 'b.jpg' }], error: null })
+    .mockResolvedValue({ data: [], error: null });
+  const remove = vi.fn().mockResolvedValue({ data: [], error: null });
+  const from = vi.fn().mockReturnValue({ list, remove });
   return {
     auth: { admin: { deleteUser: vi.fn().mockResolvedValue({ error: deleteError }) } },
+    storage: { from, list, remove },
   };
 }
 
@@ -227,5 +235,39 @@ describe('DELETE /api/account', () => {
     const response = await DELETE(deleteRequest({ password: 'correct-horse' }));
 
     expect(response.status).toBe(500);
+  });
+
+  it("removes the student's profile photos from public storage after deleting the account", async () => {
+    const admin = makeAdminClient();
+    createServerClientMock.mockResolvedValue(makeSupabaseClient({}));
+    createAdminClientMock.mockReturnValue(admin);
+
+    const response = await DELETE(deleteRequest({ password: 'correct-horse' }));
+
+    expect(response.status).toBe(200);
+    expect(admin.storage.from).toHaveBeenCalledWith('avatars');
+    expect(admin.storage.list).toHaveBeenCalledWith(USER_ID, { limit: 100 });
+    expect(admin.storage.remove).toHaveBeenCalledWith([`${USER_ID}/a.png`, `${USER_ID}/b.jpg`]);
+  });
+
+  it('does not touch storage when the account deletion fails', async () => {
+    const admin = makeAdminClient({ message: 'boom' });
+    createServerClientMock.mockResolvedValue(makeSupabaseClient({}));
+    createAdminClientMock.mockReturnValue(admin);
+
+    await DELETE(deleteRequest({ password: 'correct-horse' }));
+
+    expect(admin.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('still reports success when photo cleanup fails, because the account is already gone', async () => {
+    const admin = makeAdminClient();
+    admin.storage.remove.mockResolvedValue({ data: null, error: { message: 'storage down' } });
+    createServerClientMock.mockResolvedValue(makeSupabaseClient({}));
+    createAdminClientMock.mockReturnValue(admin);
+
+    const response = await DELETE(deleteRequest({ password: 'correct-horse' }));
+
+    expect(response.status).toBe(200);
   });
 });

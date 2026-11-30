@@ -793,6 +793,7 @@
   "deleteNotification": "Elimina notifica",
   "notificationLoadError": "Impossibile caricare le notifiche",
   "retry": "Riprova",
+  "dataLoadFailed": "Non è stato possibile caricare alcuni dei tuoi dati, quindi ciò che vedi potrebbe essere incompleto o non aggiornato.",
   "signOut": "Esci",
   "switchToLight": "Passa alla modalità chiara",
   "switchToDark": "Passa alla modalità scura",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Registrazione fallita",
   "opensInNewTab": " (si apre in una nuova scheda)",
   "loadingEvents": "Caricamento eventi",
+  "independenceNotice": "{{appName}} è sviluppato in modo indipendente e non è ufficialmente affiliato, approvato o gestito da {{university}}.",
+  "academicDatesNotice": "Le date principali provengono dal calendario accademico pubblicato da {{university}} e possono cambiare. Controlla sempre il calendario ufficiale prima di fare affidamento su una data.",
+  "handbookLinkNotice": "Consulta il Course Handbook ufficiale per i dettagli aggiornati dell’unità",
+  "previousWeek": "Settimana precedente",
+  "nextWeek": "Settimana successiva",
+  "timeRange": "Intervallo di tempo",
   "deadlines": "Scadenze",
   "heroSection": "Sezione Hero"
 }

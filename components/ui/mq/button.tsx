@@ -13,7 +13,7 @@ const buttonVariants = cva(
         secondary:
           'bg-mq-button-secondary text-mq-content border border-mq-border hover:bg-mq-red hover:border-mq-red hover:text-white hover:shadow-mq-sm hover:-translate-y-0.5 active:scale-[0.98]',
         destructive:
-          'bg-mq-error text-white shadow-mq-sm hover:bg-mq-error/90 hover:shadow-mq hover:-translate-y-0.5 active:scale-[0.98]',
+          'bg-mq-error-solid text-white shadow-mq-sm hover:bg-mq-error-solid/90 hover:shadow-mq hover:-translate-y-0.5 active:scale-[0.98]',
         outline:
           'border border-mq-border bg-transparent text-mq-content hover:bg-mq-red hover:border-mq-red hover:text-white hover:shadow-mq-sm hover:-translate-y-0.5 active:scale-[0.98]',
         ghost:

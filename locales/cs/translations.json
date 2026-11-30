@@ -793,6 +793,7 @@
   "deleteNotification": "Smazat oznámení",
   "notificationLoadError": "Oznámení se nepodařilo načíst",
   "retry": "Zkuste to znovu",
+  "dataLoadFailed": "Některá vaše data se nepodařilo načíst, takže to, co vidíte, může být neúplné nebo zastaralé.",
   "signOut": "Odhlásit se",
   "switchToLight": "Přepněte do světelného režimu",
   "switchToDark": "Přepněte do tmavého režimu",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Registrace se nezdařila",
   "opensInNewTab": " (otevře se v nové kartě)",
   "loadingEvents": "Načítání událostí",
+  "independenceNotice": "{{appName}} je vyvíjen nezávisle. Není oficiálně spojen s institucí {{university}}, není jí podporován ani provozován.",
+  "academicDatesNotice": "Důležitá data pocházejí ze zveřejněného akademického kalendáře instituce {{university}} a mohou se změnit. Než se na datum spolehnete, vždy si ho ověřte v oficiálním kalendáři.",
+  "handbookLinkNotice": "Aktuální informace o předmětu najdete v oficiální příručce Course Handbook",
+  "previousWeek": "Předchozí týden",
+  "nextWeek": "Další týden",
+  "timeRange": "Časové období",
   "deadlines": "Termíny",
   "heroSection": "Hero Section"
 }

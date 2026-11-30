@@ -6,6 +6,7 @@ import { Calendar, Clock, MapPin, Plus, Check, Navigation, Loader2 } from 'lucid
 import { Button } from '@/components/ui/mq/button';
 import { Badge } from '@/components/ui/mq/badge';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTENT_PASSTHROUGH } from '@/components/ui/card-overlay-button';
 import { PublicEvent } from '@/lib/types/publicEvents';
 import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import { MagicCard } from '@/components/ui/MagicCard';
@@ -87,14 +88,11 @@ export const PublicEventCard = memo(
         <article
           className={cn(
             'group relative flex flex-col h-full bg-mq-card-background rounded-2xl border transition-all duration-300',
-            'border-mq-border hover:border-mq-primary/40 hover:shadow-xl hover:shadow-mq-primary/10 cursor-pointer',
+            'border-mq-border hover:border-mq-primary/40 hover:shadow-xl hover:shadow-mq-primary/10',
             'overflow-hidden',
           )}
-          onClick={onClick}
-          onKeyDown={(e) => e.key === 'Enter' && onClick()}
-          role="button"
-          tabIndex={0}
         >
+          <CardOverlayButton label={t('viewEventAria', { title: event.title })} onClick={onClick} />
           {/* Gradient Background Overlay */}
           <div
             className={cn(
@@ -104,10 +102,16 @@ export const PublicEventCard = memo(
           />
 
           {/* Category Strip */}
-          <div className={cn('h-1.5 rounded-t-2xl relative z-10', categoryStyle.bg)} />
+          <div
+            className={cn(
+              'h-1.5 rounded-t-2xl relative z-10',
+              CARD_CONTENT_PASSTHROUGH,
+              categoryStyle.bg,
+            )}
+          />
 
           {/* Content */}
-          <div className="p-5 flex-1 flex flex-col relative z-10">
+          <div className={cn('p-5 flex-1 flex flex-col relative z-10', CARD_CONTENT_PASSTHROUGH)}>
             {/* Header: Category + Icon */}
             <div className="flex items-start justify-between gap-3 mb-3">
               <Badge
@@ -173,7 +177,12 @@ export const PublicEventCard = memo(
           </div>
 
           {/* Actions */}
-          <div className="p-4 border-t border-mq-border bg-mq-background-secondary/50 backdrop-blur-sm rounded-b-2xl flex gap-2 relative z-10">
+          <div
+            className={cn(
+              'p-4 border-t border-mq-border bg-mq-background-secondary/50 backdrop-blur-sm rounded-b-2xl flex gap-2 relative z-10',
+              CARD_CONTENT_PASSTHROUGH,
+            )}
+          >
             <Button
               variant={isAdded ? 'primary' : 'outline'}
               size="sm"

@@ -1,7 +1,7 @@
 {
-  "name": "Syllabus Sync - Macquarie University",
+  "name": "Syllabus Sync",
   "short_name": "Syllabus Sync",
-  "description": "Your intelligent campus companion for managing academic schedules, deadlines, and campus navigation at Macquarie University",
+  "description": "An independent student platform for academic planning, deadlines and campus life. Not affiliated with any university.",
   "start_url": "/home",
   "scope": "/",
   "display": "standalone",

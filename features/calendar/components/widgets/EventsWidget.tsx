@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/mq/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/mq/card';
 import { MagicCard } from '@/components/ui/MagicCard';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { useEventsStore } from '@/lib/store/eventsStore';
 import { Event } from '@/lib/types';
 import ItemActionButtons from '@/features/calendar/components/ItemActionButtons';
@@ -63,13 +64,6 @@ export default function EventsWidget({
       hour: 'numeric',
       minute: '2-digit',
     });
-
-  const handleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
 
   return (
     <MagicCard
@@ -147,7 +141,7 @@ export default function EventsWidget({
                     <div
                       key={event.id}
                       className={cn(
-                        'group flex items-center gap-3 p-2.5 rounded-md border-l-4 border border-mq-border bg-mq-background-secondary transition-all cursor-pointer hover:bg-mq-surface hover:shadow-sm',
+                        'group relative flex items-center gap-3 p-2.5 rounded-md border-l-4 border border-mq-border bg-mq-background-secondary transition-all hover:bg-mq-surface hover:shadow-sm',
                         isOverdue && 'opacity-70 bg-red-500/5',
                         isHighlighted && 'ring-2 ring-mq-primary ring-offset-1 animate-pulse',
                       )}
@@ -155,11 +149,11 @@ export default function EventsWidget({
                         borderLeftColor: eventColor,
                         borderLeftWidth: '4px',
                       }}
-                      onClick={() => onOpenEventDetail(event)}
-                      onKeyDown={(e) => handleKeyDown(e, () => onOpenEventDetail(event))}
-                      role="button"
-                      tabIndex={0}
                     >
+                      <CardOverlayButton
+                        label={t('viewLabel', { label: event.title })}
+                        onClick={() => onOpenEventDetail(event)}
+                      />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <h4
@@ -203,7 +197,7 @@ export default function EventsWidget({
                         onToggleNotification={() => toggleEventNotification(event.id)}
                         variant="compact"
                         stopPropagation
-                        className="action-buttons-auto"
+                        className={cn(CARD_CONTROL, 'action-buttons-auto')}
                       />
                     </div>
                   );

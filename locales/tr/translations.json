@@ -793,6 +793,7 @@
   "deleteNotification": "Bildirimi sil",
   "notificationLoadError": "Bildirimler yüklenemedi",
   "retry": "Yeniden dene",
+  "dataLoadFailed": "Verilerinizin bir kısmı yüklenemedi; gördükleriniz eksik veya güncel olmayabilir.",
   "signOut": "Çıkış Yap",
   "switchToLight": "Işık moduna geç",
   "switchToDark": "Karanlık moda geç",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Kayıt başarısız",
   "opensInNewTab": " (yeni sekmede açılır)",
   "loadingEvents": "Etkinlikler yükleniyor",
+  "independenceNotice": "{{appName}} bağımsız olarak geliştirilmektedir; {{university}} ile resmî bir bağlantısı yoktur, bu kurum tarafından onaylanmamış veya işletilmemektedir.",
+  "academicDatesNotice": "Önemli tarihler {{university}} tarafından yayımlanan akademik takvimden alınmıştır ve değişebilir. Bir tarihe güvenmeden önce her zaman resmî takvimi kontrol edin.",
+  "handbookLinkNotice": "Güncel birim bilgileri için resmî Course Handbook’a bakın",
+  "previousWeek": "Önceki hafta",
+  "nextWeek": "Sonraki hafta",
+  "timeRange": "Zaman aralığı",
   "deadlines": "Son Tarihler",
   "heroSection": "Kahraman Bölümü"
 }

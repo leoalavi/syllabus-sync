@@ -793,6 +793,7 @@
   "deleteNotification": "Hapus pemberitahuan",
   "notificationLoadError": "Gagal memuat notifikasi",
   "retry": "Coba lagi",
+  "dataLoadFailed": "Sebagian data Anda tidak dapat dimuat, jadi yang Anda lihat mungkin tidak lengkap atau sudah usang.",
   "signOut": "Keluar",
   "switchToLight": "Beralih ke mode terang",
   "switchToDark": "Beralih ke mode gelap",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Pendaftaran gagal",
   "opensInNewTab": " (terbuka di tab baru)",
   "loadingEvents": "Memuat acara",
+  "independenceNotice": "{{appName}} dikembangkan secara independen dan tidak berafiliasi secara resmi dengan, didukung oleh, atau dioperasikan oleh {{university}}.",
+  "academicDatesNotice": "Tanggal-tanggal penting diambil dari kalender akademik yang diterbitkan {{university}} dan dapat berubah. Selalu periksa kalender resmi sebelum mengandalkan suatu tanggal.",
+  "handbookLinkNotice": "Lihat Course Handbook resmi untuk detail unit terbaru",
+  "previousWeek": "Minggu sebelumnya",
+  "nextWeek": "Minggu berikutnya",
+  "timeRange": "Rentang waktu",
   "deadlines": "Tenggat Waktu",
   "heroSection": "Bagian Hero"
 }

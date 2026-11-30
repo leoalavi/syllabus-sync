@@ -188,8 +188,9 @@ describe('useWeather Hook', () => {
     };
 
     localStorageMock.getItem.mockImplementation((key) => {
-      const roundedLat = Math.round(region.lat * 10000) / 10000;
-      const roundedLon = Math.round(region.lon * 10000) / 10000;
+      // Coordinates are rounded to ~1 km (2 decimals) for privacy; see useWeather.ts.
+      const roundedLat = Math.round(region.lat * 100) / 100;
+      const roundedLon = Math.round(region.lon * 100) / 100;
       if (key === `mq-weather-cache-${roundedLat},${roundedLon}`) {
         return JSON.stringify({ timestamp: Date.now(), data: cachedData });
       }
@@ -236,5 +237,15 @@ describe('useWeather Hook', () => {
     expect(fetchMock).toHaveBeenCalled(); // Should fetch because cache is expired
     // The result will be the mocked fetch response (25 degrees), not the expired cache (20 degrees)
     expect(result.current.weatherData?.temp).toBe(25);
+  });
+});
+
+describe('useWeather privacy', () => {
+  it('sends only coordinates rounded to about 1 km to the weather API', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('components/layout/weather/useWeather.ts', 'utf8');
+    expect(src).toContain('Math.round(loc.lat * 100) / 100');
+    expect(src).toContain('/api/weather?lat=${roundedLat}&lon=${roundedLon}');
+    expect(src).not.toContain('/api/weather?lat=${loc.lat}');
   });
 });

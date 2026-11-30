@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { MapPin, Search, X, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { Input } from '@/components/ui/mq/input';
 import { Button } from '@/components/ui/mq/button';
 import { buildings, type Building } from '@/features/map/lib/buildings';
@@ -155,20 +156,17 @@ export default function BuildingAutocomplete({
         {selectedBuilding && !isOpen ? (
           <div
             className={cn(
-              'flex items-center gap-2 px-3 py-2 border rounded-md bg-mq-background',
+              'relative flex items-center gap-2 px-3 py-2 border rounded-md bg-mq-background',
               error ? 'border-red-500' : 'border-mq-border',
-              disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-mq-primary',
+              disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-mq-primary',
             )}
-            onClick={() => !disabled && setIsOpen(true)}
-            role="button"
-            tabIndex={disabled ? -1 : 0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (!disabled) setIsOpen(true);
-              }
-            }}
           >
+            {!disabled && (
+              <CardOverlayButton
+                label={`${t('building')}: ${selectedBuilding.name}`}
+                onClick={() => setIsOpen(true)}
+              />
+            )}
             <MapPin className="h-4 w-4 text-mq-content-secondary shrink-0" />
             <div className="flex-1 min-w-0">
               <span className="block text-sm font-medium truncate">{selectedBuilding.name}</span>
@@ -183,7 +181,8 @@ export default function BuildingAutocomplete({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0"
+                className={`${CARD_CONTROL} h-6 w-6 shrink-0`}
+                aria-label={t('clearSelection')}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();

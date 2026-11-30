@@ -793,6 +793,7 @@
   "deleteNotification": "Ta bort avisering",
   "notificationLoadError": "Det gick inte att läsa in aviseringar",
   "retry": "Försök igen",
+  "dataLoadFailed": "Vissa av dina data kunde inte läsas in, så det du ser kan vara ofullständigt eller inaktuellt.",
   "signOut": "Logga ut",
   "switchToLight": "Växla till ljusläge",
   "switchToDark": "Växla till mörkt läge",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Registreringen misslyckades",
   "opensInNewTab": " (öppnas i ny flik)",
   "loadingEvents": "Laddar händelser",
+  "independenceNotice": "{{appName}} utvecklas oberoende och är inte officiellt knutet till, godkänt av eller drivet av {{university}}.",
+  "academicDatesNotice": "Viktiga datum kommer från den publicerade akademiska kalendern för {{university}} och kan ändras. Kontrollera alltid den officiella kalendern innan du förlitar dig på ett datum.",
+  "handbookLinkNotice": "Se den officiella Course Handbook för aktuell information om kursen",
+  "previousWeek": "Föregående vecka",
+  "nextWeek": "Nästa vecka",
+  "timeRange": "Tidsintervall",
   "deadlines": "Deadlines",
   "heroSection": "Hero-sektion"
 }

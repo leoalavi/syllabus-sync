@@ -66,11 +66,16 @@
   // flipping this back to true.
   "workers_dev": false,
 
-  // The three cleanup jobs. cloudflare/worker.js forwards each schedule to its
-  // existing API route, which is why the live Worker reports both a `fetch` and
-  // a `scheduled` handler.
+  // Scheduled jobs. cloudflare/worker.js forwards each schedule to its API
+  // route, which is why the live Worker reports both a `fetch` and a
+  // `scheduled` handler. Keep this list in sync with CRON_ROUTES there
+  // (tests/cloudflare/cron-routes.test.ts checks it).
+  //   0/10/20 3 * * *  expired email codes, password resets, rate limits
+  //   30 3 * * *       data retention: audit logs 90 days, Sylla usage 45 days
+  //   */10 * * * *     push reminders (returns 503 until VAPID keys are set)
+  // Five triggers: within the Workers Free plan limit.
   "triggers": {
-    "crons": ["0 3 * * *", "10 3 * * *", "20 3 * * *"],
+    "crons": ["0 3 * * *", "10 3 * * *", "20 3 * * *", "30 3 * * *", "*/10 * * * *"],
   },
 
   // The custom domain (www.syllabus-sync.app) is attached to the Worker as a

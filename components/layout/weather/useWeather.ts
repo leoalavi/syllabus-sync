@@ -119,9 +119,11 @@ export const useWeather = () => {
       try {
         const loc = await getLocation();
 
-        // Check cache
-        const roundedLat = Math.round(loc.lat * 10000) / 10000;
-        const roundedLon = Math.round(loc.lon * 10000) / 10000;
+        // Weather only needs the area, not the student's exact position, so
+        // coordinates are rounded to 2 decimal places (about 1 km) before they
+        // leave the device or reach the weather providers. Also the cache key.
+        const roundedLat = Math.round(loc.lat * 100) / 100;
+        const roundedLon = Math.round(loc.lon * 100) / 100;
         const cacheKey = `${CACHE_KEY_PREFIX}${roundedLat},${roundedLon}`;
 
         if (!forceRefresh) {
@@ -142,7 +144,7 @@ export const useWeather = () => {
           } catch {}
         }
 
-        const response = await fetch(`/api/weather?lat=${loc.lat}&lon=${loc.lon}`, {
+        const response = await fetch(`/api/weather?lat=${roundedLat}&lon=${roundedLon}`, {
           signal: abortControllerRef.current.signal,
         });
 

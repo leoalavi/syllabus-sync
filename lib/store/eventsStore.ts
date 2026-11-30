@@ -15,6 +15,8 @@ let hasLoggedNetworkFallback = false;
 interface EventsState {
   events: Event[];
   isLoading: boolean;
+  /** True when the last load from the server failed (shown as a banner, never persisted). */
+  loadFailed: boolean;
   hasLoaded: boolean;
   loadEvents: () => Promise<void>;
   forceRefresh: () => Promise<void>;
@@ -69,6 +71,7 @@ export const useEventsStore = create<EventsState>()(
       events: [],
       isLoading: false,
       hasLoaded: false,
+      loadFailed: false,
 
       loadEvents: () => {
         if (get().hasLoaded) return Promise.resolve();
@@ -84,6 +87,7 @@ export const useEventsStore = create<EventsState>()(
             set({
               events: normalizedApi,
               hasLoaded: true,
+              loadFailed: false,
             });
           } catch (error) {
             // Check if this is an auth error
@@ -96,7 +100,7 @@ export const useEventsStore = create<EventsState>()(
             if (isAuthError) {
               // Auth failure: clear persisted data to prevent showing stale user data
               // Do NOT fall back to sample data - this causes "ghost" events
-              set({ events: [], hasLoaded: true });
+              set({ events: [], hasLoaded: true, loadFailed: false });
             } else {
               // Non-auth error: keep persisted data but mark as loaded
               // Do NOT fall back to sample data - this causes "ghost" events
@@ -107,7 +111,7 @@ export const useEventsStore = create<EventsState>()(
                 hasLoggedNetworkFallback = true;
                 console.warn('Events API unavailable; using persisted data fallback.');
               }
-              set({ hasLoaded: true });
+              set({ hasLoaded: true, loadFailed: true });
             }
           } finally {
             set({ isLoading: false });
@@ -119,16 +123,16 @@ export const useEventsStore = create<EventsState>()(
 
       // Force refresh from database - clears hasLoaded and reloads
       forceRefresh: async () => {
-        set({ isLoading: true, hasLoaded: false });
+        set({ isLoading: true, hasLoaded: false, loadFailed: false });
         try {
           const data = await apiRequest<Event[]>('/api/events', {
             noRetry: true,
           });
           const normalizedApi = data.map(normalizeEvent);
-          set({ events: normalizedApi, hasLoaded: true });
+          set({ events: normalizedApi, hasLoaded: true, loadFailed: false });
         } catch (error) {
           console.error('Failed to force refresh events:', error);
-          set({ hasLoaded: true });
+          set({ hasLoaded: true, loadFailed: true });
         } finally {
           set({ isLoading: false });
         }
@@ -344,8 +348,8 @@ export const useEventsStore = create<EventsState>()(
           .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
       },
 
-      clearEvents: () => set({ events: [], hasLoaded: false }),
-      reset: () => set({ events: [], hasLoaded: false, isLoading: false }),
+      clearEvents: () => set({ events: [], hasLoaded: false, loadFailed: false }),
+      reset: () => set({ events: [], hasLoaded: false, isLoading: false, loadFailed: false }),
     }),
     {
       name: 'events-storage',

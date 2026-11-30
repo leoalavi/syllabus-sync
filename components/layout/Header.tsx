@@ -365,7 +365,7 @@ const Header = memo(() => {
                 />
                 {unreadCount > 0 && (
                   <span
-                    className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 bg-mq-error rounded-full text-[9px] sm:text-[10px] text-white flex items-center justify-center font-medium animate-bounce-subtle"
+                    className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 bg-mq-error-solid rounded-full text-[9px] sm:text-[10px] text-white flex items-center justify-center font-medium animate-bounce-subtle"
                     aria-hidden="true"
                   >
                     {unreadCount > 9 ? '9+' : unreadCount}

@@ -793,6 +793,7 @@
   "deleteNotification": "Padamkan pemberitahuan",
   "notificationLoadError": "Gagal memuatkan pemberitahuan",
   "retry": "Cuba lagi",
+  "dataLoadFailed": "Sebahagian data anda tidak dapat dimuatkan, jadi apa yang anda lihat mungkin tidak lengkap atau lapuk.",
   "signOut": "Log keluar",
   "switchToLight": "Tukar ke mod cahaya",
   "switchToDark": "Tukar ke mod gelap",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Pendaftaran gagal",
   "opensInNewTab": " (dibuka dalam tab baru)",
   "loadingEvents": "Memuatkan acara",
+  "independenceNotice": "{{appName}} dibangunkan secara bebas dan tidak bergabung secara rasmi dengan, disokong oleh atau dikendalikan oleh {{university}}.",
+  "academicDatesNotice": "Tarikh-tarikh penting diambil daripada kalendar akademik yang diterbitkan oleh {{university}} dan boleh berubah. Sentiasa semak kalendar rasmi sebelum bergantung pada sesuatu tarikh.",
+  "handbookLinkNotice": "Rujuk Course Handbook rasmi untuk butiran unit terkini",
+  "previousWeek": "Minggu sebelumnya",
+  "nextWeek": "Minggu seterusnya",
+  "timeRange": "Julat masa",
   "deadlines": "Tarikh Akhir",
   "heroSection": "Hero Section"
 }

@@ -1,6 +1,11 @@
 // data/mqUnits.ts
-// Macquarie University Units Database for 2026
-// This file contains all MQ units for use in the unit search/dropdown feature
+// Macquarie University unit list (2026) for the unit search/dropdown feature.
+//
+// Only short, publicly listed unit facts are kept (code, title, credit points,
+// level, school, unit type) plus a link to the official Course Handbook page.
+// Descriptions, prerequisites, sessions, locations and delivery modes are
+// intentionally NOT bundled: students follow the handbook link for those.
+// Source and provenance: docs/data-sources.md.
 
 export interface MQUnit {
   code: string; // Unit code e.g., "COMP1170"
@@ -9,12 +14,7 @@ export interface MQUnit {
   level: number; // Unit level (1000, 2000, 3000, etc.)
   school: string; // Faculty/School offering the unit
   unitType: string; // Unit type (Undergraduate, Postgraduate, etc.)
-  description: string; // Unit description
-  sessions: string; // Available sessions (Session 1, Session 2, etc.)
-  locations: string; // Campus locations
-  deliveryMode: string; // Delivery mode (In person, Online, etc.)
-  prerequisites: string; // Prerequisites
-  handbookUrl: string; // Link to handbook page
+  handbookUrl: string; // Link to the official Course Handbook page
 }
 
 // Import the MQ unit data
@@ -23,7 +23,7 @@ import { mqUnitsData } from './mqUnitsData';
 // Export the MQ units data
 export const mqUnits: MQUnit[] = mqUnitsData;
 
-// Search function for MQ units - matches code, title, and description
+// Search function for MQ units - matches code and title
 export function searchMQUnits(query: string, limit: number = 20): MQUnit[] {
   if (!query || query.trim() === '') {
     return mqUnits.slice(0, limit);

@@ -793,6 +793,7 @@
   "deleteNotification": "删除通知",
   "notificationLoadError": "加载通知失败",
   "retry": "重试",
+  "dataLoadFailed": "部分数据未能加载，因此你看到的内容可能不完整或已过时。",
   "signOut": "退出登录",
   "switchToLight": "切换到浅色模式",
   "switchToDark": "切换到深色模式",
@@ -2427,6 +2428,12 @@
   "signupFailed": "注册失败",
   "opensInNewTab": " (在新标签页中打开)",
   "loadingEvents": "正在加载活动",
+  "independenceNotice": "{{appName}} 由独立团队开发，未与 {{university}} 建立正式关联，也未获得其认可或由其运营。",
+  "academicDatesNotice": "重要日期取自 {{university}} 公布的学年日历，可能会有变动。在依赖任何日期之前，请务必查看官方日历。",
+  "handbookLinkNotice": "请查看官方 Course Handbook 了解最新的科目信息",
+  "previousWeek": "上一周",
+  "nextWeek": "下一周",
+  "timeRange": "时间范围",
   "deadlines": "截止日期",
   "heroSection": "英雄区块"
 }

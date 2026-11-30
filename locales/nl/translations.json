@@ -793,6 +793,7 @@
   "deleteNotification": "Melding verwijderen",
   "notificationLoadError": "Kan meldingen niet laden",
   "retry": "Opnieuw proberen",
+  "dataLoadFailed": "Een deel van uw gegevens kon niet worden geladen. Wat u ziet, kan onvolledig of verouderd zijn.",
   "signOut": "Uitloggen",
   "switchToLight": "Schakel over naar de lichtmodus",
   "switchToDark": "Schakel over naar de donkere modus",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Aanmelden mislukt",
   "opensInNewTab": " (opent in nieuw tabblad)",
   "loadingEvents": "Evenementen laden",
+  "independenceNotice": "{{appName}} wordt onafhankelijk ontwikkeld en is niet officieel verbonden aan, goedgekeurd door of beheerd door {{university}}.",
+  "academicDatesNotice": "Belangrijke datums komen uit de gepubliceerde academische kalender van {{university}} en kunnen veranderen. Controleer altijd de officiële kalender voordat u op een datum vertrouwt.",
+  "handbookLinkNotice": "Raadpleeg het officiële Course Handbook voor actuele informatie over de eenheid",
+  "previousWeek": "Vorige week",
+  "nextWeek": "Volgende week",
+  "timeRange": "Tijdsbestek",
   "deadlines": "Deadlines",
   "heroSection": "Hero-sectie"
 }

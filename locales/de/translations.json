@@ -793,6 +793,7 @@
   "deleteNotification": "Benachrichtigung löschen",
   "notificationLoadError": "Benachrichtigungen konnten nicht geladen werden",
   "retry": "Versuchen Sie es noch einmal",
+  "dataLoadFailed": "Einige Ihrer Daten konnten nicht geladen werden. Was Sie sehen, ist möglicherweise unvollständig oder veraltet.",
   "signOut": "Abmelden",
   "switchToLight": "Wechseln Sie in den Lichtmodus",
   "switchToDark": "Wechseln Sie in den Dunkelmodus",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Registrierung fehlgeschlagen",
   "opensInNewTab": " (öffnet in neuem Tab)",
   "loadingEvents": "Lade Ereignisse",
+  "independenceNotice": "{{appName}} wird unabhängig entwickelt und ist weder offiziell mit {{university}} verbunden noch von dieser Einrichtung unterstützt oder betrieben.",
+  "academicDatesNotice": "Wichtige Termine stammen aus dem veröffentlichten akademischen Kalender von {{university}} und können sich ändern. Prüfen Sie immer den offiziellen Kalender, bevor Sie sich auf ein Datum verlassen.",
+  "handbookLinkNotice": "Aktuelle Angaben zur Einheit finden Sie im offiziellen Course Handbook",
+  "previousWeek": "Vorherige Woche",
+  "nextWeek": "Nächste Woche",
+  "timeRange": "Zeitraum",
   "deadlines": "Deadlines",
   "heroSection": "Hero-Bereich"
 }

@@ -211,6 +211,7 @@ export default function OnboardingClient() {
                     >
                       <SelectTrigger
                         className={`h-12 rounded-xl ${errors.year ? 'border-red-500' : ''}`}
+                        aria-label={t('yearOfStudy')}
                       >
                         <SelectValue
                           placeholder={

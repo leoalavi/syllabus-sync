@@ -50,6 +50,7 @@ import { requireAuthWithRateLimit } from '@/app/api/_lib/middleware';
 import { logAuditServer } from '@/lib/security/audit';
 import { logAuthAuditEvent } from '@/lib/security/auth-audit';
 import { logger } from '@/lib/logger';
+import { removeUserAvatars } from '@/lib/server/avatar-cleanup';
 
 /**
  * Confirmation payload.
@@ -192,6 +193,14 @@ async function handleDelete(request: NextRequest, userId: string) {
       ERROR_CODES.INTERNAL_ERROR,
     );
   }
+
+  // ---- Step 4: remove profile photos ---------------------------------------
+  // Avatars live in the public `avatars` storage bucket under `<userId>/`.
+  // Storage objects are not covered by the database cascades, so without this
+  // every photo a student ever uploaded stayed publicly reachable after their
+  // account was deleted. Runs after the account is gone, so a storage failure
+  // cannot leave a half-deleted account; failures are logged for follow-up.
+  await removeUserAvatars(admin, userId);
 
   logAuthAuditEvent('signout_success', request, {
     userId,

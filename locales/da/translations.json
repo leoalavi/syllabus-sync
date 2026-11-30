@@ -793,6 +793,7 @@
   "deleteNotification": "Slet notifikation",
   "notificationLoadError": "Kunne ikke indlæse notifikationer",
   "retry": "Prøv igen",
+  "dataLoadFailed": "Nogle af dine data kunne ikke indlæses, så det, du ser, kan være ufuldstændigt eller forældet.",
   "signOut": "Log ud",
   "switchToLight": "Skift til lystilstand",
   "switchToDark": "Skift til mørk tilstand",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Tilmelding mislykkedes",
   "opensInNewTab": " (åbner i ny fane)",
   "loadingEvents": "Indlæser begivenheder",
+  "independenceNotice": "{{appName}} er udviklet uafhængigt og er ikke officielt tilknyttet, godkendt af eller drevet af {{university}}.",
+  "academicDatesNotice": "Vigtige datoer stammer fra den offentliggjorte akademiske kalender for {{university}} og kan ændre sig. Tjek altid den officielle kalender, før du stoler på en dato.",
+  "handbookLinkNotice": "Se den officielle Course Handbook for aktuelle oplysninger om enheden",
+  "previousWeek": "Forrige uge",
+  "nextWeek": "Næste uge",
+  "timeRange": "Tidsrum",
   "deadlines": "Deadlines",
   "heroSection": "Hero-sektion"
 }

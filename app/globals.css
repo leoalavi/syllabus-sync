@@ -109,6 +109,7 @@
   --color-mq-success: var(--c-success);
   --color-mq-warning: var(--c-warning);
   --color-mq-error: var(--c-error);
+  --color-mq-error-solid: var(--c-error-solid);
   --color-mq-info: var(--c-info);
   --color-mq-card-background: var(--c-card-background);
   --color-mq-input-background: var(--c-input-background);

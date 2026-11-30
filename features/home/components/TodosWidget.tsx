@@ -16,6 +16,7 @@ import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import type { TranslationKey } from '@/lib/i18n/translations';
 import { CardSolid } from '@/features/home/components/HomeCard';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import dayjs from 'dayjs';
 
 const TodosWidget = memo(() => {
@@ -164,23 +165,18 @@ const TodosWidget = memo(() => {
                 <div
                   key={todo.id}
                   className={cn(
-                    'group relative flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border transition-all duration-300 hover:translate-x-1 cursor-pointer overflow-hidden focus:outline-none focus:ring-2 focus:ring-mq-primary/50 focus:ring-offset-2 focus:ring-offset-mq-card-background focus:bg-mq-primary/10 focus:border-mq-primary/40 focus:shadow-sm',
+                    'group relative flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border transition-all duration-300 hover:translate-x-1 overflow-hidden focus-within:bg-mq-primary/10 focus-within:border-mq-primary/40',
                     isOverdue
                       ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
                       : 'bg-mq-background-secondary border-transparent hover:border-mq-primary/20 hover:bg-mq-hover-background',
                   )}
-                  onClick={() =>
-                    router.push(`/calendar?date=${todoDateStr}&highlightTodo=${todo.id}`)
-                  }
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      router.push(`/calendar?date=${todoDateStr}&highlightTodo=${todo.id}`);
-                    }
-                  }}
                 >
+                  <CardOverlayButton
+                    label={t('viewLabel', { label: todo.title })}
+                    onClick={() =>
+                      router.push(`/calendar?date=${todoDateStr}&highlightTodo=${todo.id}`)
+                    }
+                  />
                   {/* Color indicator - use custom color if set, otherwise priority-based */}
                   <div
                     className="w-1.5 self-stretch rounded-full shrink-0"
@@ -205,7 +201,10 @@ const TodosWidget = memo(() => {
                             e.stopPropagation();
                             toggleComplete(todo.id);
                           }}
-                          className="shrink-0 p-1 sm:p-1.5 -m-1 sm:-m-1.5 hover:bg-mq-hover-background rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-mq-primary/50"
+                          className={cn(
+                            CARD_CONTROL,
+                            'shrink-0 p-1 sm:p-1.5 -m-1 sm:-m-1.5 hover:bg-mq-hover-background rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-mq-primary/50',
+                          )}
                           aria-label={todo.completed ? t('markIncomplete') : t('markComplete')}
                         >
                           {todo.completed ? (

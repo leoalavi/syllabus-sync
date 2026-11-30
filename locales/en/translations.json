@@ -800,6 +800,7 @@
   "deleteNotification": "Delete notification",
   "notificationLoadError": "Failed to load notifications",
   "retry": "Retry",
+  "dataLoadFailed": "Some of your data couldn’t be loaded, so what you see may be incomplete or out of date.",
   "signOut": "Sign out",
   "switchToLight": "Switch to light mode",
   "switchToDark": "Switch to dark mode",
@@ -853,7 +854,7 @@
   "phase2Updates": "Phase 2 Updates",
   "phase2UpdatesDesc": "Interactive calendar and campus map now available!",
   "welcomeToApp": "Welcome to {{appName}}",
-  "appCompanionDesc": "Your Macquarie University companion app.",
+  "appCompanionDesc": "Your independent student companion app.",
   "academic": "Academic",
   "career": "Career",
   "social": "Social",
@@ -889,7 +890,7 @@
   "explorePrograms": "Explore Programs",
   "learnMore": "Learn More",
   "mqDesignSystem": "MQ Design System",
-  "mqDesignSystemDesc": "A comprehensive design system built with Macquarie University brand tokens.",
+  "mqDesignSystemDesc": "A design system for the Syllabus Sync interface.",
   "buttons": "Buttons",
   "primaryButton": "Primary Button",
   "secondaryButton": "Secondary Button",
@@ -2450,5 +2451,11 @@
   "syllaClose": "Close Sylla",
   "campusNavShowLocation": "Show location",
   "campusNavGetDirections": "Get directions",
-  "campusNavWebNote": "Opens Campus Navigation on the web in a new tab."
+  "campusNavWebNote": "Opens Campus Navigation on the web in a new tab.",
+  "independenceNotice": "{{appName}} is independently developed and is not officially affiliated with, endorsed by, or operated by {{university}}.",
+  "academicDatesNotice": "Key dates are taken from {{university}}’s published academic calendar and can change. Always check the official calendar before relying on a date.",
+  "handbookLinkNotice": "Check the official Course Handbook for current unit details",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "timeRange": "Time range"
 }

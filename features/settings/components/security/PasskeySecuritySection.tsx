@@ -27,6 +27,7 @@ import { toastUtils } from '@/lib/utils/toast';
 import { API_ROUTES } from '@/lib/constants/config';
 import { useBiometrics } from '@/lib/hooks/useBiometrics';
 import { ToggleControl } from '../ToggleControl';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 
 interface PasskeyCredential {
   id: string;
@@ -237,34 +238,26 @@ export function PasskeySecuritySection({ t }: PasskeySecuritySectionProps) {
 
         {/* Master Biometric Toggle */}
         <div
-          className="bg-mq-background/50 rounded-xl p-3 border border-mq-border/50 hover:bg-mq-background/70 hover:border-mq-primary/40 cursor-pointer transition-colors"
-          role="button"
-          tabIndex={0}
-          onClick={(e) => {
-            if (e && 'stopPropagation' in e) e.stopPropagation();
-            if (canToggleBio) {
-              if (biometricEnabled) setShowDisableBioDialog(true);
-              else setShowEnableBioDialog(true);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
+          className="relative bg-mq-background/50 rounded-xl p-3 border border-mq-border/50 hover:bg-mq-background/70 hover:border-mq-primary/40 transition-colors"
+        >
+          {/* The switch below is the accessible control; this only widens the click target. */}
+          <CardOverlayButton
+            pointerOnly
+            onClick={() => {
               if (canToggleBio) {
                 if (biometricEnabled) setShowDisableBioDialog(true);
                 else setShowEnableBioDialog(true);
               }
-            }
-          }}
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pointer-events-none">
+            }}
+          />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="text-mq-sm font-semibold text-mq-content">{t('biometricLogin')}</p>
               <p className="text-mq-xs text-mq-content-secondary mt-0.5">
                 {t('biometricLoginDesc')}
               </p>
             </div>
-            <div className="flex items-center gap-2 sm:flex-shrink-0 pointer-events-auto">
+            <div className={`${CARD_CONTROL} flex items-center gap-2 sm:flex-shrink-0`}>
               <ToggleControl
                 checked={biometricEnabled}
                 onToggle={(e?: React.MouseEvent | React.KeyboardEvent) => {

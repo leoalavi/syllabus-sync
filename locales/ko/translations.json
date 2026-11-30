@@ -793,6 +793,7 @@
   "deleteNotification": "알림 삭제",
   "notificationLoadError": "알림을 불러오지 못했습니다",
   "retry": "재시도",
+  "dataLoadFailed": "일부 데이터를 불러오지 못했습니다. 표시된 내용이 불완전하거나 최신이 아닐 수 있습니다.",
   "signOut": "로그아웃",
   "switchToLight": "라이트 모드로 전환",
   "switchToDark": "다크 모드로 전환",
@@ -2427,6 +2428,12 @@
   "signupFailed": "가입 실패",
   "opensInNewTab": " (새 탭에서 열림)",
   "loadingEvents": "이벤트 로딩 중",
+  "independenceNotice": "{{appName}}은(는) 독립적으로 개발되었으며 {{university}}와(과) 공식적으로 제휴되어 있거나 승인 또는 운영되지 않습니다.",
+  "academicDatesNotice": "주요 날짜는 {{university}}에서 발표한 학사 일정에서 가져온 것으로 변경될 수 있습니다. 날짜를 확인할 때는 항상 공식 학사 일정을 참고하세요.",
+  "handbookLinkNotice": "최신 과목 정보는 공식 Course Handbook에서 확인하세요",
+  "previousWeek": "이전 주",
+  "nextWeek": "다음 주",
+  "timeRange": "기간",
   "deadlines": "마감 기한",
   "heroSection": "히어로 섹션"
 }

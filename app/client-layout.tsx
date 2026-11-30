@@ -6,6 +6,7 @@ import Sidebar from '@/components/layout/Sidebar';
 import { SyllaLauncher } from '@/components/sylla/SyllaLauncher';
 import Header from '@/components/layout/Header';
 import AppFooter from '@/components/layout/AppFooter';
+import DataLoadErrorBanner from '@/components/layout/DataLoadErrorBanner';
 import ThemeProvider from '@/components/theme/ThemeProvider';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -284,6 +285,7 @@ function ClientLayoutComponent({ children }: { children: React.ReactNode }) {
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-x-hidden overflow-y-auto md:ml-12 layout-main relative">
             <Header />
+            <DataLoadErrorBanner />
             <main id="main-content" className="flex-1" role="main" aria-label={t('mainContent')}>
               <ErrorBoundary>{children}</ErrorBoundary>
             </main>

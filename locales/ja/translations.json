@@ -793,6 +793,7 @@
   "deleteNotification": "通知の削除",
   "notificationLoadError": "通知の読み込みに失敗しました",
   "retry": "再試行",
+  "dataLoadFailed": "一部のデータを読み込めませんでした。表示されている内容は不完全または古い可能性があります。",
   "signOut": "サインアウト",
   "switchToLight": "ライトモードに切り替え",
   "switchToDark": "ダークモードに切り替え",
@@ -2427,6 +2428,12 @@
   "signupFailed": "登録に失敗しました",
   "opensInNewTab": " (新しいタブで開く)",
   "loadingEvents": "イベントを読み込み中",
+  "independenceNotice": "{{appName}}は独立して開発されており、{{university}}と公式な提携関係はなく、同大学による承認や運営も受けていません。",
+  "academicDatesNotice": "主な日程は{{university}}が公表している学年暦に基づいており、変更される場合があります。日程を利用する前に、必ず公式の学年暦をご確認ください。",
+  "handbookLinkNotice": "最新の科目情報は公式のCourse Handbookでご確認ください",
+  "previousWeek": "前の週",
+  "nextWeek": "次の週",
+  "timeRange": "期間",
   "deadlines": "期限",
   "heroSection": "ヒーローセクション"
 }

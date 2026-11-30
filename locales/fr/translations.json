@@ -793,6 +793,7 @@
   "deleteNotification": "Supprimer la notification",
   "notificationLoadError": "Échec du chargement des notifications",
   "retry": "Réessayer",
+  "dataLoadFailed": "Certaines de vos données n’ont pas pu être chargées : ce que vous voyez peut être incomplet ou obsolète.",
   "signOut": "Se Déconnecter",
   "switchToLight": "Passer en mode lumière",
   "switchToDark": "Passer en mode sombre",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Échec de l'inscription",
   "opensInNewTab": " (s'ouvre dans un nouvel onglet)",
   "loadingEvents": "Chargement des événements",
+  "independenceNotice": "{{appName}} est développé de manière indépendante et n’est ni officiellement affilié à {{university}}, ni approuvé, ni exploité par cet établissement.",
+  "academicDatesNotice": "Les dates clés proviennent du calendrier universitaire publié par {{university}} et peuvent changer. Vérifiez toujours le calendrier officiel avant de vous fier à une date.",
+  "handbookLinkNotice": "Consultez le Course Handbook officiel pour les informations à jour sur l’unité",
+  "previousWeek": "Semaine précédente",
+  "nextWeek": "Semaine suivante",
+  "timeRange": "Période",
   "deadlines": "Échéances",
   "heroSection": "Section Hero"
 }

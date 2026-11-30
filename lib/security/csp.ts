@@ -12,6 +12,11 @@
  */
 
 import { randomBase64 } from './edge-crypto';
+import {
+  CF_WEB_ANALYTICS_REPORT_ORIGIN,
+  CF_WEB_ANALYTICS_SCRIPT_ORIGIN,
+  cfWebAnalyticsToken,
+} from '@/lib/analytics/cloudflare';
 
 // ============================================================================
 // NONCE GENERATION
@@ -70,6 +75,10 @@ export function generateNonce(): string {
  */
 export function buildNonceCSP(nonce: string): string {
   const isDev = process.env.NODE_ENV === 'development';
+  // Cloudflare Web Analytics hosts are allowed only when analytics is switched on.
+  const analytics = cfWebAnalyticsToken() !== null;
+  const analyticsScript = analytics ? ` ${CF_WEB_ANALYTICS_SCRIPT_ORIGIN}` : '';
+  const analyticsConnect = analytics ? ` ${CF_WEB_ANALYTICS_REPORT_ORIGIN}` : '';
 
   const directives = [
     "default-src 'self'",
@@ -78,7 +87,7 @@ export function buildNonceCSP(nonce: string): string {
     // NOTE: 'strict-dynamic' intentionally omitted — it causes browsers to
     // ignore host allowlists ('self', maps.googleapis.com, etc.) per the CSP
     // spec, which breaks Google Maps embeds and Next.js chunk loading.
-    `script-src 'self' 'nonce-${nonce}' https://maps.googleapis.com https://maps.gstatic.com${isDev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' https://maps.googleapis.com https://maps.gstatic.com${analyticsScript}${isDev ? " 'unsafe-eval'" : ''}`,
 
     // Styles: 'unsafe-inline' kept because Leaflet, Tailwind, and Next.js
     // all inject dynamic <style> elements that cannot be nonced at runtime.
@@ -92,7 +101,7 @@ export function buildNonceCSP(nonce: string): string {
     "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https:",
 
     // Connect: Supabase, Google Maps JS/Routes, weather, Sentry, HMR in dev
-    `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://weather.googleapis.com https://maps.googleapis.com https://routes.googleapis.com https://places.googleapis.com https://maps.gstatic.com https://*.sentry.io${isDev ? ` ws://localhost:* ws://127.0.0.1:*${localSupabaseSource()}` : ''}`,
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://weather.googleapis.com https://maps.googleapis.com https://routes.googleapis.com https://places.googleapis.com https://maps.gstatic.com https://*.sentry.io${analyticsConnect}${isDev ? ` ws://localhost:* ws://127.0.0.1:*${localSupabaseSource()}` : ''}`,
 
     // Frame sources retained for conservative compatibility with external content.
     `frame-src 'self' https://www.google.com https://maps.google.com${syllaFrameSource()}`,

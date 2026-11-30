@@ -76,7 +76,7 @@ export default function HomeKpiStrip() {
       label: t('stressLow'),
     },
     [STRESS_LEVELS.BUSY]: {
-      color: 'text-amber-600',
+      color: 'text-amber-700 dark:text-amber-400', // amber-600 was 2.7:1 on the light card
       bg: 'bg-amber-100/50',
       label: t('stressBusy'),
     },

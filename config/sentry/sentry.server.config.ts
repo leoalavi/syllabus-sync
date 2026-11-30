@@ -28,10 +28,12 @@ if (sentryEnabled) {
         dsn,
 
         // Performance Monitoring
-        tracesSampleRate: isProductionDeployment() ? 0.1 : 1.0,
+        // Privacy (docs/monitoring.md): errors only, no default PII.
+        tracesSampleRate: 0,
+        sendDefaultPii: false,
 
         // Set sampling rate for profiling - this is relative to tracesSampleRate
-        profilesSampleRate: 0.1,
+        profilesSampleRate: 0,
 
         // Setting this option to true will print useful information to the console while you're setting up Sentry.
         debug: false,

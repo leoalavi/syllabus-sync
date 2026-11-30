@@ -793,6 +793,7 @@
   "deleteNotification": "Ștergeți notificarea",
   "notificationLoadError": "Nu s-au încărcat notificările",
   "retry": "Reîncercați",
+  "dataLoadFailed": "Unele dintre datele dvs. nu au putut fi încărcate, așa că ceea ce vedeți poate fi incomplet sau învechit.",
   "signOut": "Deconectare",
   "switchToLight": "Comutați în modul de lumină",
   "switchToDark": "Comutați la modul întunecat",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Înregistrarea a eșuat",
   "opensInNewTab": " (se deschide într-o filă nouă)",
   "loadingEvents": "Se încarcă evenimentele",
+  "independenceNotice": "{{appName}} este dezvoltat independent și nu este afiliat oficial, susținut sau operat de {{university}}.",
+  "academicDatesNotice": "Datele importante provin din calendarul academic publicat de {{university}} și se pot schimba. Verificați întotdeauna calendarul oficial înainte de a vă baza pe o dată.",
+  "handbookLinkNotice": "Consultați Course Handbook oficial pentru detaliile actuale ale unității",
+  "previousWeek": "Săptămâna anterioară",
+  "nextWeek": "Săptămâna următoare",
+  "timeRange": "Interval de timp",
   "deadlines": "Termene limită",
   "heroSection": "Hero Section"
 }

@@ -147,6 +147,7 @@ export function AcademicInfoCard({ form, disabled }: Props) {
                 >
                   <SelectTrigger
                     className={errors.year ? 'border-mq-error' : ''}
+                    aria-label={t('year')}
                     aria-invalid={!!errors.year}
                     aria-describedby={errors.year ? 'year-error' : undefined}
                   >

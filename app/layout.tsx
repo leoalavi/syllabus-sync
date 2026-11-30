@@ -6,6 +6,7 @@ import QueryProvider from '@/components/providers/QueryProvider';
 import { BRAND_OG_IMAGE } from '@/lib/brand';
 import { APP_CONFIG } from '@/lib/config';
 import { THEME_SCRIPT, RTL_SCRIPT } from '@/lib/security/csp';
+import CloudflareWebAnalytics from '@/components/analytics/CloudflareWebAnalytics';
 
 export const metadata: Metadata = {
   title: {
@@ -102,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <QueryProvider>
           <ClientLayout>{children}</ClientLayout>
         </QueryProvider>
+        <CloudflareWebAnalytics nonce={nonce} />
       </body>
     </html>
   );

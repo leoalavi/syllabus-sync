@@ -6,6 +6,24 @@ import { constantTimeCompare } from '@/lib/security/constant-time-compare';
 
 const DEFAULT_LOOKAHEAD_MINUTES = 10;
 
+// RELIABILITY: the cron fires every 10 minutes, but Cloudflare can start a
+// scheduled run late. A window of exactly [now, now + 10 min) would then leave
+// a gap that no run covers, and a reminder falling in it would never be sent.
+// Each run also looks back a few minutes. Overlapping windows are safe because
+// the delivery claim below (UNIQUE reminder_key) sends each reminder once.
+const DEFAULT_CATCH_UP_MINUTES = 5;
+
+function getCatchUpMinutes(): number {
+  const rawValue = process.env.PUSH_REMINDER_CATCH_UP_MINUTES;
+  const parsed = rawValue ? Number.parseInt(rawValue, 10) : Number.NaN;
+
+  if (Number.isFinite(parsed) && parsed >= 0) {
+    return parsed;
+  }
+
+  return DEFAULT_CATCH_UP_MINUTES;
+}
+
 function getLookaheadMinutes(): number {
   const rawValue = process.env.PUSH_REMINDER_LOOKAHEAD_MINUTES;
   const parsed = rawValue ? Number.parseInt(rawValue, 10) : Number.NaN;
@@ -174,6 +192,8 @@ async function handlePushReminderCron() {
   }
 
   const now = new Date();
+  const catchUpMinutes = getCatchUpMinutes();
+  const windowStart = new Date(now.getTime() - catchUpMinutes * 60 * 1000);
   const windowEnd = new Date(now.getTime() + lookaheadMinutes * 60 * 1000);
 
   const { data: preferences, error } = await admin
@@ -205,8 +225,8 @@ async function handlePushReminderCron() {
 
   for (const preference of (preferences ?? []) as UserPreferenceRow[]) {
     const reminders = [
-      ...(await collectDeadlineReminders(admin, preference, now, windowEnd)),
-      ...(await collectEventReminders(admin, preference, now, windowEnd)),
+      ...(await collectDeadlineReminders(admin, preference, windowStart, windowEnd)),
+      ...(await collectEventReminders(admin, preference, windowStart, windowEnd)),
     ];
 
     reminderCount += reminders.length;
@@ -263,6 +283,7 @@ async function handlePushReminderCron() {
 
   return jsonSuccess({
     lookaheadMinutes,
+    catchUpMinutes,
     maxUsersPerRun,
     scannedUsers: preferences?.length ?? 0,
     truncated,

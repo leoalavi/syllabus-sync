@@ -25,6 +25,7 @@ import { toastUtils } from "@/lib/utils/toast";
 import { API_ROUTES } from "@/lib/constants/config";
 import type { MFAFactor } from "@/lib/security/mfa";
 import { ToggleControl } from "../ToggleControl";
+import { CardOverlayButton, CARD_CONTROL } from "@/components/ui/card-overlay-button";
 
 interface TOTPSetupProps {
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
@@ -183,19 +184,10 @@ export function TOTPSetup({ t, factors, onStatusChange }: TOTPSetupProps) {
 
   return (
     <>
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={handleToggleAction}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleToggleAction(e);
-          }
-        }}
-        className="p-3 bg-mq-card-background rounded-mq-lg border border-mq-border hover:border-mq-primary/40 hover:shadow-[0_0_15px_rgba(166,25,46,0.1)] transition-all duration-300 cursor-pointer hover:bg-mq-background/50"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pointer-events-none">
+      <div className="relative p-3 bg-mq-card-background rounded-mq-lg border border-mq-border hover:border-mq-primary/40 hover:shadow-[0_0_15px_rgba(166,25,46,0.1)] transition-all duration-300 hover:bg-mq-background/50">
+        {/* The switch below is the accessible control; this only widens the click target. */}
+        <CardOverlayButton pointerOnly onClick={() => handleToggleAction()} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 flex-1">
             <Shield className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
             <div className="flex-1 min-w-0">
@@ -210,7 +202,7 @@ export function TOTPSetup({ t, factors, onStatusChange }: TOTPSetupProps) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 sm:flex-shrink-0 pointer-events-auto">
+          <div className={`${CARD_CONTROL} flex items-center gap-2 sm:flex-shrink-0`}>
             <ToggleControl
               checked={isEnabled}
               onToggle={handleToggleAction}

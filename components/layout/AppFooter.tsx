@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import { cn } from '@/lib/utils';
-import { EXTERNAL_LINKS } from '@/lib/config';
+import { APP_CONFIG, EXTERNAL_LINKS, UNIVERSITY_CONFIG } from '@/lib/config';
 
 interface AppFooterProps {
   className?: string;
@@ -57,6 +57,15 @@ export default function AppFooter({ className }: AppFooterProps) {
             {t('privacyFooter')}
           </Link>
         </div>
+        <p
+          className="max-w-2xl text-[11px] leading-snug text-mq-content-tertiary sm:text-xs"
+          data-testid="independence-notice"
+        >
+          {t('independenceNotice', {
+            appName: APP_CONFIG.name,
+            university: UNIVERSITY_CONFIG.name,
+          })}
+        </p>
       </div>
     </footer>
   );

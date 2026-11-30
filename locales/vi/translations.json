@@ -793,6 +793,7 @@
   "deleteNotification": "Xóa thông báo",
   "notificationLoadError": "Không thể tải thông báo",
   "retry": "Thử lại",
+  "dataLoadFailed": "Không thể tải một số dữ liệu của bạn, vì vậy nội dung bạn thấy có thể chưa đầy đủ hoặc đã cũ.",
   "signOut": "Đăng xuất",
   "switchToLight": "Chuyển sang chế độ sáng",
   "switchToDark": "Chuyển sang chế độ tối",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Đăng ký thất bại",
   "opensInNewTab": " (mở trong tab mới)",
   "loadingEvents": "Đang tải sự kiện",
+  "independenceNotice": "{{appName}} được phát triển độc lập và không liên kết chính thức với, không được bảo trợ hay vận hành bởi {{university}}.",
+  "academicDatesNotice": "Các ngày quan trọng được lấy từ lịch học vụ do {{university}} công bố và có thể thay đổi. Hãy luôn kiểm tra lịch chính thức trước khi dựa vào một ngày nào đó.",
+  "handbookLinkNotice": "Xem Course Handbook chính thức để biết thông tin học phần mới nhất",
+  "previousWeek": "Tuần trước",
+  "nextWeek": "Tuần sau",
+  "timeRange": "Khoảng thời gian",
   "deadlines": "Hạn chót",
   "heroSection": "Phần Hero"
 }

@@ -514,6 +514,7 @@ export default function CalendarClient() {
               variant="ghost"
               size="icon"
               onClick={view === 'day' ? goToPreviousDay : goToPreviousWeek}
+              aria-label={view === 'day' ? t('previousDay') : t('previousWeek')}
             >
               <ChevronLeft className="h-5 w-5 text-mq-content" />
             </Button>
@@ -530,6 +531,7 @@ export default function CalendarClient() {
               variant="ghost"
               size="icon"
               onClick={view === 'day' ? goToNextDay : goToNextWeek}
+              aria-label={view === 'day' ? t('nextDay') : t('nextWeek')}
             >
               <ChevronRight className="h-5 w-5 text-mq-content" />
             </Button>
@@ -616,6 +618,7 @@ export default function CalendarClient() {
                   variant="outline"
                   size="icon"
                   onClick={view === 'day' ? goToPreviousDay : goToPreviousWeek}
+                  aria-label={view === 'day' ? t('previousDay') : t('previousWeek')}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -637,6 +640,7 @@ export default function CalendarClient() {
                   variant="outline"
                   size="icon"
                   onClick={view === 'day' ? goToNextDay : goToNextWeek}
+                  aria-label={view === 'day' ? t('nextDay') : t('nextWeek')}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>

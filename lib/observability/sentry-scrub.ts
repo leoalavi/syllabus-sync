@@ -38,7 +38,23 @@ export interface ScrubbableEvent {
     data?: unknown;
     query_string?: unknown;
   };
+  breadcrumbs?: Array<{ category?: string; data?: { [key: string]: any } }>;
+  user?: { [key: string]: any };
 }
+
+/**
+ * `https://x/y?code=…#token` -> `https://x/y`. Query strings and fragments are
+ * where sign-in codes, recovery tokens, redirect targets and search terms
+ * live, so no URL leaves the app with them.
+ */
+export function stripUrlQuery(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const cut = value.search(/[?#]/);
+  return cut === -1 ? value : value.slice(0, cut);
+}
+
+/** Breadcrumb data keys that hold URLs (fetch/xhr `url`, navigation `from`/`to`). */
+const BREADCRUMB_URL_KEYS = ['url', 'from', 'to'] as const;
 
 /**
  * Request paths whose bodies carry credentials outright.
@@ -82,8 +98,34 @@ function isCredentialBearing(url: string | undefined): boolean {
  * return value of a `beforeSend` hook.
  */
 export function scrubSentryEvent<T extends ScrubbableEvent>(event: T): T {
+  // Only an opaque id may identify a user: never email, name, username or IP.
+  if (event.user) {
+    const id = event.user.id;
+    event.user = id === undefined ? {} : { id };
+  }
+
+  // Breadcrumbs: strip query strings from recorded URLs, and drop console
+  // breadcrumbs entirely because log arguments can contain student data.
+  if (event.breadcrumbs) {
+    event.breadcrumbs = event.breadcrumbs
+      .filter((b) => b.category !== 'console')
+      .map((b) => {
+        if (!b.data) return b;
+        const data = { ...b.data };
+        for (const key of BREADCRUMB_URL_KEYS) {
+          if (key in data) data[key] = stripUrlQuery(data[key]);
+        }
+        return { ...b, data };
+      });
+  }
+
   const request = event.request;
   if (!request) return event;
+
+  // Query string removed from the URL itself as well as from query_string.
+  if (typeof request.url === 'string') {
+    request.url = stripUrlQuery(request.url) as string;
+  }
 
   // Credential-bearing endpoints: drop the request entirely. Nothing about the
   // payload of a password check is worth the risk of shipping it.

@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { BookOpen, Search, X, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { Input } from '@/components/ui/mq/input';
 import { Button } from '@/components/ui/mq/button';
 import { Badge } from '@/components/ui/mq/badge';
@@ -161,19 +162,16 @@ export default function UnitAutocomplete({
         /* Selected unit card */
         <div
           className={cn(
-            'flex items-start gap-3 p-3 border rounded-lg bg-mq-card-background',
-            disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-mq-primary',
+            'relative flex items-start gap-3 p-3 border rounded-lg bg-mq-card-background',
+            disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-mq-primary',
           )}
-          onClick={() => !disabled && setIsOpen(true)}
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              if (!disabled) setIsOpen(true);
-            }
-          }}
         >
+          {!disabled && (
+            <CardOverlayButton
+              label={`${t('selectUnit')}: ${selectedMQUnit.code}`}
+              onClick={() => setIsOpen(true)}
+            />
+          )}
           <BookOpen className="h-5 w-5 text-mq-primary shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -189,13 +187,25 @@ export default function UnitAutocomplete({
             <span className="block text-xs text-mq-content-secondary truncate mt-0.5">
               {selectedMQUnit.school}
             </span>
+            {selectedMQUnit.handbookUrl && (
+              <a
+                href={selectedMQUnit.handbookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${CARD_CONTROL} mt-1 inline-block text-xs text-mq-primary hover:underline`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {t('handbookLinkNotice')}
+              </a>
+            )}
           </div>
           {!disabled && (
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="h-6 w-6 shrink-0"
+              className={`${CARD_CONTROL} h-6 w-6 shrink-0`}
+              aria-label={t('clearSelection')}
               onClick={(e) => {
                 e.stopPropagation();
                 handleClear();
@@ -209,19 +219,16 @@ export default function UnitAutocomplete({
         /* Custom unit display (not from MQ list) */
         <div
           className={cn(
-            'flex items-start gap-3 p-3 border rounded-lg bg-mq-card-background border-dashed',
-            disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-mq-primary',
+            'relative flex items-start gap-3 p-3 border rounded-lg bg-mq-card-background border-dashed',
+            disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-mq-primary',
           )}
-          onClick={() => !disabled && setIsOpen(true)}
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              if (!disabled) setIsOpen(true);
-            }
-          }}
         >
+          {!disabled && (
+            <CardOverlayButton
+              label={`${t('selectUnit')}: ${codeValue}`}
+              onClick={() => setIsOpen(true)}
+            />
+          )}
           <BookOpen className="h-5 w-5 text-mq-content-secondary shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
@@ -237,7 +244,8 @@ export default function UnitAutocomplete({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-6 w-6 shrink-0"
+              className={`${CARD_CONTROL} h-6 w-6 shrink-0`}
+              aria-label={t('clearSelection')}
               onClick={(e) => {
                 e.stopPropagation();
                 handleClear();

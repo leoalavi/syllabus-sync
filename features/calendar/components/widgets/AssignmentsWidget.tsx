@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/mq/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/mq/card';
 import { MagicCard } from '@/components/ui/MagicCard';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { useDeadlinesStore } from '@/lib/store/deadlinesStore';
 import { useUnitsStore } from '@/lib/store/unitsStore';
 import { PRIORITY_COLORS } from '@/lib/constants';
@@ -53,13 +54,6 @@ export default function AssignmentsWidget({
       hour: 'numeric',
       minute: '2-digit',
     });
-
-  const handleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
 
   return (
     <MagicCard
@@ -120,7 +114,7 @@ export default function AssignmentsWidget({
                       <div
                         key={assignment.id}
                         className={cn(
-                          'group flex items-center gap-3 p-2.5 rounded-md border-l-4 border border-mq-border transition-all cursor-pointer w-full bg-mq-background-secondary hover:bg-mq-surface hover:shadow-sm',
+                          'group relative flex items-center gap-3 p-2.5 rounded-md border-l-4 border border-mq-border transition-all w-full bg-mq-background-secondary hover:bg-mq-surface hover:shadow-sm',
                           assignment.completed && 'opacity-60 grayscale',
                           isOverdue && 'opacity-70 bg-red-500/5',
                           isHighlighted && 'ring-2 ring-mq-primary ring-offset-1 animate-pulse',
@@ -129,19 +123,22 @@ export default function AssignmentsWidget({
                           borderLeftColor: deadlineColor,
                           borderLeftWidth: '4px',
                         }}
-                        onClick={() => onOpenAssignmentDetail(assignment)}
-                        onKeyDown={(e) =>
-                          handleKeyDown(e, () => onOpenAssignmentDetail(assignment))
-                        }
-                        role="button"
-                        tabIndex={0}
                       >
+                        <CardOverlayButton
+                          label={t('viewLabel', { label: assignment.title })}
+                          onClick={() => onOpenAssignmentDetail(assignment)}
+                        />
                         <button
+                          aria-label={
+                            assignment.completed ? t('markIncomplete') : t('markComplete')
+                          }
+                          aria-pressed={Boolean(assignment.completed)}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleComplete(assignment.id);
                           }}
                           className={cn(
+                            CARD_CONTROL,
                             'text-mq-content-secondary hover:text-mq-primary transition-colors',
                             assignment.completed && 'text-green-600 dark:text-green-400',
                           )}
@@ -197,7 +194,7 @@ export default function AssignmentsWidget({
                           onToggleNotification={() => toggleDeadlineNotification(assignment.id)}
                           variant="compact"
                           stopPropagation
-                          className="action-buttons-auto"
+                          className={cn(CARD_CONTROL, 'action-buttons-auto')}
                         />
                       </div>
                     );

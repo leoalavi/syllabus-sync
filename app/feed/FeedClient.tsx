@@ -254,7 +254,7 @@ const FeedClient = memo(() => {
                       toastUtils.success(t('eventDeleted'), t('eventDeletedDesc'));
                     }
                   }}
-                  className="bg-mq-error hover:bg-mq-error/90 text-white"
+                  className="bg-mq-error-solid hover:bg-mq-error-solid/90 text-white"
                 >
                   {t('confirmDelete')}
                 </Button>

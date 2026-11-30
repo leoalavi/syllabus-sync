@@ -11,6 +11,8 @@ import { isValidUUID } from '@/lib/utils/uuid';
 interface TodosState {
   todos: Todo[];
   isLoading: boolean;
+  /** True when the last load from the server failed (shown as a banner, never persisted). */
+  loadFailed: boolean;
   hasLoaded: boolean;
   loadTodos: () => Promise<void>;
   forceRefresh: () => Promise<void>;
@@ -73,6 +75,7 @@ export const useTodosStore = create<TodosState>()(
       todos: [],
       isLoading: false,
       hasLoaded: false,
+      loadFailed: false,
 
       loadTodos: () => {
         if (get().hasLoaded) return Promise.resolve();
@@ -90,7 +93,7 @@ export const useTodosStore = create<TodosState>()(
               return true;
             });
 
-            set({ todos: validData, hasLoaded: true });
+            set({ todos: validData, hasLoaded: true, loadFailed: false });
           } catch (error) {
             const errorMessage = error instanceof Error ? error.message : String(error);
             const isAuthError =
@@ -105,16 +108,16 @@ export const useTodosStore = create<TodosState>()(
 
             if (isAuthError) {
               // Auth failure: clear persisted data to prevent showing stale user data
-              set({ todos: [], hasLoaded: true });
+              set({ todos: [], hasLoaded: true, loadFailed: false });
             } else if (isTableMissing) {
               // Table missing: log helpful message but continue with local data
               console.warn(
                 'Todos table not found in database. To enable cloud sync, run: npx supabase db push',
               );
-              set({ hasLoaded: true });
+              set({ hasLoaded: true, loadFailed: true });
             } else {
               console.warn('Failed to load todos from API:', error);
-              set({ hasLoaded: true });
+              set({ hasLoaded: true, loadFailed: true });
             }
           } finally {
             set({ isLoading: false });
@@ -126,16 +129,16 @@ export const useTodosStore = create<TodosState>()(
 
       // Force refresh from database - clears hasLoaded and reloads
       forceRefresh: async () => {
-        set({ isLoading: true, hasLoaded: false });
+        set({ isLoading: true, hasLoaded: false, loadFailed: false });
         try {
           const data = await apiRequest<Todo[]>('/api/todos', {
             noRetry: true,
           });
           const validData = data.map(normalizeTodo).filter((t) => isValidUUID(t.id));
-          set({ todos: validData, hasLoaded: true });
+          set({ todos: validData, hasLoaded: true, loadFailed: false });
         } catch (error) {
           console.error('Failed to force refresh todos:', error);
-          set({ hasLoaded: true });
+          set({ hasLoaded: true, loadFailed: true });
         } finally {
           set({ isLoading: false });
         }
@@ -350,10 +353,10 @@ export const useTodosStore = create<TodosState>()(
       },
 
       clearTodos: () => {
-        set({ todos: [], hasLoaded: false, isLoading: false });
+        set({ todos: [], hasLoaded: false, isLoading: false, loadFailed: false });
       },
       reset: () => {
-        set({ todos: [], hasLoaded: false, isLoading: false });
+        set({ todos: [], hasLoaded: false, isLoading: false, loadFailed: false });
       },
     }),
     {

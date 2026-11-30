@@ -18,12 +18,12 @@ if (sentryEnabled) {
       Sentry.init({
         dsn,
 
-        // Performance Monitoring
-        tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
-
-        // Session Replay
-        replaysSessionSampleRate: 0.1, // 10% of sessions
-        replaysOnErrorSampleRate: 1.0, // 100% of sessions with errors
+        // Privacy (docs/monitoring.md): errors only. No performance traces,
+        // no Session Replay, and no default PII (IP address, cookies, bodies).
+        tracesSampleRate: 0,
+        replaysSessionSampleRate: 0,
+        replaysOnErrorSampleRate: 0,
+        sendDefaultPii: false,
 
         // Setting this option to true will print useful information to the console while you're setting up Sentry.
         debug: false,
@@ -39,15 +39,6 @@ if (sentryEnabled) {
         enabled:
           process.env.NODE_ENV === 'production' ||
           process.env.NEXT_PUBLIC_SENTRY_ENABLED === 'true',
-
-        // Integrations
-        integrations: [
-          Sentry.replayIntegration({
-            // Mask all text and block all media for privacy
-            maskAllText: true,
-            blockAllMedia: true,
-          }),
-        ],
 
         // Filter out sensitive data.
         // Headers, request body, cookies and query string — see

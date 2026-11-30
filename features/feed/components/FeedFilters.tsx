@@ -58,7 +58,10 @@ export function FeedFilters({
 
         <div className="flex gap-2">
           <Select value={sortMode} onValueChange={(v) => onSortModeChange(v as SortMode)}>
-            <SelectTrigger className="w-[140px] bg-mq-background-secondary border-mq-border">
+            <SelectTrigger
+              className="w-[140px] bg-mq-background-secondary border-mq-border"
+              aria-label={t('sortBy')}
+            >
               <SelectValue placeholder={t('sortBy')} />
             </SelectTrigger>
             <SelectContent>

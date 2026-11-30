@@ -25,7 +25,12 @@ import { useLeafletLoader } from '@/features/map/hooks/useLeafletLoader';
 import { devLog } from '@/lib/utils/devLog';
 import type { MapOverlayId } from '@/features/map/lib/mapOverlays';
 import { useMapStore } from '@/lib/store/mapStore';
-import { CAMPUS_CENTER_PIXEL, PIXEL_BOUNDS, CAMPUS_IMAGE_URL } from '@/features/map/lib/constants';
+import {
+  CAMPUS_CENTER_PIXEL,
+  PIXEL_BOUNDS,
+  CAMPUS_IMAGE_URL,
+  campusMapAttribution,
+} from '@/features/map/lib/constants';
 import { useMapLocation } from '../hooks/useMapLocation';
 import { MapOverlays } from './MapOverlays';
 import { MapController } from './MapController';
@@ -341,6 +346,7 @@ const CampusMap = forwardRef<CampusMapRef, CampusMapProps>(
                 url={overlayUrl}
                 bounds={PIXEL_BOUNDS}
                 opacity={1}
+                attribution={campusMapAttribution()}
                 eventHandlers={{
                   load: () => {
                     mapLog.log('Campus map image loaded successfully');

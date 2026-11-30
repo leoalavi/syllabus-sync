@@ -10,6 +10,7 @@ import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import { CardSolid } from '@/features/home/components/HomeCard';
 import { formatScheduleTime } from '@/lib/utils/locale';
 import { getMQUnitByCode } from '@/data/mqUnits';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 
 interface UnitCardProps {
   unit: Unit;
@@ -73,22 +74,14 @@ const UnitCard = React.memo(
 
     return (
       <CardSolid
-        className={`h-full flex flex-col p-0 ${onClick ? 'cursor-pointer hover:scale-[1.02] transition-transform' : ''} ${isHighlighted ? 'ring-2 ring-mq-primary ring-offset-2 ring-offset-mq-background' : ''}`}
-        onClick={handleCardClick}
-        role={onClick ? 'button' : undefined}
-        tabIndex={onClick ? 0 : undefined}
-        onKeyDown={
-          onClick
-            ? (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleCardClick();
-                }
-              }
-            : undefined
-        }
-        aria-label={onClick ? `${t('view')} ${unit.code} - ${unit.name}` : undefined}
+        className={`relative h-full flex flex-col p-0 ${onClick ? 'hover:scale-[1.02] transition-transform' : ''} ${isHighlighted ? 'ring-2 ring-mq-primary ring-offset-2 ring-offset-mq-background' : ''}`}
       >
+        {onClick && (
+          <CardOverlayButton
+            label={`${t('view')} ${unit.code} - ${unit.name}`}
+            onClick={handleCardClick}
+          />
+        )}
         {/* Color indicator bar with unit code initials for accessibility */}
         <div
           className="h-2 rounded-t-[calc(var(--c-radius-lg)-3px)] relative overflow-hidden"
@@ -127,13 +120,12 @@ const UnitCard = React.memo(
                   <CardTitle as="h3" className="text-mq-medium">
                     {unit.code}
                   </CardTitle>
-                  <Badge
-                    variant="neutral"
-                    className="font-normal shrink-0"
-                    aria-label={`${t('days')}: ${getUniqueDays()}`}
-                  >
-                    <span aria-hidden="true">{getUniqueDays()}</span>
-                  </Badge>
+                  {getUniqueDays() && (
+                    <Badge variant="neutral" className="font-normal shrink-0">
+                      <span className="sr-only">{t('days')}: </span>
+                      {getUniqueDays()}
+                    </Badge>
+                  )}
                 </div>
                 <p
                   className="text-mq-sm text-mq-content-secondary mt-1 line-clamp-2"
@@ -157,7 +149,7 @@ const UnitCard = React.memo(
                         onEdit(unit);
                       }
                     }}
-                    className="h-8 w-8 p-0 focus:ring-2 focus:ring-mq-primary/50"
+                    className={`${CARD_CONTROL} h-8 w-8 p-0 focus:ring-2 focus:ring-mq-primary/50`}
                     aria-label={`${t('editUnit')} ${unit.code} - ${unit.name}`}
                     title={`${t('editUnit')} ${unit.code}`}
                   >
@@ -175,7 +167,7 @@ const UnitCard = React.memo(
                         onDelete(unit);
                       }
                     }}
-                    className="h-8 w-8 p-0 text-mq-error hover:text-mq-error hover:bg-mq-error/10 focus:ring-2 focus:ring-mq-error/50"
+                    className={`${CARD_CONTROL} h-8 w-8 p-0 text-mq-error hover:text-mq-error hover:bg-mq-error/10 focus:ring-2 focus:ring-mq-error/50`}
                     aria-label={`${t('deleteUnit')} ${unit.code} - ${unit.name}`}
                     title={`${t('deleteUnit')} ${unit.code}`}
                   >
@@ -227,7 +219,7 @@ const UnitCard = React.memo(
                   href={mqUnitInfo.handbookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-mq-primary hover:underline ml-2 shrink-0"
+                  className={`${CARD_CONTROL} flex items-center gap-1 text-mq-primary hover:underline ml-2 shrink-0`}
                   onClick={(e) => e.stopPropagation()}
                   aria-label={t('openHandbookAria', { code: unit.code })}
                 >

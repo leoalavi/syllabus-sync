@@ -25,6 +25,7 @@ export function FacultySelect({ value, onChange, placeholder, error }: FacultySe
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
+        aria-label={t('faculty')}
         className={cn(
           'w-full bg-mq-input-background focus:ring-[3px] focus:border-mq-focus focus:ring-mq-focus/40 h-9 text-sm',
           error ? 'border-mq-error' : 'border-mq-border',

@@ -19,6 +19,7 @@ import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import type { TranslationKey } from '@/lib/i18n/translations';
 import { CardSolid } from '@/features/home/components/HomeCard';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 
 const UpcomingDeadlines = memo(() => {
   const isHydrated = useHydration();
@@ -138,27 +139,20 @@ const UpcomingDeadlines = memo(() => {
                 <div
                   key={deadline.id}
                   className={cn(
-                    'group relative flex items-start gap-3 p-3 rounded-lg border transition-all duration-300 hover:translate-x-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-mq-primary/50 focus:ring-offset-2 focus:ring-offset-mq-card-background focus:bg-mq-primary/10 focus:border-mq-primary/40 focus:shadow-sm',
+                    'group relative flex items-start gap-3 p-3 rounded-lg border transition-all duration-300 hover:translate-x-1 focus-within:bg-mq-primary/10 focus-within:border-mq-primary/40',
                     isOverdue
                       ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
                       : 'bg-mq-background-secondary border-transparent hover:border-mq-primary/20 hover:bg-mq-hover-background',
                   )}
-                  onClick={() =>
-                    router.push(
-                      `/calendar?date=${deadlineDateStr}&highlightDeadline=${deadline.id}`,
-                    )
-                  }
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+                >
+                  <CardOverlayButton
+                    label={t('viewDeadlineDetails', { title: deadline.title })}
+                    onClick={() =>
                       router.push(
                         `/calendar?date=${deadlineDateStr}&highlightDeadline=${deadline.id}`,
-                      );
+                      )
                     }
-                  }}
-                >
+                  />
                   {/* Color indicator using unit color */}
                   <div
                     className="w-1.5 self-stretch rounded-full shrink-0"
@@ -175,7 +169,7 @@ const UpcomingDeadlines = memo(() => {
                             e.stopPropagation();
                             toggleComplete(deadline.id);
                           }}
-                          className="shrink-0 p-1.5 -m-1.5 hover:bg-mq-hover-background rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-mq-primary/50"
+                          className={`${CARD_CONTROL} shrink-0 p-1.5 -m-1.5 hover:bg-mq-hover-background rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-mq-primary/50`}
                           aria-label={
                             deadline.completed ? t('markIncomplete') : t('markAsCompleted')
                           }

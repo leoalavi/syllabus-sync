@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/mq/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/mq/card';
 import { ExternalLink, MessageSquare, BookOpen } from 'lucide-react';
-import { APP_CONFIG, EXTERNAL_LINKS } from '@/lib/config';
+import { APP_CONFIG, EXTERNAL_LINKS, UNIVERSITY_CONFIG } from '@/lib/config';
 import { toastUtils } from '@/lib/utils/toast';
 import type { TranslationKey } from '@/lib/i18n/translations';
 import { MagicCard } from '@/components/ui/MagicCard';
@@ -36,6 +36,12 @@ const AboutSettings = memo(({ t }: AboutSettingsProps) => {
             <h3 className="font-semibold text-mq-content mb-1">{t('aboutTitle')}</h3>
             <p className="text-mq-sm text-mq-content-secondary">
               {t('version')} {APP_CONFIG.version} - {t('aboutDesc')}
+            </p>
+            <p className="mt-2 text-mq-xs text-mq-content-tertiary">
+              {t('independenceNotice', {
+                appName: APP_CONFIG.name,
+                university: UNIVERSITY_CONFIG.name,
+              })}
             </p>
           </div>
 

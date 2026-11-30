@@ -20,6 +20,7 @@ type StoredPushSubscription = {
   endpoint: string;
   p256dh_key: string;
   auth_key: string;
+  failure_count: number | null;
 };
 
 type PushSendSummary = {
@@ -29,6 +30,9 @@ type PushSendSummary = {
 };
 
 let vapidConfigured = false;
+
+/** Consecutive failed sends after which a subscription is removed. */
+export const MAX_CONSECUTIVE_FAILURES = 10;
 
 function getPushConfig() {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() ?? '';
@@ -77,7 +81,7 @@ export async function sendPushNotificationToUser(
 
   const { data: subscriptions, error } = await admin
     .from('push_subscriptions')
-    .select('id, endpoint, p256dh_key, auth_key')
+    .select('id, endpoint, p256dh_key, auth_key, failure_count')
     .eq('user_id', userId);
 
   if (error) {
@@ -158,12 +162,27 @@ export async function sendPushNotificationToUser(
           return;
         }
 
+        const failures = (subscription.failure_count ?? 0) + 1;
+        if (failures >= MAX_CONSECUTIVE_FAILURES) {
+          // A subscription that keeps failing (for example one created with an
+          // older VAPID key, which push services reject with 401/403 rather
+          // than 404/410) is pruned. 401/403 alone are NOT treated as
+          // permanent: a misconfigured key on our side would otherwise wipe
+          // every subscription at once. The browser re-registers on its next
+          // app load (notificationPreferencesStore.initialize).
+          invalidSubscriptionsRemoved += 1;
+          await admin.from('push_subscriptions').delete().eq('id', subscription.id);
+          logger.error('Removed push subscription after repeated failures', error);
+          return;
+        }
+
         await admin
           .from('push_subscriptions')
           .update({
             updated_at: now,
             last_failure_at: now,
-            failure_count: 1,
+            // Consecutive failures; reset to 0 on the next success.
+            failure_count: failures,
           })
           .eq('id', subscription.id);
 

@@ -14,6 +14,8 @@ import { useNotificationsStore } from '@/lib/store/notificationsStore';
 interface UnitsState {
   units: Unit[];
   isLoading: boolean;
+  /** True when the last load from the server failed (shown as a banner, never persisted). */
+  loadFailed: boolean;
   hasLoaded: boolean;
   loadUnits: () => Promise<void>;
   forceRefresh: () => Promise<void>;
@@ -55,6 +57,7 @@ export const useUnitsStore = create<UnitsState>()(
       units: [],
       isLoading: false,
       hasLoaded: false,
+      loadFailed: false,
 
       loadUnits: () => {
         if (get().hasLoaded) return Promise.resolve();
@@ -67,7 +70,7 @@ export const useUnitsStore = create<UnitsState>()(
             // IMPORTANT: Always use database data as source of truth
             // This ensures IDs are correct and in sync with the server
             // Persisted localStorage data is only for offline caching, not the source of truth
-            set({ units: data.map(normalizeUnit), hasLoaded: true });
+            set({ units: data.map(normalizeUnit), hasLoaded: true, loadFailed: false });
           } catch (error) {
             // Check if this is an auth error
             const isAuthError =
@@ -78,12 +81,12 @@ export const useUnitsStore = create<UnitsState>()(
 
             if (isAuthError) {
               // Auth failure: clear persisted data to prevent showing stale user data
-              set({ units: [], hasLoaded: true });
+              set({ units: [], hasLoaded: true, loadFailed: false });
             } else {
               // Non-auth error: keep persisted data but mark as loaded
               // NOTE: This can cause ID mismatches - users should retry or refresh
               console.warn('Failed to load units from API, using persisted data:', error);
-              set({ hasLoaded: true });
+              set({ hasLoaded: true, loadFailed: true });
             }
           } finally {
             set({ isLoading: false });
@@ -95,15 +98,15 @@ export const useUnitsStore = create<UnitsState>()(
 
       // Force refresh from database - clears local state and reloads
       forceRefresh: async () => {
-        set({ isLoading: true, hasLoaded: false });
+        set({ isLoading: true, hasLoaded: false, loadFailed: false });
         try {
           const data = await apiRequest<Unit[]>('/api/units', {
             noRetry: true,
           });
-          set({ units: data.map(normalizeUnit), hasLoaded: true });
+          set({ units: data.map(normalizeUnit), hasLoaded: true, loadFailed: false });
         } catch (error) {
           console.error('Failed to force refresh units:', error);
-          set({ hasLoaded: true });
+          set({ hasLoaded: true, loadFailed: true });
         } finally {
           set({ isLoading: false });
         }
@@ -453,9 +456,9 @@ export const useUnitsStore = create<UnitsState>()(
       },
 
       clearUnits: () => {
-        set({ units: [], hasLoaded: false, isLoading: false });
+        set({ units: [], hasLoaded: false, isLoading: false, loadFailed: false });
       },
-      reset: () => set({ units: [], hasLoaded: false, isLoading: false }),
+      reset: () => set({ units: [], hasLoaded: false, isLoading: false, loadFailed: false }),
     }),
     {
       name: 'units-storage',

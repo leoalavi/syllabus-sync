@@ -793,6 +793,7 @@
   "deleteNotification": "מחק הודעה",
   "notificationLoadError": "טעינת התראות נכשלה",
   "retry": "נסה שוב",
+  "dataLoadFailed": "לא ניתן היה לטעון חלק מהנתונים שלך, ולכן מה שמוצג עשוי להיות חלקי או לא מעודכן.",
   "signOut": "התנתק",
   "switchToLight": "עבור למצב אור",
   "switchToDark": "עבור למצב כהה",
@@ -2427,6 +2428,12 @@
   "signupFailed": "ההרשמה נכשלה",
   "opensInNewTab": " (נפתח בלשונית חדשה)",
   "loadingEvents": "טוען אירועים",
+  "independenceNotice": "{{appName}} פותח באופן עצמאי, ואינו קשור באופן רשמי ל-{{university}}, אינו מאושר על ידה ואינו מופעל על ידה.",
+  "academicDatesNotice": "התאריכים החשובים לקוחים מלוח השנה האקדמי שפרסמה {{university}} ועשויים להשתנות. בדקו תמיד את לוח השנה הרשמי לפני שאתם מסתמכים על תאריך.",
+  "handbookLinkNotice": "לפרטים העדכניים על היחידה, עיינו ב-Course Handbook הרשמי",
+  "previousWeek": "השבוע הקודם",
+  "nextWeek": "השבוע הבא",
+  "timeRange": "טווח זמן",
   "deadlines": "מועדים סופיים",
   "heroSection": "Hero Section"
 }

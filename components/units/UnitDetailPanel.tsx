@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { format, isPast, isFuture, differenceInDays } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import type { TranslationKey } from '@/lib/i18n/translations';
 import { formatScheduleTime, formatLocation } from '@/lib/utils/locale';
@@ -121,28 +122,28 @@ export default function UnitDetailPanel({
 
     return (
       <div
-        role="button"
-        tabIndex={0}
         className={cn(
-          'flex items-center gap-3 p-3 rounded-lg border border-mq-border bg-mq-background-secondary transition-all cursor-pointer hover:border-opacity-80',
+          'relative flex items-center gap-3 p-3 rounded-lg border border-mq-border bg-mq-background-secondary transition-all hover:border-opacity-80',
           status === 'completed' && 'opacity-60',
           status === 'upcoming' && 'hover:border-mq-primary/30',
         )}
         style={{ borderLeftColor: unit.color, borderLeftWidth: '4px' }}
-        onClick={() => onEditDeadline?.(deadline)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onEditDeadline?.(deadline);
-          }
-        }}
       >
+        {onEditDeadline && (
+          <CardOverlayButton
+            label={`${t('editDeadline')}: ${unit.code} – ${deadline.title}`}
+            onClick={() => onEditDeadline(deadline)}
+          />
+        )}
         <button
+          type="button"
+          aria-label={deadline.completed ? t('markIncomplete') : t('markComplete')}
+          aria-pressed={Boolean(deadline.completed)}
           onClick={(e) => {
             e.stopPropagation();
             toggleComplete(deadline.id);
           }}
-          className="shrink-0"
+          className={cn(CARD_CONTROL, 'shrink-0')}
         >
           {deadline.completed ? (
             <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />

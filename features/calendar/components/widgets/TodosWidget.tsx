@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/mq/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/mq/card';
 import { MagicCard } from '@/components/ui/MagicCard';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { useTodosStore } from '@/lib/store/todosStore';
 import { PRIORITY_COLORS } from '@/lib/constants';
 import dayjs from 'dayjs';
@@ -48,13 +49,6 @@ export default function TodosWidget({
       hour: 'numeric',
       minute: '2-digit',
     });
-
-  const handleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
 
   // Sort pending todos by date ascending, then by time
   const pendingTodos = todos
@@ -127,7 +121,7 @@ export default function TodosWidget({
                     <div
                       key={todo.id}
                       className={cn(
-                        'group flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-md border-l-4 border border-mq-border bg-mq-background-secondary transition-all cursor-pointer hover:bg-mq-surface hover:shadow-sm overflow-hidden',
+                        'group relative flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-md border-l-4 border border-mq-border bg-mq-background-secondary transition-all hover:bg-mq-surface hover:shadow-sm overflow-hidden',
                         todo.completed && 'opacity-60 grayscale',
                         isOverdue && 'opacity-70 bg-red-500/5',
                         isHighlighted && 'ring-2 ring-mq-primary ring-offset-1 animate-pulse',
@@ -136,20 +130,20 @@ export default function TodosWidget({
                         borderLeftColor: todoColor,
                         borderLeftWidth: '4px',
                       }}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onOpenTodoDetail(todo);
-                      }}
-                      onKeyDown={(e) => handleKeyDown(e, () => onOpenTodoDetail(todo))}
-                      role="button"
-                      tabIndex={0}
                     >
+                      <CardOverlayButton
+                        label={t('viewLabel', { label: todo.title })}
+                        onClick={() => onOpenTodoDetail(todo)}
+                      />
                       <button
+                        aria-label={todo.completed ? t('markIncomplete') : t('markComplete')}
+                        aria-pressed={Boolean(todo.completed)}
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleTodoComplete(todo.id);
                         }}
                         className={cn(
+                          CARD_CONTROL,
                           'shrink-0 text-mq-content-secondary hover:text-mq-primary transition-colors',
                           todo.completed ? 'text-green-600 dark:text-green-400' : '',
                         )}
@@ -204,7 +198,7 @@ export default function TodosWidget({
                         onToggleNotification={() => toggleTodoNotification(todo.id)}
                         variant="compact"
                         stopPropagation
-                        className="action-buttons-auto shrink-0"
+                        className={cn(CARD_CONTROL, 'action-buttons-auto shrink-0')}
                       />
                     </div>
                   );

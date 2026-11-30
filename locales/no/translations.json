@@ -793,6 +793,7 @@
   "deleteNotification": "Slett varsel",
   "notificationLoadError": "Kunne ikke laste inn varsler",
   "retry": "Prøv på nytt",
+  "dataLoadFailed": "Noen av dataene dine kunne ikke lastes inn, så det du ser kan være ufullstendig eller utdatert.",
   "signOut": "Logg ut",
   "switchToLight": "Bytt til lysmodus",
   "switchToDark": "Bytt til mørk modus",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Registrering mislyktes",
   "opensInNewTab": " (åpnes i ny fane)",
   "loadingEvents": "Laster hendelser",
+  "independenceNotice": "{{appName}} er utviklet uavhengig og er ikke offisielt tilknyttet, godkjent av eller drevet av {{university}}.",
+  "academicDatesNotice": "Viktige datoer er hentet fra den publiserte akademiske kalenderen til {{university}} og kan endres. Sjekk alltid den offisielle kalenderen før du stoler på en dato.",
+  "handbookLinkNotice": "Se den offisielle Course Handbook for oppdaterte opplysninger om emnet",
+  "previousWeek": "Forrige uke",
+  "nextWeek": "Neste uke",
+  "timeRange": "Tidsrom",
   "deadlines": "Frister",
   "heroSection": "Hero-seksjon"
 }

@@ -17,6 +17,8 @@ let hasLoggedNetworkFallback = false;
 interface DeadlinesState {
   deadlines: Deadline[];
   isLoading: boolean;
+  /** True when the last load from the server failed (shown as a banner, never persisted). */
+  loadFailed: boolean;
   hasLoaded: boolean;
   loadDeadlines: () => Promise<void>;
   forceRefresh: () => Promise<void>;
@@ -70,6 +72,7 @@ export const useDeadlinesStore = create<DeadlinesState>()(
       deadlines: [],
       isLoading: false,
       hasLoaded: false,
+      loadFailed: false,
 
       loadDeadlines: () => {
         if (get().hasLoaded) return Promise.resolve();
@@ -90,7 +93,7 @@ export const useDeadlinesStore = create<DeadlinesState>()(
 
             // Use database data directly - no sample data fallback for authenticated users
             // This ensures proper user isolation and data ownership
-            set({ deadlines: validData, hasLoaded: true });
+            set({ deadlines: validData, hasLoaded: true, loadFailed: false });
           } catch (error) {
             // Silently fail for auth errors - expected when not logged in
             const isAuthError =
@@ -101,7 +104,7 @@ export const useDeadlinesStore = create<DeadlinesState>()(
 
             if (isAuthError) {
               // Auth failure: clear persisted data to prevent showing stale user data
-              set({ deadlines: [], hasLoaded: true });
+              set({ deadlines: [], hasLoaded: true, loadFailed: false });
             } else {
               const isNetworkError = isLikelyNetworkError(error) || isBrowserOffline();
               if (!isNetworkError) {
@@ -111,7 +114,7 @@ export const useDeadlinesStore = create<DeadlinesState>()(
                 console.warn('Deadlines API unavailable; using persisted data fallback.');
               }
               // Non-auth error: keep persisted data but mark as loaded
-              set({ hasLoaded: true });
+              set({ hasLoaded: true, loadFailed: true });
             }
           } finally {
             set({ isLoading: false });
@@ -123,16 +126,16 @@ export const useDeadlinesStore = create<DeadlinesState>()(
 
       // Force refresh from database - clears hasLoaded and reloads
       forceRefresh: async () => {
-        set({ isLoading: true, hasLoaded: false });
+        set({ isLoading: true, hasLoaded: false, loadFailed: false });
         try {
           const data = await apiRequest<Deadline[]>('/api/deadlines', {
             noRetry: true,
           });
           const validData = data.map(normalizeDeadline).filter((d) => isValidUUID(d.id));
-          set({ deadlines: validData, hasLoaded: true });
+          set({ deadlines: validData, hasLoaded: true, loadFailed: false });
         } catch (error) {
           console.error('Failed to force refresh deadlines:', error);
-          set({ hasLoaded: true });
+          set({ hasLoaded: true, loadFailed: true });
         } finally {
           set({ isLoading: false });
         }
@@ -395,8 +398,8 @@ export const useDeadlinesStore = create<DeadlinesState>()(
         }
       },
 
-      clearDeadlines: () => set({ deadlines: [], hasLoaded: false }),
-      reset: () => set({ deadlines: [], hasLoaded: false, isLoading: false }),
+      clearDeadlines: () => set({ deadlines: [], hasLoaded: false, loadFailed: false }),
+      reset: () => set({ deadlines: [], hasLoaded: false, isLoading: false, loadFailed: false }),
     }),
     {
       name: 'deadlines-storage',

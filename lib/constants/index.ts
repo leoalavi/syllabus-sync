@@ -55,11 +55,13 @@ export const DEADLINE_TYPES = ['Assignment', 'Exam', 'Quiz', 'Presentation'] as 
 // Event categories
 export const EVENT_CATEGORIES = ['Career', 'Social', 'Academic', 'Free Food'] as const;
 
-// Priority colors for badges - High is orange, Urgent is red for visual distinction
+// Priority colors for badges - High is orange, Urgent is red for visual distinction.
+// 700 shades (not 500) so the small white label reaches WCAG AA (>= 4.5:1);
+// the 500 shades measured 2.1-2.8:1 in an axe audit (2026-11-30).
 export const PRIORITY_COLORS: Record<Deadline['priority'], string> = {
-  Low: 'bg-emerald-500 text-white border border-emerald-600',
-  Medium: 'bg-amber-500 text-white border border-amber-600',
-  High: 'bg-orange-500 text-white border border-orange-600',
+  Low: 'bg-emerald-700 text-white border border-emerald-800',
+  Medium: 'bg-amber-700 text-white border border-amber-800',
+  High: 'bg-orange-700 text-white border border-orange-800',
   Urgent: 'bg-red-600 text-white border border-red-700',
 };
 

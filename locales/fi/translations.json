@@ -793,6 +793,7 @@
   "deleteNotification": "Poista ilmoitus",
   "notificationLoadError": "Ilmoitusten lataaminen epäonnistui",
   "retry": "Yritä uudelleen",
+  "dataLoadFailed": "Osaa tiedoistasi ei voitu ladata, joten näkemäsi tiedot voivat olla puutteellisia tai vanhentuneita.",
   "signOut": "Kirjaudu ulos",
   "switchToLight": "Vaihda valotilaan",
   "switchToDark": "Vaihda pimeään tilaan",
@@ -2427,6 +2428,12 @@
   "signupFailed": "Rekisteröityminen epäonnistui",
   "opensInNewTab": " (avautuu uudessa välilehdessä)",
   "loadingEvents": "Ladataan tapahtumia",
+  "independenceNotice": "{{appName}} on kehitetty itsenäisesti, eikä se ole virallisesti sidoksissa oppilaitokseen {{university}}, sen hyväksymä tai sen ylläpitämä.",
+  "academicDatesNotice": "Tärkeät päivämäärät on otettu oppilaitoksen {{university}} julkaisemasta lukuvuosikalenterista, ja ne voivat muuttua. Tarkista aina virallinen kalenteri ennen kuin luotat päivämäärään.",
+  "handbookLinkNotice": "Katso opintojakson ajantasaiset tiedot virallisesta Course Handbookista",
+  "previousWeek": "Edellinen viikko",
+  "nextWeek": "Seuraava viikko",
+  "timeRange": "Aikaväli",
   "deadlines": "Määräajat",
   "heroSection": "Hero-osio"
 }

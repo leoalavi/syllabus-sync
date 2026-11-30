@@ -99,7 +99,7 @@ export function PublicFeedFilters({
           {/* Sort & Time Filter */}
           <div className="flex items-center gap-2 ml-auto">
             <Select value={timeFilter} onValueChange={(v) => onTimeChange(v as TimeFilter)}>
-              <SelectTrigger className="w-30">
+              <SelectTrigger className="w-30" aria-label={t('timeRange')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -111,7 +111,7 @@ export function PublicFeedFilters({
             </Select>
 
             <Select value={sortOption} onValueChange={(v) => onSortChange(v as SortOption)}>
-              <SelectTrigger className="w-32.5">
+              <SelectTrigger className="w-32.5" aria-label={t('sortBy')}>
                 <SlidersHorizontal className="h-4 w-4 mr-2" />
                 <SelectValue />
               </SelectTrigger>

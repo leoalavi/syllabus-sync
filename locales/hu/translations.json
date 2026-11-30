@@ -793,6 +793,7 @@
   "deleteNotification": "Értesítés törlése",
   "notificationLoadError": "Nem sikerült betölteni az értesítéseket",
   "retry": "Próbálja újra",
+  "dataLoadFailed": "Az adatai egy részét nem sikerült betölteni, ezért a látottak hiányosak vagy elavultak lehetnek.",
   "signOut": "Kijelentkezés",
   "switchToLight": "Váltson világos üzemmódra",
   "switchToDark": "Váltson sötét módba",
@@ -2427,6 +2428,12 @@
   "signupFailed": "A regisztráció sikertelen",
   "opensInNewTab": " (új lapon nyílik meg)",
   "loadingEvents": "Események betöltése",
+  "independenceNotice": "A(z) {{appName}} független fejlesztés, és hivatalosan nem kapcsolódik a(z) {{university}} intézményhez, azt nem hagyta jóvá és nem is üzemelteti.",
+  "academicDatesNotice": "A fontos dátumok a(z) {{university}} által közzétett tanulmányi naptárból származnak, és változhatnak. Mielőtt egy dátumra hagyatkozna, mindig ellenőrizze a hivatalos naptárt.",
+  "handbookLinkNotice": "A tárgy aktuális adataiért tekintse meg a hivatalos Course Handbookot",
+  "previousWeek": "Előző hét",
+  "nextWeek": "Következő hét",
+  "timeRange": "Időtartomány",
   "deadlines": "Határidők",
   "heroSection": "Hero Section"
 }

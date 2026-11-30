@@ -793,6 +793,7 @@
   "deleteNotification": "اعلان را حذف کنید",
   "notificationLoadError": "خطا در بارگیری اعلان‌ها",
   "retry": "تلاش مجدد",
+  "dataLoadFailed": "برخی از داده‌های شما بارگیری نشد، بنابراین آنچه می‌بینید ممکن است ناقص یا قدیمی باشد.",
   "signOut": "خروج",
   "switchToLight": "تغییر به حالت روشن",
   "switchToDark": "تغییر به حالت تاریک",
@@ -2427,6 +2428,12 @@
   "signupFailed": "ثبت‌نام ناموفق بود",
   "opensInNewTab": " (در برگه جدید باز می‌شود)",
   "loadingEvents": "در حال بارگذاری رویدادها",
+  "independenceNotice": "{{appName}} به‌صورت مستقل توسعه یافته است و به‌طور رسمی وابسته به {{university}} نیست، از سوی آن تأیید نشده و توسط آن اداره نمی‌شود.",
+  "academicDatesNotice": "تاریخ‌های مهم از تقویم آموزشی منتشرشده‌ی {{university}} گرفته شده‌اند و ممکن است تغییر کنند. پیش از اتکا به هر تاریخ، همیشه تقویم رسمی را بررسی کنید.",
+  "handbookLinkNotice": "برای جزئیات به‌روز واحد، راهنمای رسمی دوره‌ها (Course Handbook) را ببینید",
+  "previousWeek": "هفته‌ی قبل",
+  "nextWeek": "هفته‌ی بعد",
+  "timeRange": "بازه‌ی زمانی",
   "deadlines": "مهلت‌ها",
   "heroSection": "Hero Section"
 }

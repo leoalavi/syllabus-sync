@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/mq/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/mq/card';
 import { MagicCard } from '@/components/ui/MagicCard';
 import { cn } from '@/lib/utils';
+import { CardOverlayButton, CARD_CONTROL } from '@/components/ui/card-overlay-button';
 import { useUnitsStore } from '@/lib/store/unitsStore';
 import { Unit } from '@/lib/types';
 import ItemActionButtons from '@/features/calendar/components/ItemActionButtons';
@@ -35,13 +36,6 @@ export default function UnitsWidget({
   const { t } = useTypedTranslation();
   const units = useUnitsStore((state) => state.units);
   const toggleUnitNotification = useUnitsStore((state) => state.toggleNotification);
-
-  const handleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
 
   return (
     <MagicCard
@@ -94,7 +88,7 @@ export default function UnitsWidget({
                   <div
                     key={unit.id}
                     className={cn(
-                      'group flex items-center gap-3 p-2.5 rounded-md border-l-4 border border-mq-border bg-mq-background-secondary transition-all cursor-pointer hover:bg-mq-surface hover:shadow-sm',
+                      'group relative flex items-center gap-3 p-2.5 rounded-md border-l-4 border border-mq-border bg-mq-background-secondary transition-all hover:bg-mq-surface hover:shadow-sm',
                       highlightedUnitId === unit.id &&
                         'ring-2 ring-mq-primary ring-offset-1 animate-pulse bg-mq-primary/5',
                     )}
@@ -102,11 +96,11 @@ export default function UnitsWidget({
                       borderLeftColor: unit.color,
                       borderLeftWidth: '4px',
                     }}
-                    onClick={() => onOpenUnitDetail(unit)}
-                    onKeyDown={(e) => handleKeyDown(e, () => onOpenUnitDetail(unit))}
-                    role="button"
-                    tabIndex={0}
                   >
+                    <CardOverlayButton
+                      label={t('viewLabel', { label: `${unit.code} - ${unit.name}` })}
+                      onClick={() => onOpenUnitDetail(unit)}
+                    />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-sm truncate">{unit.code}</h4>
                       <p className="text-[11px] text-mq-content-secondary truncate">{unit.name}</p>
@@ -126,7 +120,7 @@ export default function UnitsWidget({
                       onToggleNotification={() => toggleUnitNotification(unit.id)}
                       variant="compact"
                       stopPropagation
-                      className="action-buttons-auto"
+                      className={cn(CARD_CONTROL, 'action-buttons-auto')}
                     />
                   </div>
                 ))}

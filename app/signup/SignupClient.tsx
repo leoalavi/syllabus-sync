@@ -679,6 +679,7 @@ export default function SignupClient() {
                               'w-full h-12 rounded-xl border-mq-border focus:ring-[3px] focus:border-mq-focus focus:ring-mq-focus/40 bg-mq-input-background',
                               errors.year && 'border-mq-error',
                             )}
+                            aria-label={t('year')}
                             aria-invalid={!!errors.year}
                             aria-describedby={errors.year ? 'year-error' : undefined}
                           >

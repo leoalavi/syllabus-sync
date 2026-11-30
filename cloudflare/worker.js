@@ -26,6 +26,8 @@ const CRON_ROUTES = {
   '0 3 * * *': '/api/auth/email/cleanup',
   '10 3 * * *': '/api/auth/password/cleanup',
   '20 3 * * *': '/api/security/rate-limit/cleanup',
+  '30 3 * * *': '/api/cron/data-retention',
+  '*/10 * * * *': '/api/cron/push-reminders',
 };
 
 const FALLBACK_ORIGIN = 'https://www.syllabus-sync.app';

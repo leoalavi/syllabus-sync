@@ -152,8 +152,15 @@ html:not(.dark) .p-3.rounded-mq-lg.bg-mq-background-secondary {
   background-color: var(--c-background-secondary) !important;
 }
 
-html:not(.dark) .mq-magic-card .p-3.rounded-mq-lg.bg-mq-background-secondary *,
-html:not(.dark) .p-3.rounded-mq-lg.bg-mq-background-secondary * {
+/* White-text elements (filled buttons) keep their own colour: forcing the
+   content colour there produced 2.3:1 dark-on-red buttons in Settings. */
+html:not(.dark)
+  .mq-magic-card
+  .p-3.rounded-mq-lg.bg-mq-background-secondary
+  *:not(.text-white):not(.text-white *),
+html:not(.dark)
+  .p-3.rounded-mq-lg.bg-mq-background-secondary
+  *:not(.text-white):not(.text-white *) {
   color: var(--mq-content) !important;
   -webkit-text-fill-color: var(--mq-content) !important;
   opacity: 1 !important;

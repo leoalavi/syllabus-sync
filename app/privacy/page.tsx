@@ -5,10 +5,12 @@ import PrivacyPolicyClient from './privacy-client';
 
 export const metadata: Metadata = {
   title: `Privacy Policy — ${APP_CONFIG.name}`,
-  description: `Read the Privacy Policy for ${APP_CONFIG.name}. Learn how we collect, use, and protect your personal information in accordance with the Australian Privacy Act.`,
+  description:
+    'How Syllabus Sync, Sylla and Campus Navigation collect, use and protect personal information.',
   openGraph: {
     title: `Privacy Policy — ${APP_CONFIG.name}`,
-    description: `Read the Privacy Policy for ${APP_CONFIG.name}. Learn how we collect, use, and protect your personal information.`,
+    description:
+      'How Syllabus Sync, Sylla and Campus Navigation collect, use and protect personal information.',
     type: 'website',
   },
 };

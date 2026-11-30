@@ -191,6 +191,14 @@ class NotificationService {
     return outputArray;
   }
 
+  /** True when the stored key is unknown (older browsers) or byte-equal to ours. */
+  private sameKey(existing: ArrayBuffer | null | undefined, current: Uint8Array): boolean {
+    if (!existing) return true;
+    const stored = new Uint8Array(existing);
+    if (stored.length !== current.length) return false;
+    return stored.every((byte, index) => byte === current[index]);
+  }
+
   async subscribeToPush(): Promise<boolean> {
     if (!this.isPushSupported()) {
       return false;
@@ -208,12 +216,25 @@ class NotificationService {
     }
 
     try {
+      const applicationServerKey = this.urlBase64ToUint8Array(publicKey);
       let subscription = await registration.pushManager.getSubscription();
+
+      // A subscription made with a different VAPID public key (e.g. after a
+      // key change) can never receive our pushes: the push service rejects
+      // them with 401/403, which the server treats as a transient failure.
+      // Replace it so the browser recovers without manual steps.
+      if (
+        subscription &&
+        !this.sameKey(subscription.options?.applicationServerKey, applicationServerKey)
+      ) {
+        await subscription.unsubscribe().catch(() => undefined);
+        subscription = null;
+      }
 
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: this.urlBase64ToUint8Array(publicKey) as BufferSource,
+          applicationServerKey: applicationServerKey as BufferSource,
         });
       }
 

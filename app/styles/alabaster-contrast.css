@@ -157,42 +157,42 @@ html:not(.dark)
   :where(
     *:not(svg):not(path):not(circle):not(line):not([role='img']):not(button):not(a):not(input):not(
         textarea
-      ):not(select)
+      ):not(select):not(.text-white):not(.text-white *)
   ),
 html:not(.dark)
   .map-page
   :where(
     *:not(svg):not(path):not(circle):not(line):not([role='img']):not(button):not(a):not(input):not(
         textarea
-      ):not(select)
+      ):not(select):not(.text-white):not(.text-white *)
   ),
 html:not(.dark)
   .calendar-page
   :where(
     *:not(svg):not(path):not(circle):not(line):not([role='img']):not(button):not(a):not(input):not(
         textarea
-      ):not(select)
+      ):not(select):not(.text-white):not(.text-white *)
   ),
 html:not(.dark)
   .settings-page
   :where(
     *:not(svg):not(path):not(circle):not(line):not([role='img']):not(button):not(a):not(input):not(
         textarea
-      ):not(select)
+      ):not(select):not(.text-white):not(.text-white *)
   ),
 html:not(.dark)
   .login-page
   :where(
     *:not(svg):not(path):not(circle):not(line):not([role='img']):not(button):not(a):not(input):not(
         textarea
-      ):not(select)
+      ):not(select):not(.text-white):not(.text-white *)
   ),
 html:not(.dark)
   .signup-page
   :where(
     *:not(svg):not(path):not(circle):not(line):not([role='img']):not(button):not(a):not(input):not(
         textarea
-      ):not(select)
+      ):not(select):not(.text-white):not(.text-white *)
   ) {
   color: #1a1a1a;
   -webkit-text-fill-color: #1a1a1a;
@@ -326,10 +326,12 @@ html:not(.dark) .calendar-page .btn-premium:not([class*='bg-mq-primary']) {
    ============================================ */
 
 /* Additional enforcement for bg-mq-background-secondary */
+/* White-text elements (filled red buttons, today markers) and their contents
+   are excluded: forcing #1a1a1a there produced 2.3:1 dark-on-red text. */
 html:not(.dark) .bg-mq-background-secondary,
-html:not(.dark) .bg-mq-background-secondary *,
+html:not(.dark) .bg-mq-background-secondary *:not(.text-white):not(.text-white *),
 html:not(.dark) .mq-magic-card .mq-magic-card-content,
-html:not(.dark) .mq-magic-card .mq-magic-card-content * {
+html:not(.dark) .mq-magic-card .mq-magic-card-content *:not(.text-white):not(.text-white *) {
   color: #1a1a1a !important;
   -webkit-text-fill-color: #1a1a1a !important;
   opacity: 1 !important;
@@ -356,11 +358,21 @@ html:not(.dark) .home-page .bg-mq-background-secondary .text-mq-sm.text-mq-conte
   color: #4a4a44 !important; /* Darker secondary for contrast */
 }
 
-/* Global wrapper fallback */
+/* Global wrapper fallback.
+   Skips elements that deliberately use white text (filled buttons such as the
+   red primary actions) and their contents: forcing dark text there produced
+   2.3:1 dark-on-red buttons in light mode (axe color-contrast, 2026-11-30). */
 html:not(.dark) .min-h-screen.bg-mq-background,
-html:not(.dark) .min-h-screen.bg-mq-background * {
+html:not(.dark) .min-h-screen.bg-mq-background *:not(.text-white):not(.text-white *) {
   color: var(--mq-content);
   -webkit-text-fill-color: var(--mq-content);
+}
+
+/* -webkit-text-fill-color is inherited and wins over `color`, so white-text
+   elements must also reset it or they inherit the wrapper's dark fill. */
+html:not(.dark) .text-white,
+html:not(.dark) .text-white * {
+  -webkit-text-fill-color: currentColor;
 }
 
 /* ============================================
@@ -513,4 +525,27 @@ html:not(.dark) textarea {
 .dark textarea {
   color: var(--c-content, #edeade) !important;
   -webkit-text-fill-color: var(--c-content, #edeade) !important;
+}
+
+/* ============================================
+   TINTED STATUS CHIPS (light mode)
+   The status colours are tuned for icons and dark mode. As small text on
+   their own 10% tint they fell to ~2:1 (axe color-contrast, Feed, 2026-11-30).
+   These darker shades keep the hue and reach WCAG AA (>= 4.5:1).
+   ============================================ */
+html:not(.dark) .text-mq-success[class*='bg-mq-success/'] {
+  color: #05704f;
+  -webkit-text-fill-color: #05704f;
+}
+html:not(.dark) .text-mq-warning[class*='bg-mq-warning/'] {
+  color: #7a4a00;
+  -webkit-text-fill-color: #7a4a00;
+}
+html:not(.dark) .text-mq-info[class*='bg-mq-info/'] {
+  color: #1e40af;
+  -webkit-text-fill-color: #1e40af;
+}
+html:not(.dark) .text-mq-error[class*='bg-mq-error/'] {
+  color: #9b1c1c;
+  -webkit-text-fill-color: #9b1c1c;
 }

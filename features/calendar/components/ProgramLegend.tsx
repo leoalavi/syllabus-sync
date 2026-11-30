@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { UNIVERSITY_CONFIG } from '@/lib/config';
 import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import type { TranslationKey } from '@/lib/i18n/translations';
 import {
@@ -175,6 +176,10 @@ export default function ProgramLegend({
           </div>
         )}
       </div>
+
+      <p className="mt-2 text-xs text-mq-content-tertiary" data-testid="academic-dates-notice">
+        {t('academicDatesNotice', { university: UNIVERSITY_CONFIG.name })}
+      </p>
     </div>
   );
 }
