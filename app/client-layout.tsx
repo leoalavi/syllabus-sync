@@ -34,7 +34,7 @@ import { isRunningAsPWA } from '@/lib/utils/pwa';
 import { isValidRedirect } from '@/lib/utils/redirect';
 
 const AUTH_ROUTES = ['/login', '/signup', '/reset-password'] as const;
-const PUBLIC_ROUTES = ['/terms', '/privacy', '/verify', '/about', '/contact'] as const;
+const PUBLIC_ROUTES = ['/terms', '/privacy', '/verify', '/about', '/contact', '/review'] as const;
 const POST_AUTH_ROUTES = ['/onboarding'] as const;
 
 if (typeof window !== 'undefined') {
@@ -87,7 +87,14 @@ const scheduleIdleTask = (callback: () => void) => {
   }
 };
 
-function ClientLayoutComponent({ children }: { children: React.ReactNode }) {
+function ClientLayoutComponent({
+  children,
+  reviewBanner,
+}: {
+  children: React.ReactNode;
+  /** Private University review deployment only; null everywhere else. */
+  reviewBanner?: React.ReactNode;
+}) {
   const { t } = useTypedTranslation();
   const router = useRouter();
   const pathname = usePathname();
@@ -265,6 +272,7 @@ function ClientLayoutComponent({ children }: { children: React.ReactNode }) {
     return (
       <ThemeProvider>
         <div className="flex min-h-screen flex-col bg-mq-background">
+          {reviewBanner}
           <main className="flex-1" role="main">
             {children}
           </main>
@@ -284,6 +292,9 @@ function ClientLayoutComponent({ children }: { children: React.ReactNode }) {
         <div className="flex h-screen h-[100dvh] overflow-hidden bg-mq-background layout-shell">
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-x-hidden overflow-y-auto md:ml-12 layout-main relative">
+            {/* Inside the scrolling content column: no second scrollbar, and
+                it starts to the right of the fixed sidebar rail. */}
+            {reviewBanner}
             <Header />
             <DataLoadErrorBanner />
             <main id="main-content" className="flex-1" role="main" aria-label={t('mainContent')}>

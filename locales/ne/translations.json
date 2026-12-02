@@ -2435,5 +2435,8 @@
   "nextWeek": "अर्को हप्ता",
   "timeRange": "समय अवधि",
   "deadlines": "समयसीमा",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "दर्ता बन्द छ",
+  "registrationClosedBody": "नयाँ दर्ता हाल बन्द छ। तपाईंसँग पहिले नै खाता छ भने कृपया साइन इन गर्नुहोस्।",
+  "loginErrorRegistrationClosed": "नयाँ दर्ता हाल बन्द छ, त्यसैले नयाँ खाता बनाउन सकिँदैन। तपाईंसँग पहिले नै खाता छ भने दर्ता गर्दा प्रयोग गरेको तरिकाबाट साइन इन गर्नुहोस्।"
 }

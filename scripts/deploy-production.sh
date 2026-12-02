@@ -8,6 +8,8 @@
 # Public NEXT_PUBLIC_* values are read from .env.local, then overridden by
 # .env.production.local (gitignored; holds the production browser Maps key).
 # Values are never printed. Secrets stay as Worker secrets and are not read.
+# The build itself runs in an isolated copy without any .env file (see below),
+# so no server credential can be bundled into the Worker script.
 #
 # Before deploying, the current version id is appended to
 # .audit-2026-11/rollback-before-deploy.txt with the rollback command.
@@ -48,9 +50,57 @@ export NEXT_PUBLIC_CAMPUS_NAV_WEB_URL=
 # from wrangler.jsonc vars (tools/cloudflare/build.mjs), so .env.local's
 # localhost values are not used.
 
-echo "▶ Building (npm run cf:build)…"
-npm run -s cf:build
+# ── Isolated build (1 Dec 2026) ─────────────────────────────────────────────
+# OpenNext bundles every value in .env / .env.local / .env.production.local
+# into the Worker script (.open-next/cloudflare/next-env.mjs). This folder's
+# .env.local holds server credentials, so the production build runs in a copy
+# with NO .env* files. It receives only the public values exported above plus
+# wrangler.jsonc vars; server secrets stay in the Worker's secret store.
+SRC="$(pwd)"
+BUILD_DIR="${PRODUCTION_BUILD_DIR:-${TMPDIR:-/tmp}/syllabus-sync-production-build}"
+echo "▶ Preparing isolated build copy at $BUILD_DIR"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+rsync -a \
+  --exclude '.git' --exclude 'node_modules' --exclude '.next' --exclude '.open-next' \
+  --exclude '.env*' --exclude '.wrangler' --exclude 'coverage' --exclude 'test-results' \
+  --exclude '.audit-2026-11' --exclude 'Syllabus-Sync.git' --exclude 'syllabus-sync-info-site' \
+  "$SRC/" "$BUILD_DIR/"
+cp -c -R "$SRC/node_modules" "$BUILD_DIR/node_modules" 2>/dev/null || cp -R "$SRC/node_modules" "$BUILD_DIR/node_modules"
+if compgen -G "$BUILD_DIR/.env*" >/dev/null; then echo "✗ an .env file reached the build copy"; exit 1; fi
+echo "  ✓ no .env files in the build copy"
+
+public_env=()
+for name in "${PUBLIC_VARS[@]}" NEXT_PUBLIC_CAMPUS_NAV_WEB_URL; do
+  if [[ -n "${!name+x}" ]]; then public_env+=("$name=${!name}"); fi
+done
+NEXT_DEPLOYMENT_ID="${NEXT_DEPLOYMENT_ID:-$(git rev-parse --short=12 HEAD 2>/dev/null || echo nogit)-$(date +%s)}"
+
+echo "▶ Building (npm run cf:build, isolated)…"
+cd "$BUILD_DIR"
+env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-en_US.UTF-8}" \
+  NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NEXT_DEPLOYMENT_ID="$NEXT_DEPLOYMENT_ID" \
+  ${public_env[@]+"${public_env[@]}"} \
+  npm run -s cf:build
 npm run -s cf:verify-output
+
+echo "▶ Checking the Worker bundle for server credentials…"
+node --input-type=module -e "import('$BUILD_DIR/tools/cloudflare/strip-bundled-env.mjs').then(m => m.assertNoConfidentialKeys('.open-next/cloudflare/next-env.mjs'))" \
+  || { echo "  ✗ server credentials in next-env.mjs: not deploying."; exit 1; }
+echo "  ✓ bundled env holds NEXT_PUBLIC_* values only"
+cred_fail=0
+for prod_file in "$SRC/.env.local" "$SRC/.env.production.local"; do
+  [[ -f "$prod_file" ]] || continue
+  while IFS='=' read -r key value; do
+    [[ "$key" =~ ^[A-Z0-9_]+$ && "$key" != NEXT_PUBLIC_* ]] || continue
+    value="${value%\"}"; value="${value#\"}"; value="${value%\'}"; value="${value#\'}"
+    (( ${#value} >= 16 )) || continue
+    if git -C "$SRC" grep -qF -- "$value" 2>/dev/null; then continue; fi
+    if grep -rqF -- "$value" .open-next; then echo "  ✗ $key from $(basename "$prod_file") is in the build output"; cred_fail=1; fi
+  done < "$prod_file"
+done
+[[ "$cred_fail" == 0 ]] || { echo "Server credentials found in the build output: not deploying."; exit 1; }
+echo "  ✓ no server credential from the local .env files anywhere in the build output"
 
 echo "▶ Checking the browser bundle…"
 ASSETS=.open-next/assets
@@ -84,8 +134,38 @@ if [[ -n "$current" ]]; then
   {
     echo "Before deploy $(date -u +%Y-%m-%dT%H:%MZ): version $current"
     echo "Rollback: CLOUDFLARE_ACCOUNT_ID=$CLOUDFLARE_ACCOUNT_ID npx wrangler rollback $current"
-  } >> .audit-2026-11/rollback-before-deploy.txt
+  } >> "$SRC/.audit-2026-11/rollback-before-deploy.txt"
 fi
 
-npx wrangler deploy
+# VAPID private key: uploaded with THIS deploy (same version as the code that
+# carries the matching public key), so nothing relies on secret inheritance.
+# Read at a hidden prompt, checked against the build's public key, written to a
+# private temp file only for the upload, then deleted. Never printed or logged.
+deploy_args=()
+secrets_file=""
+cleanup() { if [[ -n "$secrets_file" ]]; then rm -f "$secrets_file"; fi; }
+trap cleanup EXIT
+if [[ -n "${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}" ]]; then
+  read -r -s -p "VAPID private key from your password manager (hidden; Enter to keep the Worker's current one): " vapid_private
+  echo
+  if [[ -n "$vapid_private" ]]; then
+    derived="$(printf '%s' "$vapid_private" | node "$SRC/scripts/derive-vapid-public-key.mjs" --stdin)" \
+      || { echo "✗ That is not a valid VAPID private key. Nothing deployed."; exit 1; }
+    if [[ "$derived" != "$NEXT_PUBLIC_VAPID_PUBLIC_KEY" ]]; then
+      echo "✗ The private key does not match NEXT_PUBLIC_VAPID_PUBLIC_KEY in this build. Nothing deployed."
+      exit 1
+    fi
+    echo "✓ VAPID private key matches the build's public key."
+    secrets_file="$(mktemp -t vapid-secret)"
+    chmod 600 "$secrets_file"
+    printf '%s' "$vapid_private" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>require("node:fs").writeFileSync(process.argv[1],JSON.stringify({VAPID_PRIVATE_KEY:s.trim()})))' "$secrets_file"
+    deploy_args+=(--secrets-file "$secrets_file")
+  else
+    read -r -p "Keep the Worker's existing VAPID_PRIVATE_KEY? It must match the new public key or push will fail. Type 'keep': " keep
+    [[ "$keep" == "keep" ]] || { echo "Cancelled."; exit 1; }
+  fi
+  unset vapid_private derived
+fi
+
+npx wrangler deploy ${deploy_args[@]+"${deploy_args[@]}"}
 echo "Deployed. Smoke test: npm run cf:smoke (and docs/release-checklist.md)."

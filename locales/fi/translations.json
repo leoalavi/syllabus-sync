@@ -2435,5 +2435,8 @@
   "nextWeek": "Seuraava viikko",
   "timeRange": "Aikaväli",
   "deadlines": "Määräajat",
-  "heroSection": "Hero-osio"
+  "heroSection": "Hero-osio",
+  "registrationClosedTitle": "Rekisteröityminen on suljettu",
+  "registrationClosedBody": "Uudet rekisteröitymiset ovat tällä hetkellä suljettuja. Jos sinulla on jo tili, kirjaudu sisään.",
+  "loginErrorRegistrationClosed": "Uudet rekisteröitymiset ovat tällä hetkellä suljettuja, joten uutta tiliä ei voi luoda. Jos sinulla on jo tili, kirjaudu sisään samalla tavalla kuin rekisteröidyit."
 }

@@ -2435,5 +2435,8 @@
   "nextWeek": "Następny tydzień",
   "timeRange": "Zakres czasu",
   "deadlines": "Terminy",
-  "heroSection": "Sekcja Hero"
+  "heroSection": "Sekcja Hero",
+  "registrationClosedTitle": "Rejestracja zamknięta",
+  "registrationClosedBody": "Nowe rejestracje są obecnie zamknięte. Jeśli masz już konto, zaloguj się.",
+  "loginErrorRegistrationClosed": "Nowe rejestracje są obecnie zamknięte, więc nie można utworzyć nowego konta. Jeśli masz już konto, zaloguj się metodą użytą podczas rejestracji."
 }

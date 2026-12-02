@@ -43,7 +43,7 @@
     "cf:build": "node tools/cloudflare/build.mjs",
     "cf:preview": "npm run cf:build && wrangler dev",
     "cf:dry-run": "npm run cf:build && npm run cf:verify-output && wrangler deploy --dry-run --outdir .wrangler/dry-run",
-    "cf:deploy": "npm run cf:build && npm run cf:verify-output && wrangler deploy",
+    "cf:deploy": "scripts/deploy-production.sh --deploy",
     "cf:versions:list": "wrangler versions list",
     "cf:deployments:list": "wrangler deployments list",
     "cf:verify-output": "node tools/cloudflare/verify-open-next-output.mjs",

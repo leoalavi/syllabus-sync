@@ -28,10 +28,13 @@ function isAdminConfigured(): boolean {
   // Check URL is valid
   const hasValidUrl = isValidSupabaseUrl(supabaseUrl);
 
-  // Service role keys are JWT tokens starting with "eyJ"
+  // Legacy service_role keys are JWTs ("eyJ…"); Supabase's newer secret API
+  // keys are "sb_secret_…" (used by the review project). A publishable key
+  // ("sb_publishable_…") is public and must never be accepted here.
   const hasValidKey = !!(
     supabaseServiceRoleKey &&
-    supabaseServiceRoleKey.startsWith("eyJ") &&
+    (supabaseServiceRoleKey.startsWith("eyJ") ||
+      supabaseServiceRoleKey.startsWith("sb_secret_")) &&
     supabaseServiceRoleKey !== "your-service-role-key-here" &&
     !supabaseServiceRoleKey.includes("PASTE")
   );

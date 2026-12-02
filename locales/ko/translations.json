@@ -2435,5 +2435,8 @@
   "nextWeek": "다음 주",
   "timeRange": "기간",
   "deadlines": "마감 기한",
-  "heroSection": "히어로 섹션"
+  "heroSection": "히어로 섹션",
+  "registrationClosedTitle": "가입이 마감되었습니다",
+  "registrationClosedBody": "현재 신규 가입을 받지 않습니다. 이미 계정이 있다면 로그인해 주세요.",
+  "loginErrorRegistrationClosed": "현재 신규 가입을 받지 않으므로 새 계정을 만들 수 없습니다. 이미 계정이 있다면 가입할 때 사용한 방법으로 로그인해 주세요."
 }

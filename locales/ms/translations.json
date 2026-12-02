@@ -2435,5 +2435,8 @@
   "nextWeek": "Minggu seterusnya",
   "timeRange": "Julat masa",
   "deadlines": "Tarikh Akhir",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "Pendaftaran ditutup",
+  "registrationClosedBody": "Pendaftaran baharu ditutup buat masa ini. Jika anda sudah mempunyai akaun, sila log masuk.",
+  "loginErrorRegistrationClosed": "Pendaftaran baharu ditutup buat masa ini, jadi akaun baharu tidak boleh dibuat. Jika anda sudah mempunyai akaun, log masuk menggunakan kaedah yang anda gunakan semasa mendaftar."
 }

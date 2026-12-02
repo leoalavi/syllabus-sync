@@ -57,6 +57,8 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
 
 ## E. Store submission (Campus Navigation), only after A and B
 
+The full step-by-step list is in `campus-navigation/docs/store/STORE_SUBMISSION_CHECKLIST.md`.
+
 - [ ] Signed release builds: Android App Bundle (currently ~197 MB; Play's download limit is 200 MB, so consider Play Asset Delivery for the panoramas) and an iOS archive.
 - [ ] Store listing, App Privacy and Data Safety answers (`campus-navigation/docs/store/STORE_LISTING.md`).
 - [ ] Screenshots without the University crest or signage implying affiliation.

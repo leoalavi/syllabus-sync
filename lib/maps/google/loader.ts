@@ -26,7 +26,10 @@ export function loadGoogleMaps(): Promise<void> {
 
     const s = document.createElement('script');
     s.id = 'google-maps-js';
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=marker,places&callback=${cb}&loading=async`;
+    // Only the marker library: place search and details run server-side on
+    // Places API (New) (/api/maps/place-search, /api/maps/place-details), so the
+    // browser never needs the legacy Maps JavaScript Places library.
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=marker&callback=${cb}&loading=async`;
     s.async = true;
     s.defer = true;
     s.onerror = () => {

@@ -64,7 +64,19 @@ function readHidden(prompt) {
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;
-if (isMain) {
+if (isMain && process.argv.includes('--stdin')) {
+  // Non-interactive (used by scripts/deploy-production.sh): private key on
+  // stdin, prints only the public key. Exit 1 on an invalid key.
+  let input = '';
+  stdin.on('data', (d) => (input += d));
+  stdin.on('end', () => {
+    try {
+      stdout.write(derivePublicKey(input));
+    } catch {
+      process.exit(1);
+    }
+  });
+} else if (isMain) {
   try {
     const privateKey = await readHidden('VAPID private key (hidden): ');
     const publicKey = derivePublicKey(privateKey);

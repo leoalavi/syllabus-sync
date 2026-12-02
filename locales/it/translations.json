@@ -2435,5 +2435,8 @@
   "nextWeek": "Settimana successiva",
   "timeRange": "Intervallo di tempo",
   "deadlines": "Scadenze",
-  "heroSection": "Sezione Hero"
+  "heroSection": "Sezione Hero",
+  "registrationClosedTitle": "Registrazioni chiuse",
+  "registrationClosedBody": "Le nuove registrazioni sono al momento chiuse. Se hai già un account, accedi.",
+  "loginErrorRegistrationClosed": "Le nuove registrazioni sono al momento chiuse, quindi non è possibile creare un nuovo account. Se hai già un account, accedi con il metodo usato per registrarti."
 }

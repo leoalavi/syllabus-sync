@@ -2435,5 +2435,8 @@
   "nextWeek": "Další týden",
   "timeRange": "Časové období",
   "deadlines": "Termíny",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "Registrace jsou uzavřeny",
+  "registrationClosedBody": "Nové registrace jsou momentálně uzavřeny. Pokud již účet máte, přihlaste se.",
+  "loginErrorRegistrationClosed": "Nové registrace jsou momentálně uzavřeny, takže nový účet nelze vytvořit. Pokud již účet máte, přihlaste se způsobem, kterým jste se registrovali."
 }

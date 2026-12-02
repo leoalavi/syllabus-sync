@@ -2435,5 +2435,8 @@
   "nextWeek": "هفته‌ی بعد",
   "timeRange": "بازه‌ی زمانی",
   "deadlines": "مهلت‌ها",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "ثبت‌نام بسته است",
+  "registrationClosedBody": "ثبت‌نام جدید در حال حاضر بسته است. اگر از قبل حساب دارید، لطفاً وارد شوید.",
+  "loginErrorRegistrationClosed": "ثبت‌نام جدید در حال حاضر بسته است، بنابراین حساب جدیدی ایجاد نمی‌شود. اگر از قبل حساب دارید، با همان روشی که ثبت‌نام کرده‌اید وارد شوید."
 }

@@ -2435,5 +2435,8 @@
   "nextWeek": "次の週",
   "timeRange": "期間",
   "deadlines": "期限",
-  "heroSection": "ヒーローセクション"
+  "heroSection": "ヒーローセクション",
+  "registrationClosedTitle": "新規登録は停止中です",
+  "registrationClosedBody": "現在、新規登録を受け付けていません。すでにアカウントをお持ちの方はサインインしてください。",
+  "loginErrorRegistrationClosed": "現在、新規登録を受け付けていないため、新しいアカウントは作成できません。すでにアカウントをお持ちの方は、登録時と同じ方法でサインインしてください。"
 }

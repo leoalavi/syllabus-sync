@@ -2435,5 +2435,8 @@
   "nextWeek": "Næste uge",
   "timeRange": "Tidsrum",
   "deadlines": "Deadlines",
-  "heroSection": "Hero-sektion"
+  "heroSection": "Hero-sektion",
+  "registrationClosedTitle": "Tilmelding er lukket",
+  "registrationClosedBody": "Nye tilmeldinger er lukket i øjeblikket. Hvis du allerede har en konto, så log ind.",
+  "loginErrorRegistrationClosed": "Nye tilmeldinger er lukket i øjeblikket, så der kan ikke oprettes en ny konto. Hvis du allerede har en konto, så log ind med den metode, du brugte ved tilmeldingen."
 }

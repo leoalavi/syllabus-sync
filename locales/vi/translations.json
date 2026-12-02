@@ -2435,5 +2435,8 @@
   "nextWeek": "Tuần sau",
   "timeRange": "Khoảng thời gian",
   "deadlines": "Hạn chót",
-  "heroSection": "Phần Hero"
+  "heroSection": "Phần Hero",
+  "registrationClosedTitle": "Đã đóng đăng ký",
+  "registrationClosedBody": "Hiện đã tạm đóng đăng ký mới. Nếu bạn đã có tài khoản, vui lòng đăng nhập.",
+  "loginErrorRegistrationClosed": "Hiện đã tạm đóng đăng ký mới nên không thể tạo tài khoản mới. Nếu bạn đã có tài khoản, hãy đăng nhập bằng phương thức bạn đã dùng khi đăng ký."
 }

@@ -78,6 +78,96 @@
     "crons": ["0 3 * * *", "10 3 * * *", "20 3 * * *", "30 3 * * *", "*/10 * * * *"],
   },
 
+  // ===========================================================================
+  // PRIVATE UNIVERSITY REVIEW ENVIRONMENT (prepared 1 Dec 2026; not deployed)
+  //
+  //   npm run cf:build:review && npx wrangler deploy --env review
+  //   (scripts/review/build-review.sh wraps this and refuses to deploy
+  //   without REVIEW_DEPLOY_APPROVED=yes)
+  //
+  // A separate Worker with its own Supabase project, secrets and hostname.
+  // Nothing here is inherited by, or changes, the production Worker above.
+  //   - Cloudflare Access protects review.syllabus-sync.app; the Worker also
+  //     verifies the Access JWT on EVERY request (run_worker_first covers
+  //     static assets): cloudflare/review-worker.js + access-guard.js.
+  //   - No workers.dev and no preview URLs, so the custom domain is the only
+  //     way in.
+  //   - No cron triggers ("triggers" is not inherited), no email, no push.
+  //   - Registration closed; University campus map withheld (Google only).
+  //   - Deploying creates the review.syllabus-sync.app DNS record
+  //     (custom_domain), so deploy approval = DNS approval.
+  //
+  // ACCESS_* values marked REPLACE_ME are filled in during setup
+  // (docs/review/SETUP_RUNBOOK.md); the build refuses to run while any remain,
+  // and the Access guard fails closed (503) until they are real.
+  // Build-time public values for the REVIEW Supabase project and the review
+  // browser Maps key come from the gitignored .env.review.local
+  // (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  // NEXT_PUBLIC_GOOGLE_MAPS_API_KEY).
+  // Secrets (wrangler secret put --env review): SUPABASE_SERVICE_ROLE_KEY,
+  // GOOGLE_ROUTES_API_KEY. Never reuse a production value.
+  // ===========================================================================
+  "env": {
+    "review": {
+      "name": "syllabus-sync-review",
+      "main": "cloudflare/review-worker.js",
+      // Explicitly no cron triggers: wrangler INHERITS top-level "triggers"
+      // into environments, which would copy production's five schedules.
+      "triggers": { "crons": [] },
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "review.syllabus-sync.app", "custom_domain": true }],
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS",
+        // Required by OpenNext with run_worker_first: public files only at
+        // their exact path, so nothing reaches an asset around the Worker.
+        "html_handling": "none",
+        "not_found_handling": "none",
+        "run_worker_first": true,
+      },
+      "images": {
+        "binding": "IMAGES",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "syllabus-sync-review",
+        },
+      ],
+      "vars": {
+        "DEPLOYMENT_ENV": "production",
+        "DEPLOYMENT_PLATFORM": "cloudflare",
+        "ACCESS_REQUIRED": "true",
+        "ACCESS_TEAM_DOMAIN": "long-boat-472b.cloudflareaccess.com",
+        "ACCESS_AUD": "317a10ca273e520594826ea759c5ef34612411f381fde09b735f8e79137753a6",
+        "WEBAUTHN_RP_ID": "review.syllabus-sync.app",
+        "WEBAUTHN_ORIGIN": "https://review.syllabus-sync.app",
+        "NEXT_PUBLIC_APP_URL": "https://review.syllabus-sync.app",
+        "NEXT_PUBLIC_SITE_URL": "https://review.syllabus-sync.app",
+        // Shared with sylla-review so the Sylla sign-in carries over. Review
+        // cookies are named after the review Supabase project and signed with
+        // its keys, so production neither reads nor accepts them.
+        "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN": ".syllabus-sync.app",
+        "NEXT_PUBLIC_TRUSTED_ORIGINS": "https://sylla-review.syllabus-sync.app,https://review.syllabus-sync.app",
+        "NEXT_PUBLIC_SYLLA_URL": "https://sylla-review.syllabus-sync.app",
+        "NEXT_PUBLIC_CAMPUS_NAV_WEB_URL": "https://navigation-review.syllabus-sync.app",
+        "NEXT_PUBLIC_REVIEW_ENVIRONMENT": "true",
+        "NEXT_PUBLIC_REGISTRATION_OPEN": "false",
+        "NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED": "false",
+        // "mock" until Gemini is switched on for sylla-review, then "live"
+        // (shown to reviewers on /review). Change together with SYLLA_AI_PROVIDER.
+        "NEXT_PUBLIC_REVIEW_SYLLA_AI_MODE": "mock",
+        // "true" once a TfNSW key is set on the review Edge Functions
+        // (shown to reviewers on /review).
+        "NEXT_PUBLIC_REVIEW_TFNSW_ENABLED": "false",
+      },
+      "observability": {
+        "enabled": true,
+      },
+    },
+  },
+
   // The custom domain (www.syllabus-sync.app) is attached to the Worker as a
   // separate resource and is deliberately not declared here — declaring
   // `routes` would take over management of it.

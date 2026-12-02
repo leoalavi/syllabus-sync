@@ -2435,5 +2435,8 @@
   "nextWeek": "השבוע הבא",
   "timeRange": "טווח זמן",
   "deadlines": "מועדים סופיים",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "ההרשמה סגורה",
+  "registrationClosedBody": "הרשמות חדשות סגורות כרגע. אם כבר יש לך חשבון, יש להתחבר.",
+  "loginErrorRegistrationClosed": "הרשמות חדשות סגורות כרגע, ולכן לא ניתן ליצור חשבון חדש. אם כבר יש לך חשבון, יש להתחבר באותה שיטה שבה נרשמת."
 }

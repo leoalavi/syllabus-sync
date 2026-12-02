@@ -2435,5 +2435,8 @@
   "nextWeek": "สัปดาห์ถัดไป",
   "timeRange": "ช่วงเวลา",
   "deadlines": "กำหนดส่ง",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "ปิดรับสมัครแล้ว",
+  "registrationClosedBody": "ขณะนี้ปิดรับสมัครสมาชิกใหม่ หากคุณมีบัญชีอยู่แล้ว โปรดลงชื่อเข้าใช้",
+  "loginErrorRegistrationClosed": "ขณะนี้ปิดรับสมัครสมาชิกใหม่ จึงไม่สามารถสร้างบัญชีใหม่ได้ หากคุณมีบัญชีอยู่แล้ว โปรดลงชื่อเข้าใช้ด้วยวิธีเดียวกับที่ใช้สมัคร"
 }

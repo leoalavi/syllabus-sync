@@ -4,8 +4,11 @@ const email = process.env.E2E_EMAIL;
 const password = process.env.E2E_PASSWORD;
 
 // One sign-in per browser project, reused by every test below, keeps a full run
-// to a handful of attempts (the login limiter allows 50 per 15 min per
-// IP + email). The account must be a disposable, email-verified test account
+// to 6 login attempts (3 sign-ins + 3 wrong-password checks). The login
+// limiter allows 10 per 15 min per IP + email (lib/services/rateLimitService.ts),
+// so a second full run inside 15 minutes is refused with "Too many login
+// attempts". Wait it out, or, against a local test database only, delete the
+// `ratelimit:login:%` rows from public.rate_limits between runs. The account must be a disposable, email-verified test account
 // without MFA. Sign-out runs last because it ends the shared session.
 test.describe.configure({ mode: 'serial' });
 

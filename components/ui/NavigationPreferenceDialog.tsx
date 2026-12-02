@@ -17,6 +17,7 @@ import {
   buildCampusNavWebUrl,
 } from '@/lib/campus-navigation/config';
 import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
+import { isUniversityMapEnabled } from '@/lib/review/flags';
 
 interface NavigationPreferenceDialogProps {
   open: boolean;
@@ -151,19 +152,21 @@ export function NavigationPreferenceDialog({
 
           <p className="text-xs font-medium text-mq-content-secondary">{t('campusNavOrUseHere')}</p>
 
-          <Button
-            variant="outline"
-            className="w-full justify-start gap-3 h-auto py-4"
-            onClick={handleCampusMap}
-          >
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-mq-primary/10">
-              <Map className="h-5 w-5 text-mq-primary" />
-            </div>
-            <div className="text-left">
-              <p className="font-semibold">{t('campusMap')}</p>
-              <p className="text-xs text-mq-content-secondary">{t('campusMapDesc')}</p>
-            </div>
-          </Button>
+          {isUniversityMapEnabled() && (
+            <Button
+              variant="outline"
+              className="w-full justify-start gap-3 h-auto py-4"
+              onClick={handleCampusMap}
+            >
+              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-mq-primary/10">
+                <Map className="h-5 w-5 text-mq-primary" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold">{t('campusMap')}</p>
+                <p className="text-xs text-mq-content-secondary">{t('campusMapDesc')}</p>
+              </div>
+            </Button>
+          )}
 
           <Button
             variant="outline"

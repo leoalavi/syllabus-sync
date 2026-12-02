@@ -2435,5 +2435,8 @@
   "nextWeek": "Volgende week",
   "timeRange": "Tijdsbestek",
   "deadlines": "Deadlines",
-  "heroSection": "Hero-sectie"
+  "heroSection": "Hero-sectie",
+  "registrationClosedTitle": "Registratie gesloten",
+  "registrationClosedBody": "Nieuwe registraties zijn momenteel gesloten. Heb je al een account, log dan in.",
+  "loginErrorRegistrationClosed": "Nieuwe registraties zijn momenteel gesloten, dus er kan geen nieuw account worden aangemaakt. Heb je al een account, log dan in met de methode waarmee je je hebt geregistreerd."
 }

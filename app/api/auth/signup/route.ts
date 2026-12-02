@@ -14,6 +14,7 @@ import { createSignupSchema } from '@/lib/schemas/auth';
 import { logger } from '@/lib/logger';
 import { getConfiguredAppOrigin, isProductionDeployment } from '@/lib/platform/runtime';
 import { isPasswordBreachBlocked } from '@/lib/security/password-breach';
+import { isRegistrationOpen } from '@/lib/review/flags';
 
 // ============================================================================
 // AUDIT LOGGING HELPER
@@ -85,7 +86,22 @@ const serverT = (key: string): string => {
   return translations[key] || key;
 };
 
+// Shown whenever new registrations are closed (deployment flag or the
+// app_config kill switch). Existing accounts are unaffected.
+const REGISTRATION_CLOSED_MESSAGE =
+  'New registrations are currently closed. If you already have an account, please sign in.';
+
 export async function POST(request: NextRequest) {
+  // ===========================================================================
+  // DEPLOYMENT GATE: NEXT_PUBLIC_REGISTRATION_OPEN=false closes registration
+  // before any database or rate-limit work. The Supabase Auth "Allow new users
+  // to sign up" setting is the hard gate for every path (including first-time
+  // Google sign-in); this gives email signups a clear answer.
+  // ===========================================================================
+  if (!isRegistrationOpen()) {
+    return jsonError(REGISTRATION_CLOSED_MESSAGE, 403, ERROR_CODES.FORBIDDEN);
+  }
+
   const adminClient = createAdminClient();
 
   // Production guardrails: require service role for admin operations.
@@ -113,11 +129,7 @@ export async function POST(request: NextRequest) {
       // Log the blocked attempt for security monitoring
       logAuthEvent(adminClient, 'signup_blocked_kill_switch', {}, request);
 
-      return jsonError(
-        'Signups are temporarily disabled for maintenance.',
-        503,
-        ERROR_CODES.SERVICE_UNAVAILABLE,
-      );
+      return jsonError(REGISTRATION_CLOSED_MESSAGE, 503, ERROR_CODES.SERVICE_UNAVAILABLE);
     }
   }
 

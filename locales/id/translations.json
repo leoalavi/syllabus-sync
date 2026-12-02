@@ -2435,5 +2435,8 @@
   "nextWeek": "Minggu berikutnya",
   "timeRange": "Rentang waktu",
   "deadlines": "Tenggat Waktu",
-  "heroSection": "Bagian Hero"
+  "heroSection": "Bagian Hero",
+  "registrationClosedTitle": "Pendaftaran ditutup",
+  "registrationClosedBody": "Pendaftaran baru saat ini ditutup. Jika Anda sudah memiliki akun, silakan masuk.",
+  "loginErrorRegistrationClosed": "Pendaftaran baru saat ini ditutup, sehingga akun baru tidak dapat dibuat. Jika Anda sudah memiliki akun, masuklah dengan metode yang Anda gunakan saat mendaftar."
 }

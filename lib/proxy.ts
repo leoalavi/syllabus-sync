@@ -186,7 +186,12 @@ export async function proxy(request: NextRequest) {
 
   setSecurityHeaders(response.headers);
 
-  if (!isApiRoute && !request.cookies.get('__Host-csrf')?.value) {
+  // Issue the CSRF cookie on page loads only. Setting a cookie on a server
+  // action's POST response makes Next.js refresh the route, which remounts
+  // the page and discards client state: the login form's "Invalid email or
+  // password" message appeared for ~30 ms and vanished. Pages that host
+  // actions are always loaded with a GET first, so the cookie is in place.
+  if (!isApiRoute && request.method === 'GET' && !request.cookies.get('__Host-csrf')?.value) {
     setCSRFCookie(response);
   }
 

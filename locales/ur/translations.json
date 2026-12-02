@@ -2435,5 +2435,8 @@
   "nextWeek": "اگلا ہفتہ",
   "timeRange": "وقت کی حد",
   "deadlines": "ڈیڈ لائنز",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "رجسٹریشن بند ہے",
+  "registrationClosedBody": "نئی رجسٹریشن فی الحال بند ہے۔ اگر آپ کا پہلے سے اکاؤنٹ ہے تو براہ کرم سائن ان کریں۔",
+  "loginErrorRegistrationClosed": "نئی رجسٹریشن فی الحال بند ہے، اس لیے نیا اکاؤنٹ نہیں بنایا جا سکتا۔ اگر آپ کا پہلے سے اکاؤنٹ ہے تو اسی طریقے سے سائن ان کریں جس سے آپ نے رجسٹریشن کی تھی۔"
 }

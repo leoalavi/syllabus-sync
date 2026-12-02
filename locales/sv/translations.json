@@ -2435,5 +2435,8 @@
   "nextWeek": "Nästa vecka",
   "timeRange": "Tidsintervall",
   "deadlines": "Deadlines",
-  "heroSection": "Hero-sektion"
+  "heroSection": "Hero-sektion",
+  "registrationClosedTitle": "Registreringen är stängd",
+  "registrationClosedBody": "Nya registreringar är stängda just nu. Om du redan har ett konto, logga in.",
+  "loginErrorRegistrationClosed": "Nya registreringar är stängda just nu, så inget nytt konto kan skapas. Om du redan har ett konto, logga in med den metod du använde när du registrerade dig."
 }

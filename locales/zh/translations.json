@@ -2435,5 +2435,8 @@
   "nextWeek": "下一周",
   "timeRange": "时间范围",
   "deadlines": "截止日期",
-  "heroSection": "英雄区块"
+  "heroSection": "英雄区块",
+  "registrationClosedTitle": "注册已关闭",
+  "registrationClosedBody": "目前暂停新用户注册。如果你已有账户，请登录。",
+  "loginErrorRegistrationClosed": "目前暂停新用户注册，因此无法创建新账户。如果你已有账户，请使用注册时的方式登录。"
 }

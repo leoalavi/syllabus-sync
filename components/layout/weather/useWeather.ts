@@ -173,6 +173,7 @@ export const useWeather = () => {
           vibe,
           isDay: current.isDay,
           timestamp: rawData.timestamp || Date.now(),
+          source: rawData.source,
         };
 
         setWeatherData(newData);

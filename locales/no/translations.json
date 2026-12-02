@@ -2435,5 +2435,8 @@
   "nextWeek": "Neste uke",
   "timeRange": "Tidsrom",
   "deadlines": "Frister",
-  "heroSection": "Hero-seksjon"
+  "heroSection": "Hero-seksjon",
+  "registrationClosedTitle": "Registreringen er stengt",
+  "registrationClosedBody": "Nye registreringer er stengt for øyeblikket. Hvis du allerede har en konto, logg inn.",
+  "loginErrorRegistrationClosed": "Nye registreringer er stengt for øyeblikket, så det kan ikke opprettes en ny konto. Hvis du allerede har en konto, logg inn med metoden du brukte da du registrerte deg."
 }

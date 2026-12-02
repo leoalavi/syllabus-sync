@@ -2,7 +2,9 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { APP_CONFIG } from '@/lib/config';
+import { isRegistrationOpen } from '@/lib/review/flags';
 import SignupClient from './SignupClient';
+import RegistrationClosedNotice from './RegistrationClosedNotice';
 
 export const metadata: Metadata = {
   title: `${APP_CONFIG.name} - Sign Up`,
@@ -49,6 +51,11 @@ function SignupSkeleton() {
 }
 
 export default function SignupPage() {
+  // Registration closed: show the notice; the form (and its API) stay unreachable.
+  if (!isRegistrationOpen()) {
+    return <RegistrationClosedNotice />;
+  }
+
   return (
     <Suspense fallback={<SignupSkeleton />}>
       <SignupClient />

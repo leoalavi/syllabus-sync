@@ -2435,5 +2435,8 @@
   "nextWeek": "அடுத்த வாரம்",
   "timeRange": "நேர வரம்பு",
   "deadlines": "காலக்கெடு",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "பதிவு மூடப்பட்டுள்ளது",
+  "registrationClosedBody": "புதிய பதிவுகள் தற்போது மூடப்பட்டுள்ளன. உங்களுக்கு ஏற்கனவே கணக்கு இருந்தால், உள்நுழையவும்.",
+  "loginErrorRegistrationClosed": "புதிய பதிவுகள் தற்போது மூடப்பட்டுள்ளதால் புதிய கணக்கை உருவாக்க முடியாது. உங்களுக்கு ஏற்கனவே கணக்கு இருந்தால், பதிவு செய்த அதே முறையில் உள்நுழையவும்."
 }

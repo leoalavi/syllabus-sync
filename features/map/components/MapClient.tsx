@@ -35,6 +35,7 @@ import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 import { MagicCard } from '@/components/ui/MagicCard';
 import { toastUtils } from '@/lib/utils/toast';
 import { CAMPUS_IMAGE_URL } from '@/features/map/lib/constants';
+import { isUniversityMapEnabled } from '@/lib/review/flags';
 import { MapViewToggle, type MapView } from './MapViewToggle';
 import GoogleMapController from './GoogleMapController';
 import type { ExternalDestination } from '@/lib/maps/google/types';
@@ -74,7 +75,11 @@ export default function MapClient() {
   const campusMapRef = useRef<CampusMapRef>(null);
   const overlayToggleButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasOverlayOpenRef = useRef(false);
-  const mapView: MapView = searchParams.get('view') === 'google' ? 'google' : 'campus';
+  // While the University's campus map is withheld (review deployment, pending
+  // permission), only the Google map is offered.
+  const universityMapEnabled = isUniversityMapEnabled();
+  const mapView: MapView =
+    !universityMapEnabled || searchParams.get('view') === 'google' ? 'google' : 'campus';
 
   // Preload critical map image for better LCP (Largest Contentful Paint).
   // Keep this in an effect to avoid side effects during render.
@@ -505,6 +510,20 @@ export default function MapClient() {
             <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-mq-info" aria-hidden="true" />
             <p>{t('campusSupportNotice')}</p>
           </div>
+          {/* Building coordinates come from OpenStreetMap (ODbL), which requires
+              this credit. Google's map shows its own attribution. */}
+          <p className="mt-2 text-mq-xs text-mq-content-tertiary" data-testid="osm-credit">
+            Building locations ©{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-mq-content"
+            >
+              OpenStreetMap contributors
+            </a>{' '}
+            (ODbL)
+          </p>
         </header>
 
         {mapView === 'campus' && (
@@ -654,7 +673,9 @@ export default function MapClient() {
         <div className="mb-6 w-full max-w-none">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-3 px-1">
             <div className="w-full sm:w-auto">
-              <MapViewToggle activeView={mapView} onViewChange={handleMapViewChange} />
+              {universityMapEnabled && (
+                <MapViewToggle activeView={mapView} onViewChange={handleMapViewChange} />
+              )}
             </div>
             <div className="flex items-center gap-3">
               <p className="text-xs text-mq-content-tertiary hidden md:block">

@@ -294,6 +294,7 @@ const WeatherWidget = memo(() => {
                 );
               })}
             </div>
+            <WeatherCredit source={weatherData.source} />
           </div>
         </div>
       )}
@@ -302,6 +303,38 @@ const WeatherWidget = memo(() => {
 });
 
 WeatherWidget.displayName = 'WeatherWidget';
+
+/**
+ * Data credit for the weather provider. Open-Meteo's data is CC BY 4.0 and
+ * requires attribution; Google weather is credited too. Provider names are
+ * not translated.
+ */
+export function WeatherCredit({ source }: { source?: string }) {
+  if (source === 'open-meteo') {
+    return (
+      <p className="mt-2 border-t border-mq-border px-3 pt-2 text-[11px] text-mq-content-tertiary">
+        Weather data by{' '}
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-mq-content"
+        >
+          Open-Meteo.com
+        </a>{' '}
+        (CC BY 4.0)
+      </p>
+    );
+  }
+  if (source === 'google-weather') {
+    return (
+      <p className="mt-2 border-t border-mq-border px-3 pt-2 text-[11px] text-mq-content-tertiary">
+        Weather data © Google
+      </p>
+    );
+  }
+  return null;
+}
 
 const WeatherTimestamp = memo(({ timestamp }: { timestamp: number }) => {
   const { t } = useTypedTranslation();

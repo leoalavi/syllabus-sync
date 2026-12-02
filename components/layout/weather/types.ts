@@ -18,4 +18,6 @@ export interface WeatherData {
   vibe: Vibe;
   isDay: boolean;
   timestamp?: number;
+  /** Which provider served the data ('open-meteo' | 'google-weather'), for the credit line. */
+  source?: string;
 }

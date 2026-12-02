@@ -64,3 +64,25 @@ describe('BA-0017: lib/supabase/admin reads env lazily, not at module scope', ()
     expect(createAdminClient()).toBeNull();
   });
 });
+
+describe('lib/supabase/admin accepts both service-key formats', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    process.env = { ...originalEnv, NEXT_PUBLIC_SUPABASE_URL: VALID_URL };
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  it.each([
+    ['legacy JWT service_role key', VALID_KEY, true],
+    ['new secret API key', `sb_secret_${'b'.repeat(32)}`, true],
+    ['publishable key (public; must be rejected)', `sb_publishable_${'c'.repeat(32)}`, false],
+    ['placeholder', 'your-service-role-key-here', false],
+  ])('%s', async (_label, key, expected) => {
+    process.env.SUPABASE_SERVICE_ROLE_KEY = key;
+    const { isAdminClientAvailable } = await import('@/lib/supabase/admin');
+    expect(isAdminClientAvailable()).toBe(expected);
+  });
+});

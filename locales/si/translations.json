@@ -2435,5 +2435,8 @@
   "nextWeek": "ඊළඟ සතිය",
   "timeRange": "කාල පරාසය",
   "deadlines": "අවසාන දින",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "ලියාපදිංචිය වසා ඇත",
+  "registrationClosedBody": "නව ලියාපදිංචි කිරීම් දැනට වසා ඇත. ඔබට දැනටමත් ගිණුමක් ඇත්නම්, කරුණාකර පුරනය වන්න.",
+  "loginErrorRegistrationClosed": "නව ලියාපදිංචි කිරීම් දැනට වසා ඇති බැවින් නව ගිණුමක් සෑදිය නොහැක. ඔබට දැනටමත් ගිණුමක් ඇත්නම්, ලියාපදිංචි වීමට භාවිත කළ ක්‍රමයෙන් පුරනය වන්න."
 }

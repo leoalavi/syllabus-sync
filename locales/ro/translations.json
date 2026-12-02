@@ -2435,5 +2435,8 @@
   "nextWeek": "Săptămâna următoare",
   "timeRange": "Interval de timp",
   "deadlines": "Termene limită",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "Înregistrările sunt închise",
+  "registrationClosedBody": "Înregistrările noi sunt momentan închise. Dacă ai deja un cont, conectează-te.",
+  "loginErrorRegistrationClosed": "Înregistrările noi sunt momentan închise, așa că nu se poate crea un cont nou. Dacă ai deja un cont, conectează-te prin metoda folosită la înregistrare."
 }

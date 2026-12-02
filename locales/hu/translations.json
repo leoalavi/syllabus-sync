@@ -2435,5 +2435,8 @@
   "nextWeek": "Következő hét",
   "timeRange": "Időtartomány",
   "deadlines": "Határidők",
-  "heroSection": "Hero Section"
+  "heroSection": "Hero Section",
+  "registrationClosedTitle": "A regisztráció lezárult",
+  "registrationClosedBody": "Az új regisztrációk jelenleg szünetelnek. Ha már van fiókod, jelentkezz be.",
+  "loginErrorRegistrationClosed": "Az új regisztrációk jelenleg szünetelnek, ezért új fiók nem hozható létre. Ha már van fiókod, azzal a módszerrel jelentkezz be, amellyel regisztráltál."
 }

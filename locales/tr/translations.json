@@ -2435,5 +2435,8 @@
   "nextWeek": "Sonraki hafta",
   "timeRange": "Zaman aralığı",
   "deadlines": "Son Tarihler",
-  "heroSection": "Kahraman Bölümü"
+  "heroSection": "Kahraman Bölümü",
+  "registrationClosedTitle": "Kayıtlar kapalı",
+  "registrationClosedBody": "Yeni kayıtlar şu anda kapalı. Zaten bir hesabınız varsa lütfen giriş yapın.",
+  "loginErrorRegistrationClosed": "Yeni kayıtlar şu anda kapalı, bu nedenle yeni hesap oluşturulamaz. Zaten bir hesabınız varsa, kayıt olurken kullandığınız yöntemle giriş yapın."
 }

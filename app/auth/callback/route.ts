@@ -1,5 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { isValidRedirect } from '@/lib/utils/security';
+import { isJustCreatedAccount, isSignupsDisabledError } from '@/lib/auth/registrationGate';
+import { isRegistrationOpen } from '@/lib/review/flags';
 import { checkSignInProvider } from '@/lib/auth/providerGuard';
 import { NextResponse } from 'next/server';
 
@@ -38,7 +40,12 @@ export async function GET(request: Request) {
       errorDescription,
     });
     const loginUrl = new URL('/login', requestUrl.origin);
-    loginUrl.searchParams.set('error', 'oauth_failed');
+    // Supabase refuses to create a new account while sign-ups are disabled;
+    // say so plainly instead of showing a generic Google failure.
+    loginUrl.searchParams.set(
+      'error',
+      isSignupsDisabledError(errorDescription) ? 'registration_closed' : 'oauth_failed',
+    );
     if (isValidRedirect(rawRedirect)) {
       loginUrl.searchParams.set('redirectTo', rawRedirect!);
     }
@@ -145,6 +152,20 @@ export async function GET(request: Request) {
       loginUrl.searchParams.set('error', 'provider_mismatch');
       loginUrl.searchParams.set('signup_provider', guard.signupProvider);
       return NextResponse.redirect(loginUrl);
+    }
+
+    // Registration gate (second line of defence). If registration is closed
+    // but Supabase still created a brand-new Google account (the "Allow new
+    // users to sign up" setting was left on), don't let it in. Existing users
+    // are unaffected: only an account created by this very sign-in matches.
+    if (!isRegistrationOpen() && isJustCreatedAccount(data.user.created_at)) {
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch (signOutError) {
+        console.warn('Registration-gate signOut failed (non-fatal):', signOutError);
+      }
+      console.warn('Refused a new OAuth account while registration is closed.');
+      return NextResponse.redirect(new URL('/login?error=registration_closed', requestUrl.origin));
     }
 
     const { data: profile } = await supabase

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import Link from 'next/link';
+import { isRegistrationOpen } from '@/lib/review/flags';
 import { useSearchParams } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -138,6 +139,8 @@ export default function LoginClient() {
   const redirectTo = isValidRedirect(requestedRedirect) ? requestedRedirect! : '/home';
   const forceMfa = searchParams.get('mfa') === '1';
   const callbackError = searchParams.get('error');
+  // Registration closed (NEXT_PUBLIC_REGISTRATION_OPEN=false): no sign-up links.
+  const registrationOpen = isRegistrationOpen();
   const logoutReason = searchParams.get('reason');
   // Signup email-link soft fallback: /auth/callback redirects here when the
   // PKCE code was consumed by an email scanner (bot prefetch). The email is
@@ -481,10 +484,16 @@ export default function LoginClient() {
               {t('signInToAccess', { uniName: UNIVERSITY_CONFIG.name })}
             </p>
             <p className="text-sm text-mq-content font-medium">
-              {t('noAccount')}{' '}
-              <Link href="/signup" className="text-mq-primary hover:underline font-bold">
-                {t('signUp')}
-              </Link>
+              {registrationOpen ? (
+                <>
+                  {t('noAccount')}{' '}
+                  <Link href="/signup" className="text-mq-primary hover:underline font-bold">
+                    {t('signUp')}
+                  </Link>
+                </>
+              ) : (
+                t('registrationClosedBody')
+              )}
             </p>
           </div>
 
@@ -542,11 +551,13 @@ export default function LoginClient() {
                       ? t('oauthSignInFailed')
                       : callbackError === 'verification_failed'
                         ? t('verificationLinkUsed')
-                        : callbackError === 'provider_mismatch'
-                          ? searchParams.get('signup_provider') === 'email'
-                            ? t('loginErrorProviderMismatchEmail')
-                            : t('loginErrorProviderMismatchGoogle')
-                          : t('loginErrorFailed')}
+                        : callbackError === 'registration_closed'
+                          ? t('loginErrorRegistrationClosed')
+                          : callbackError === 'provider_mismatch'
+                            ? searchParams.get('signup_provider') === 'email'
+                              ? t('loginErrorProviderMismatchEmail')
+                              : t('loginErrorProviderMismatchGoogle')
+                            : t('loginErrorFailed')}
                   </div>
                   {callbackError === 'oauth_failed' && (
                     <Button
@@ -685,14 +696,16 @@ export default function LoginClient() {
                 />
               </div>
 
-              <div className="text-center text-sm text-mq-content font-medium">
-                <p>
-                  {t('noAccount')}{' '}
-                  <Link href="/signup" className="text-mq-primary hover:underline font-bold">
-                    {t('signUp')}
-                  </Link>
-                </p>
-              </div>
+              {registrationOpen && (
+                <div className="text-center text-sm text-mq-content font-medium">
+                  <p>
+                    {t('noAccount')}{' '}
+                    <Link href="/signup" className="text-mq-primary hover:underline font-bold">
+                      {t('signUp')}
+                    </Link>
+                  </p>
+                </div>
+              )}
 
               {/* Security Methods Section */}
               {email && email.includes('@') && passkeyStatus !== 'idle' && (
