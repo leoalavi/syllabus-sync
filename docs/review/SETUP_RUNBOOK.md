@@ -241,13 +241,13 @@ Sylla chat history is kept only in each reviewer's browser, so a reset doesn't r
 
 ## Review-only build behaviour (for reference)
 
-| What | How | Where |
-|---|---|---|
-| University map and overlays | Removed from the build output | both build scripts (`UNIVERSITY_MAP_ENABLED=false`) |
-| Photos with unconfirmed photographer / University signage | Replaced with a neutral generated image in the build copy; sources untouched | SS `scripts/review/build-review.sh`; CN `scripts/build_review_web.sh` (fails if the hero photo's hash is still present) |
-| Handbook units, key dates | Replaced with fictional data | `scripts/review/synthetic-university-data.mjs` |
-| Live departures | Off unless `REVIEW_TFNSW_ENABLED=true`; the card says so | CN build (`--dart-define`), SS `/review` (`NEXT_PUBLIC_REVIEW_TFNSW_ENABLED`) |
-| Campus Navigation backend | Same-origin `/functions/v1`, `/rest/v1`, `/auth/v1`, proxied by the Access-protected Worker; function calls carry `x-review-proxy-secret`, which the review Edge Functions require | `cloudflare/review-worker-handler.js` (identical in all three repos) |
+| What                                                      | How                                                                                                                                                                                | Where                                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| University map and overlays                               | Removed from the build output                                                                                                                                                      | both build scripts (`UNIVERSITY_MAP_ENABLED=false`)                                                                     |
+| Photos with unconfirmed photographer / University signage | Replaced with a neutral generated image in the build copy; sources untouched                                                                                                       | SS `scripts/review/build-review.sh`; CN `scripts/build_review_web.sh` (fails if the hero photo's hash is still present) |
+| Handbook units, key dates                                 | Replaced with fictional data                                                                                                                                                       | `scripts/review/synthetic-university-data.mjs`                                                                          |
+| Live departures                                           | Off unless `REVIEW_TFNSW_ENABLED=true`; the card says so                                                                                                                           | CN build (`--dart-define`), SS `/review` (`NEXT_PUBLIC_REVIEW_TFNSW_ENABLED`)                                           |
+| Campus Navigation backend                                 | Same-origin `/functions/v1`, `/rest/v1`, `/auth/v1`, proxied by the Access-protected Worker; function calls carry `x-review-proxy-secret`, which the review Edge Functions require | `cloudflare/review-worker-handler.js` (identical in all three repos)                                                    |
 
 Edge Function secrets on the review project: `REVIEW_PROXY_SECRET` (must equal the Worker secret on `campus-navigation-review`) and `GOOGLE_ROUTES_API_KEY` (review server key; Routes API and Places API (New)). Optional: `TFNSW_API_KEY`, then rebuild Campus Navigation with `REVIEW_TFNSW_ENABLED=true` and set `NEXT_PUBLIC_REVIEW_TFNSW_ENABLED` to `"true"` in Syllabus Sync's `wrangler.jsonc`.
 

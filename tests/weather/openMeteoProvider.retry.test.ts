@@ -16,7 +16,13 @@ const okBody = {
     is_day: 1,
     wind_speed_10m: 8,
   },
-  hourly: { time: [], temperature_2m: [], precipitation_probability: [], weather_code: [], wind_speed_10m: [] },
+  hourly: {
+    time: [],
+    temperature_2m: [],
+    precipitation_probability: [],
+    weather_code: [],
+    wind_speed_10m: [],
+  },
 };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -36,14 +42,20 @@ describe('OpenMeteoProvider retry', () => {
   it('gives up after two failed attempts', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('network down'));
     vi.stubGlobal('fetch', fetchMock);
-    await expect(new OpenMeteoProvider().getWeather({ lat: -33.77, lon: 151.11 })).rejects.toThrow('network down');
+    await expect(new OpenMeteoProvider().getWeather({ lat: -33.77, lon: 151.11 })).rejects.toThrow(
+      'network down',
+    );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('does not retry an HTTP error', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response('busy', { status: 429, statusText: 'Too Many Requests' }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response('busy', { status: 429, statusText: 'Too Many Requests' }));
     vi.stubGlobal('fetch', fetchMock);
-    await expect(new OpenMeteoProvider().getWeather({ lat: -33.77, lon: 151.11 })).rejects.toThrow('429');
+    await expect(new OpenMeteoProvider().getWeather({ lat: -33.77, lon: 151.11 })).rejects.toThrow(
+      '429',
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

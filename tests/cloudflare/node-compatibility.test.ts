@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
  * Workerd proof — `npm run cf:build` and the preview parity matrix own that.
  */
 describe('server dependency import compatibility', () => {
-  it('imports Worker-targeted server dependencies', async () => {
+  // Cold imports of the server dependency trees can exceed the default on a busy runner.
+  it('imports Worker-targeted server dependencies', { timeout: 30_000 }, async () => {
     const modules = await Promise.all([
       import('@simplewebauthn/server'),
       import('@supabase/ssr'),

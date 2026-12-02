@@ -34,14 +34,14 @@ You can add, edit and delete data in the reviewer accounts. A reset restores the
 
 The products are complete as described in sections 1 to 3. A few things are **deliberately switched off or replaced in this review environment only**. They are limits of the review setup, not of the products:
 
-| Limitation in this environment | Why | What you see instead |
-|---|---|---|
-| **Sylla AI preview mode** | Live AI (Google Gemini) stays off until its terms and cost controls are confirmed | Fixed sample replies, labelled as such on every Sylla screen. Chat, study tools, usage limits and data handling work as they will with live AI |
-| **University campus map withheld** | University permission pending | Google Maps with OpenStreetMap building locations, in Syllabus Sync and Campus Navigation |
-| **Some campus photos replaced** | Photographer still being confirmed; some show University signage | A neutral background. The team's 360° panoramas are included |
-| **Fictional academic data** | Course Handbook and key-dates permission pending; no real student data | Fictional units, assessments, timetables, key dates, events and profiles |
-| **Live transport departures unavailable** | No Transport for NSW key is configured for the review | Campus Navigation's departure card says so; directions still work |
-| **Registration, email, push and scheduled jobs off** | Private review; no messages leave the environment | Use the three reviewer accounts |
+| Limitation in this environment                       | Why                                                                               | What you see instead                                                                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sylla AI preview mode**                            | Live AI (Google Gemini) stays off until its terms and cost controls are confirmed | Fixed sample replies, labelled as such on every Sylla screen. Chat, study tools, usage limits and data handling work as they will with live AI |
+| **University campus map withheld**                   | University permission pending                                                     | Google Maps with OpenStreetMap building locations, in Syllabus Sync and Campus Navigation                                                      |
+| **Some campus photos replaced**                      | Photographer still being confirmed; some show University signage                  | A neutral background. The team's 360° panoramas are included                                                                                   |
+| **Fictional academic data**                          | Course Handbook and key-dates permission pending; no real student data            | Fictional units, assessments, timetables, key dates, events and profiles                                                                       |
+| **Live transport departures unavailable**            | No Transport for NSW key is configured for the review                             | Campus Navigation's departure card says so; directions still work                                                                              |
+| **Registration, email, push and scheduled jobs off** | Private review; no messages leave the environment                                 | Use the three reviewer accounts                                                                                                                |
 
 ---
 
@@ -91,7 +91,7 @@ The products are complete as described in sections 1 to 3. A few things are **de
 | Files        | One PDF or text file per message. The text is extracted in memory and sent once. **The file is not stored.**                                        |
 | Chat history | Kept in the browser only, per account.                                                                                                              |
 | Model        | Google Gemini, through server-side calls only; the key is never sent to the browser. **In this environment: AI preview mode (sample replies).**     |
-| Limits       | Each account: 5 messages a minute, 20 a day, 200 a month. The whole environment is capped at 100 requests a day, and replies are length-capped.    |
+| Limits       | Each account: 5 messages a minute, 20 a day, 200 a month. The whole environment is capped at 100 requests a day, and replies are length-capped.     |
 
 > **Sylla does not scrape, index or ingest University Unit Guides or Course Handbook content.** It has no web access and no retrieval over University material. Retrieval over University content is switched off in code, not by a setting, and a test fails if anything that could do it is added. It stays off unless the University gives written permission.
 

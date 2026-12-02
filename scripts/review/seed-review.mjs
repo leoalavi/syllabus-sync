@@ -200,7 +200,14 @@ for (const persona of REVIEW_PERSONAS) {
   // Replace this reviewer's synthetic content.
   // Activity history starts clean too (synthetic accounts only).
   await must(db.from('audit_logs').delete().eq('user_id', uid), 'Clear audit_logs');
-  for (const table of ['notifications', 'events', 'todos', 'deadlines', 'xp_events', 'sylla_ai_requests']) {
+  for (const table of [
+    'notifications',
+    'events',
+    'todos',
+    'deadlines',
+    'xp_events',
+    'sylla_ai_requests',
+  ]) {
     await must(db.from(table).delete().eq('user_id', uid), `Clear ${table}`);
   }
   await must(db.from('units').delete().eq('user_id', uid), 'Clear units'); // class_times cascade
