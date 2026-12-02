@@ -174,7 +174,8 @@
     "@tootallnate/once": "^3.0.1",
     "svix": "1.92.2",
     "brace-expansion": "^5.0.12",
-    "fast-uri": "^3.1.8"
+    "fast-uri": "^3.1.8",
+    "ws": "^8.23.0"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

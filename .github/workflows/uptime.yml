@@ -1,0 +1,36 @@
+# Availability check for the production sites. Public URLs only: no secrets,
+# no sign-in, no personal data. Runs every 3 hours (a few seconds each, well
+# within the free GitHub Actions minutes). A failure turns the run red and
+# GitHub emails the repository owner. Error details go to Sentry once
+# NEXT_PUBLIC_SENTRY_DSN is configured.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production endpoints
+        run: |
+          set -u
+          fail=0
+          check() { # check URL EXPECTED_STATUS_REGEX
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -L "$1" || echo 000)
+            if [[ "$code" =~ ^($2)$ ]]; then echo "ok   $code $1"; else echo "FAIL $code $1 (expected $2)"; fail=1; fi
+          }
+          check https://www.syllabus-sync.app/login 200
+          check https://www.syllabus-sync.app/robots.txt 200
+          check https://sylla.syllabus-sync.app/ 200
+          check https://sylla.syllabus-sync.app/api/sylla/status 200
+          # Private review environment: must stay behind Cloudflare Access.
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://review.syllabus-sync.app/)
+          if [[ "$code" == "302" ]]; then echo "ok   302 review (Access enforced)"; else echo "FAIL $code review host not redirecting to Access"; fail=1; fi
+          exit $fail
