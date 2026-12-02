@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Install a NEW production credential safely. Run once per credential:
+#
+#   scripts/rotate-production-secrets.sh resend
+#   scripts/rotate-production-secrets.sh upstash
+#   scripts/rotate-production-secrets.sh supabase-secret
+#   scripts/rotate-production-secrets.sh gemini
+#   scripts/rotate-production-secrets.sh remove-ors      (after revoking ORS)
+#
+# For each one it:
+#   1. reads the NEW value at a hidden prompt (never echoed, never on a
+#      command line, never written to disk or shell history);
+#   2. tests it against the provider (only the HTTP status is printed);
+#   3. refuses values that equal the old local copy (already exposed);
+#   4. pipes it via stdin into `wrangler secret put` on the right Worker(s);
+#   5. checks the live app still works.
+# It never revokes anything: revoke the OLD credential in the provider's
+# dashboard only after step 5 passes (see .audit-2026-11 rotation plan).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-d630de5216d2cdc67a6497b7fc709ea4}"
+SS_WORKER=syllabus-sync-production
+SYLLA_WORKER=sylla-production
+SYLLA_DIR="${SYLLA_DIR:-../Sylla}"
+
+ok() { echo "  ✔ $*"; }
+die() { echo "  ✖ $*" >&2; exit 1; }
+
+ask() { # ask PROMPT -> sets NEW
+  read -r -s -p "$1 (hidden): " NEW; echo
+  [[ -n "$NEW" ]] || die "nothing entered"
+}
+
+old_local() { # old_local NAME FILE -> value of the exposed local copy, or empty
+  [[ -f "$2" ]] || return 0
+  grep -E "^$1=" "$2" | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true
+}
+
+not_old() { # not_old NAME FILE
+  local old; old="$(old_local "$1" "$2")"
+  [[ -z "$old" || "$old" != "$NEW" ]] || die "that is the OLD (exposed) value; create a new one"
+}
+
+probe() { # probe KIND -> prints only an HTTP status; value read from $NEW in env
+  NEW="$NEW" KIND="$1" EXTRA="${2:-}" python3 - <<'PY'
+import os, urllib.request, urllib.error
+v, kind, extra = os.environ['NEW'], os.environ['KIND'], os.environ.get('EXTRA', '')
+UA = {'User-Agent': 'syllabus-sync-rotation/1.0'}
+def call(url, headers, data=None, method='GET'):
+    h = dict(UA); h.update(headers)
+    try:
+        return urllib.request.urlopen(urllib.request.Request(url, headers=h, data=data, method=method), timeout=20).status, ''
+    except urllib.error.HTTPError as e:
+        body = e.read().decode('utf8', 'replace')
+        return e.code, ('' if v in body else body[:120])
+if kind == 'resend':
+    st, body = call('https://api.resend.com/domains', {'Authorization': 'Bearer ' + v})
+    # A send-only key is valid but may not list domains: Resend says "restricted".
+    print('valid' if st == 200 or (st in (401, 403) and 'restrict' in body.lower()) else f'INVALID ({st} {body[:60]})')
+elif kind == 'upstash':
+    st, _ = call(extra.rstrip('/') + '/ping', {'Authorization': 'Bearer ' + v})
+    print('valid' if st == 200 else f'INVALID ({st})')
+elif kind == 'supabase':
+    st, _ = call(extra.rstrip('/') + '/auth/v1/admin/users?per_page=1', {'apikey': v, 'Authorization': 'Bearer ' + v})
+    print('valid' if st == 200 else f'INVALID ({st})')
+elif kind == 'gemini':
+    st, _ = call('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', {'x-goog-api-key': v})
+    print('valid' if st == 200 else f'INVALID ({st})')
+PY
+}
+
+put() { # put WORKER NAME [DIR]
+  local dir="${3:-.}"
+  printf '%s' "$NEW" | (cd "$dir" && npx --yes wrangler secret put "$2" --name "$1" >/dev/null 2>&1) \
+    || die "could not set $2 on $1"
+  ok "$2 set on $1"
+}
+
+case "${1:-}" in
+  resend)
+    ask "New Resend API key (re_…, sending access)"
+    not_old RESEND_API_KEY .env.local
+    [[ "$(probe resend)" == valid ]] || die "Resend rejected the key"
+    ok "Resend accepts the new key"
+    put "$SS_WORKER" RESEND_API_KEY
+    echo "  Next: request a password reset for YOUR OWN account at https://www.syllabus-sync.app/reset-password"
+    echo "        and confirm the email arrives. Then revoke every older key in Resend → API Keys." ;;
+  upstash)
+    url="$(old_local KV_REST_API_URL .env.local)"; [[ -n "$url" ]] || die "KV_REST_API_URL not found in .env.local"
+    ask "New Upstash REST token (after 'Reset credentials')"
+    [[ "$(probe upstash "$url")" == valid ]] || die "Upstash rejected the token"
+    ok "Upstash accepts the new token (PING)"
+    put "$SS_WORKER" KV_REST_API_TOKEN
+    code=$(curl -s -o /dev/null -w '%{http_code}' https://www.syllabus-sync.app/login)
+    [[ "$code" == 200 ]] && ok "site up ($code)" || die "site returned $code" ;;
+  supabase-secret)
+    url="https://cxsqlgvbwtevkkljzolg.supabase.co"
+    ask "New Supabase SECRET key (sb_secret_…) for the PRODUCTION project"
+    [[ "$NEW" == sb_secret_* ]] || die "expected an sb_secret_… key"
+    [[ "$(probe supabase "$url")" == valid ]] || die "Supabase rejected the key"
+    ok "Supabase accepts the new secret key (admin API)"
+    put "$SS_WORKER" SUPABASE_SERVICE_ROLE_KEY
+    put "$SYLLA_WORKER" SUPABASE_SERVICE_ROLE_KEY "$SYLLA_DIR"
+    echo "  Do NOT disable the legacy keys yet: the Vercel-hosted Sylla and the"
+    echo "  browser anon key still use them (see the rotation plan, R5)." ;;
+  gemini)
+    ask "New Gemini API key (billing-enabled Cloud project)"
+    not_old GOOGLE_GENERATIVE_AI_API_KEY "$SYLLA_DIR/.env"
+    [[ "$(probe gemini)" == valid ]] || die "Gemini rejected the key"
+    ok "Gemini accepts the new key (model list; no generation)"
+    put "$SYLLA_WORKER" GOOGLE_GENERATIVE_AI_API_KEY "$SYLLA_DIR"
+    echo "  Live AI stays OFF (opt-in) regardless. Delete the old key in AI Studio." ;;
+  remove-ors)
+    read -r -p "Have you revoked the old ORS key in the HeiGIT dashboard? [y/N] " a
+    [[ "$a" =~ ^[Yy]$ ]] || die "revoke it first"
+    (printf 'y\n' | npx --yes wrangler secret delete ORS_API_KEY --name "$SS_WORKER" >/dev/null 2>&1) || die "could not remove ORS_API_KEY"
+    ok "ORS_API_KEY removed from $SS_WORKER (walking routes use the built-in fallback)" ;;
+  *) sed -n 2,18p "$0"; exit 1 ;;
+esac
+unset NEW

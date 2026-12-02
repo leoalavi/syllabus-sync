@@ -78,3 +78,49 @@ LOCAL_SUPABASE_URL=$API LOCAL_SUPABASE_SERVICE_ROLE_KEY=$SRV LOCAL_SUPABASE_ANON
 **Result (1 Dec 2026): 4/4 push checks pass.**
 
 Real delivery to a phone or browser needs a deployed HTTPS origin and a real browser push service. That's in the manual checklist (`docs/release-checklist.md`).
+
+## Production status and key recovery (3 December 2026)
+
+**Status (read-only check):** production push is **not working yet**.
+
+- `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` are set as Worker secrets on `syllabus-sync-production`.
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is set nowhere, so browsers can't subscribe (`notificationService.ts` logs a warning) and the server can't sign pushes (`lib/server/push.ts`).
+- There is **1** subscription, from 13 Mar 2026 (made on the old Vercel deployment), and **0** reminder deliveries ever.
+
+**Option A: recover the original pair** (keeps that 1 subscription). If the original private key is still available (password manager or old Vercel env), run:
+
+```bash
+node scripts/derive-vapid-public-key.mjs
+```
+
+It reads the key at a hidden prompt and prints only the public key. Put that in `.env.production.local` as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and redeploy. The Worker secret is left as it is.
+
+**Option B: new pair** (recommended if the original key isn't to hand; costs only that 1 subscription):
+
+1. Dry run. It generates and verifies a pair, and writes nothing:
+   ```bash
+   node scripts/rotate-vapid-keys.mjs
+   ```
+2. Install it (needs approval). It verifies the pair matches, pipes the private key into `wrangler secret put VAPID_PRIVATE_KEY` without ever printing it, and writes the public key to `.env.production.local`:
+   ```bash
+   node scripts/rotate-vapid-keys.mjs --apply
+   ```
+3. Deploy (needs approval):
+   ```bash
+   scripts/deploy-production.sh --deploy
+   ```
+   The old subscription is pruned automatically: the push service answers 404/410 or a key mismatch, and `lib/server/push.ts` deletes the row. The user re-subscribes from Settings, or automatically when push is enabled.
+
+**Real-device test after deploying:**
+
+1. Chrome desktop and Android: Settings → Notifications → enable push, then allow.
+2. iOS Safari 16.4+: add to Home Screen first, open from the icon, then enable.
+3. Confirm a new row exists in `push_subscriptions` for your user.
+4. Create a deadline due in about 20 minutes. The `*/10` cron sends the reminder (see `PUSH_REMINDER_LOOKAHEAD_MINUTES`).
+5. Turn push off and on again (resubscribe). Expect exactly one row afterwards.
+6. Revoke the permission in the browser. The next send prunes the row.
+
+**Do not:**
+
+- **Don't put the private key anywhere but the Worker secret.**
+- **Don't roll the Worker back past a key change:** a rollback doesn't restore secret values.
