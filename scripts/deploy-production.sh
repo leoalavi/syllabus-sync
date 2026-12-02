@@ -43,6 +43,25 @@ feature NEXT_PUBLIC_SENTRY_DSN "Sentry error monitoring"
 feature NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN "Cloudflare Web Analytics"
 feature NEXT_PUBLIC_CAMPUS_MAP_ATTRIBUTION "Campus map credit (needs written University wording)"
 
+# ── University-owned assets (3 Dec 2026) ───────────────────────────────────
+# While the University's permission is pending, production withholds its
+# campus map, the overlays derived from it, and the unconfirmed campus photo
+# showing University signage (same safeguard as the private review build).
+#   PRODUCTION_UNIVERSITY_ASSETS=withhold   (default) Google-only map mode, files
+#                                           not shipped, neutral login image
+#   PRODUCTION_UNIVERSITY_ASSETS=include    only with written permission; needs
+#                                           NEXT_PUBLIC_CAMPUS_MAP_ATTRIBUTION
+# Originals stay untouched in the repository for authorised future use.
+UNIVERSITY_ASSETS="${PRODUCTION_UNIVERSITY_ASSETS:-withhold}"
+case "$UNIVERSITY_ASSETS" in
+  withhold) export NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED=false ;;
+  include)
+    [[ -n "${NEXT_PUBLIC_CAMPUS_MAP_ATTRIBUTION:-}" ]] || { echo "✗ include needs NEXT_PUBLIC_CAMPUS_MAP_ATTRIBUTION (the University's written credit wording)"; exit 1; }
+    export NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED=true ;;
+  *) echo "✗ PRODUCTION_UNIVERSITY_ASSETS must be withhold or include"; exit 1 ;;
+esac
+echo "▶ University assets: $UNIVERSITY_ASSETS"
+
 # Never ship the local Campus Navigation web URL; the web buttons stay hidden
 # until Campus Navigation's public release is approved.
 export NEXT_PUBLIC_CAMPUS_NAV_WEB_URL=
@@ -69,9 +88,14 @@ rsync -a \
 cp -c -R "$SRC/node_modules" "$BUILD_DIR/node_modules" 2>/dev/null || cp -R "$SRC/node_modules" "$BUILD_DIR/node_modules"
 if compgen -G "$BUILD_DIR/.env*" >/dev/null; then echo "✗ an .env file reached the build copy"; exit 1; fi
 echo "  ✓ no .env files in the build copy"
+if [[ "$UNIVERSITY_ASSETS" == "withhold" ]]; then
+  rm -rf "$BUILD_DIR/public/maps"
+  cp "$SRC/scripts/review/assets/neutral-campus-bg.png" "$BUILD_DIR/public/images/login-bg.png"
+  echo "  ✓ University map/overlays removed and campus photo replaced (build copy only)"
+fi
 
 public_env=()
-for name in "${PUBLIC_VARS[@]}" NEXT_PUBLIC_CAMPUS_NAV_WEB_URL; do
+for name in "${PUBLIC_VARS[@]}" NEXT_PUBLIC_CAMPUS_NAV_WEB_URL NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED; do
   if [[ -n "${!name+x}" ]]; then public_env+=("$name=${!name}"); fi
 done
 NEXT_DEPLOYMENT_ID="${NEXT_DEPLOYMENT_ID:-$(git rev-parse --short=12 HEAD 2>/dev/null || echo nogit)-$(date +%s)}"
@@ -101,6 +125,16 @@ for prod_file in "$SRC/.env.local" "$SRC/.env.production.local"; do
 done
 [[ "$cred_fail" == 0 ]] || { echo "Server credentials found in the build output: not deploying."; exit 1; }
 echo "  ✓ no server credential from the local .env files anywhere in the build output"
+
+if [[ "$UNIVERSITY_ASSETS" == "withhold" ]]; then
+  if find .open-next -type f \( -name 'mq-campus*.png' -o -name '*_overlay.png' \) | grep -q .; then
+    echo "  ✗ University map files are in the build output: not deploying."; exit 1
+  fi
+  if cmp -s "$SRC/public/images/login-bg.png" .open-next/assets/images/login-bg.png; then
+    echo "  ✗ the unconfirmed campus photo is in the build output: not deploying."; exit 1
+  fi
+  echo "  ✓ no University map files or unconfirmed campus photo in the build output"
+fi
 
 echo "▶ Checking the browser bundle…"
 ASSETS=.open-next/assets

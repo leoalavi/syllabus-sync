@@ -95,8 +95,9 @@ describe('production Worker config', () => {
     expect(config.name).toBe('syllabus-sync-production');
     expect(config.main).toBe('cloudflare/worker.js');
     expect(config.vars.NEXT_PUBLIC_APP_URL).toBe('https://www.syllabus-sync.app');
+    // Closed in production too since 3 Dec 2026 (University permission pending).
+    expect(config.vars.NEXT_PUBLIC_REGISTRATION_OPEN).toBe('false');
     for (const key of [
-      'NEXT_PUBLIC_REGISTRATION_OPEN',
       'NEXT_PUBLIC_REVIEW_ENVIRONMENT',
       'NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED',
       'ACCESS_REQUIRED',

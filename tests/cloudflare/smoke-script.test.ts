@@ -44,7 +44,7 @@ function healthyResponder(overrides: Record<string, () => Response> = {}) {
         headers: { location: '/login?redirectTo=%2Fcalendar' },
       });
     }
-    if (pathname === '/api/user/export') return new Response('{}', { status: 401 });
+    if (pathname === '/api/units') return new Response('{}', { status: 401 });
 
     return new Response('<!doctype html>', { status: 200, headers: SECURITY_HEADERS });
   }) as unknown as typeof fetch;
@@ -79,7 +79,7 @@ describe('smoke check coverage', () => {
         '/manifest.webmanifest',
         '/icons/icon-192.png',
         '/calendar',
-        '/api/user/export',
+        '/api/units',
       ]),
     );
   });
@@ -107,7 +107,7 @@ describe('runSmoke', () => {
 
   it('fails when a protected API answers anonymously with 200', async () => {
     const fetchImpl = healthyResponder({
-      '/api/user/export': () => new Response('{"data":[]}', { status: 200 }),
+      '/api/units': () => new Response('{"data":[]}', { status: 200 }),
     });
 
     const result = await smoke('http://localhost:8787', fetchImpl, () => {});
@@ -155,7 +155,7 @@ describe('runSmoke', () => {
   it('never logs response bodies or cookies', async () => {
     const lines: string[] = [];
     const fetchImpl = healthyResponder({
-      '/api/user/export': () =>
+      '/api/units': () =>
         new Response('{"secret":"leaked"}', {
           status: 401,
           headers: { 'set-cookie': '__Host-csrf=supersecret; Path=/' },

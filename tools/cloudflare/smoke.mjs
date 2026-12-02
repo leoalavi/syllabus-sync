@@ -94,7 +94,8 @@ export function buildChecks() {
     },
     {
       name: 'protected-api-refuses-anonymous',
-      path: '/api/user/export',
+      // /api/user/export never existed; /api/units is a real per-user API.
+      path: '/api/units',
       init: { redirect: 'manual' },
       check: (response) =>
         [401, 403, 503].includes(response.status)

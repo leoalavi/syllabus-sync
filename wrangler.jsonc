@@ -1,6 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "syllabus-sync-production",
+  // Served only on the custom domain. Pinned off so a deploy can never re-open
+  // a workers.dev or per-version preview URL (both off on the live Worker,
+  // verified 3 Dec 2026).
+  "workers_dev": false,
+  "preview_urls": false,
   "main": "cloudflare/worker.js",
 
   // Matches the live Worker exactly. Wrangler config is declarative: lowering
@@ -45,6 +50,10 @@
     "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN": ".syllabus-sync.app",
     "NEXT_PUBLIC_TRUSTED_ORIGINS": "https://sylla.syllabus-sync.app,https://syllabus-sync.app,https://www.syllabus-sync.app",
     "NEXT_PUBLIC_SYLLA_URL": "https://sylla.syllabus-sync.app",
+    // Registration stays closed until the University confirms its position
+    // (3 Dec 2026). Supabase disable_signup and the app_config kill switch
+    // also block it server-side; this makes the UI say so.
+    "NEXT_PUBLIC_REGISTRATION_OPEN": "false",
   },
 
   "observability": {
@@ -79,11 +88,10 @@
   },
 
   // ===========================================================================
-  // PRIVATE UNIVERSITY REVIEW ENVIRONMENT (prepared 1 Dec 2026; not deployed)
+  // PRIVATE UNIVERSITY REVIEW ENVIRONMENT (deployed 2 Dec 2026, behind Cloudflare Access)
   //
-  //   npm run cf:build:review && npx wrangler deploy --env review
-  //   (scripts/review/build-review.sh wraps this and refuses to deploy
-  //   without REVIEW_DEPLOY_APPROVED=yes)
+  //   Build and deploy only via scripts/review/build-review.sh (isolated copy,
+  //   no .env files; refuses to deploy without REVIEW_DEPLOY_APPROVED=yes).
   //
   // A separate Worker with its own Supabase project, secrets and hostname.
   // Nothing here is inherited by, or changes, the production Worker above.
@@ -92,7 +100,8 @@
   //     static assets): cloudflare/review-worker.js + access-guard.js.
   //   - No workers.dev and no preview URLs, so the custom domain is the only
   //     way in.
-  //   - No cron triggers ("triggers" is not inherited), no email, no push.
+  //   - No cron triggers: "triggers" IS inherited from the top level, so the
+  //     review env overrides it with crons: []. No email, no push.
   //   - Registration closed; University campus map withheld (Google only).
   //   - Deploying creates the review.syllabus-sync.app DNS record
   //     (custom_domain), so deploy approval = DNS approval.
