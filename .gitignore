@@ -85,6 +85,10 @@ syllabus-sync_*.zip
 src/
 supabase/*
 !supabase/migrations/
+# Review-only migrations (scripts/review/apply-review-migrations.sh) and
+# exact rollbacks for production migrations must be versioned too.
+!supabase/review-migrations/
+!supabase/rollbacks/
 
 # Database migration scripts (local development)
 database-migration.sql
