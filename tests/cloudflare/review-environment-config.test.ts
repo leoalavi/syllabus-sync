@@ -97,9 +97,10 @@ describe('production Worker config', () => {
     expect(config.vars.NEXT_PUBLIC_APP_URL).toBe('https://www.syllabus-sync.app');
     // Closed in production too since 3 Dec 2026 (University permission pending).
     expect(config.vars.NEXT_PUBLIC_REGISTRATION_OPEN).toBe('false');
+    // Withheld in production too until the University gives written permission.
+    expect(config.vars.NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED).toBe('false');
     for (const key of [
       'NEXT_PUBLIC_REVIEW_ENVIRONMENT',
-      'NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED',
       'ACCESS_REQUIRED',
     ]) {
       expect(config.vars[key], key).toBeUndefined();

@@ -104,6 +104,7 @@ echo "▶ Building (npm run cf:build, isolated)…"
 cd "$BUILD_DIR"
 env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-en_US.UTF-8}" \
   NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NEXT_DEPLOYMENT_ID="$NEXT_DEPLOYMENT_ID" \
+  PRODUCTION_UNIVERSITY_ASSETS="$UNIVERSITY_ASSETS" \
   ${public_env[@]+"${public_env[@]}"} \
   npm run -s cf:build
 npm run -s cf:verify-output

@@ -54,6 +54,9 @@
     // (3 Dec 2026). Supabase disable_signup and the app_config kill switch
     // also block it server-side; this makes the UI say so.
     "NEXT_PUBLIC_REGISTRATION_OPEN": "false",
+    // University campus map withheld until written permission (3 Dec 2026):
+    // every build is Google-only, whichever deploy path is used.
+    "NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED": "false",
   },
 
   "observability": {

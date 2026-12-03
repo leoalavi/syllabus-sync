@@ -19,7 +19,7 @@
  * login cookie domain). Values already in the environment win.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** Parse JSONC: drop comments outside strings and trailing commas. */
@@ -147,4 +147,24 @@ const strip = spawnSync(
   ],
   { stdio: 'inherit' },
 );
-process.exit(strip.status ?? 1);
+if (strip.status !== 0) process.exit(strip.status ?? 1);
+
+// University-owned assets (3 Dec 2026). Every Cloudflare build withholds the
+// University campus map, its overlays and the unconfirmed campus photo, so no
+// deploy path can publish them by accident. Only an explicit
+// PRODUCTION_UNIVERSITY_ASSETS=include (with the University's written
+// permission) keeps them. Originals stay untouched in public/.
+if ((process.env.PRODUCTION_UNIVERSITY_ASSETS || 'withhold').trim() !== 'include') {
+  rmSync('.open-next/assets/maps', { recursive: true, force: true });
+  const photo = '.open-next/assets/images/login-bg.png';
+  if (existsSync(photo)) {
+    copyFileSync(
+      fileURLToPath(new URL('../../scripts/review/assets/neutral-campus-bg.png', import.meta.url)),
+      photo,
+    );
+  }
+  console.log(
+    '[cf:build] University map, overlays and campus photo withheld from the build output',
+  );
+}
+process.exit(0);
