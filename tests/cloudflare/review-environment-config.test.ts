@@ -99,10 +99,7 @@ describe('production Worker config', () => {
     expect(config.vars.NEXT_PUBLIC_REGISTRATION_OPEN).toBe('false');
     // Withheld in production too until the University gives written permission.
     expect(config.vars.NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED).toBe('false');
-    for (const key of [
-      'NEXT_PUBLIC_REVIEW_ENVIRONMENT',
-      'ACCESS_REQUIRED',
-    ]) {
+    for (const key of ['NEXT_PUBLIC_REVIEW_ENVIRONMENT', 'ACCESS_REQUIRED']) {
       expect(config.vars[key], key).toBeUndefined();
     }
     expect(config.triggers.crons).toHaveLength(5);
