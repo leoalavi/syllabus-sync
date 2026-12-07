@@ -32,12 +32,12 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
 - [ ] Choose the contact address for privacy requests.
 - [ ] Choose one copyright line for Campus Navigation (`© 2026 Syllabus Sync` vs founder names).
 - [ ] Decide the Android and iOS app IDs **before** the first store upload; they're permanent.
-- [ ] Approve applying migration `20261130120000_retention_and_account_deletion.sql` to production. It enables the 90-day audit-log and 45-day Sylla usage deletion.
+- [x] Apply migration `20261130120000_retention_and_account_deletion.sql` to production (done 7 Dec 2026). It enables the 90-day audit-log and 45-day Sylla usage deletion.
 - [ ] Approve deploying the changes in this release (Syllabus Sync Worker, Sylla), and the Sylla DNS cutover (`Sylla/docs/cloudflare-cutover.md`).
 
 ## C. Credentials and dashboard actions 👤🔧
 
-- [ ] **VAPID public key.** Derive it from the existing private key with `node scripts/derive-vapid-public-key.mjs` (hidden prompt; see `docs/push-notifications.md`), then add it to `.env.production.local`. Generate a new pair only if the private key is lost (needs approval). The push cron (`*/10`) is already wired.
+- [x] **VAPID key.** The original private key was lost, so the pair was replaced with approval (7 Dec 2026; see `docs/push-notifications.md`). The public key is in `wrangler.jsonc`. The push cron (`*/10`) is already wired.
 - [ ] Sentry free projects (`syllabus-sync`, `sylla`): turn on "Prevent Storing of IP Addresses". Store each DSN with `scripts/configure-monitoring.sh` (hidden prompt; `docs/monitoring.md`).
 - [ ] Cloudflare Web Analytics site tokens (www and sylla). Store them with the same script.
 - [ ] Android upload keystore (`campus-navigation/docs/store/ANDROID_RELEASE_SIGNING.md`) and Apple signing.

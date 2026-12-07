@@ -1,57 +1,35 @@
 # Push notifications: keys, configuration and verification
 
-## Status (1 Dec 2026)
+## Status (7 Dec 2026)
 
-| Piece                                | State                                                                                                                                           |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Set as Cloudflare Worker secrets (`syllabus-sync-production`, names checked; values are write-only)                                             |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`       | **Missing** from the production build, so browsers can't subscribe and the cron returns 503                                                     |
-| Reminder cron                        | Wired: `*/10 * * * *` → `/api/cron/push-reminders` (`cloudflare/worker.js`, `wrangler.jsonc`). Not yet deployed                                 |
-| Existing production subscriptions    | **Unknown.** The database connector here has no SQL permission. Check with `.audit-2026-11/migration/precheck.sql` (`push_subscriptions` count) |
+The original private key could not be recovered, so the pair was replaced with the founder's approval.
 
-## Can the public key be recovered? Yes, from the private key
+| Piece                          | State                                                                                                                                                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `wrangler.jsonc` vars (public by design), so every build path ships it                                                                                   |
+| `VAPID_PRIVATE_KEY`            | Cloudflare Worker secret, plus one readable copy in the founder's macOS login Keychain                                                                   |
+| Subscriptions at rotation      | 1 (13 Mar 2026, old key, kept). It re-subscribes when its owner next opens the app; if not, it's removed after 10 failed sends                           |
+| Delivery                       | The new pair delivered a real push through Mozilla's service, and `web-push` did so from the Workers runtime. A real device test is still needed (below) |
 
-A VAPID key pair is a P-256 key pair; the public key is the curve point computed from the private key. Recomputing it keeps the existing pair, so any subscriptions made with it stay valid, and nothing is rotated.
+## Recover the private key
 
-**What can't be recovered here:**
+It can't be read back from Cloudflare. The Keychain copy is the only one, so **also save it in your password manager**: Keychain Access → login → `syllabus-sync-vapid-private` → Show password.
 
-- **Cloudflare secrets** can't be read back, by design.
-- **The Vercel project's environment** is unavailable while the account email is being recovered.
-
-**Where the private key may be:**
-
-- your password manager;
-- the terminal output from when the pair was generated;
-- Vercel environment variables, once access is restored.
-
-**Secure method (no value enters chat, Git, shell history or disk):**
+To put it back on the Worker without printing it:
 
 ```bash
-node scripts/derive-vapid-public-key.mjs
+security find-generic-password -a syllabus-sync-production -s syllabus-sync-vapid-private -w | tr -d '\n' | npx wrangler secret put VAPID_PRIVATE_KEY --name syllabus-sync-production
 ```
 
-1. Paste the private key at the hidden prompt.
-2. The script prints only `NEXT_PUBLIC_VAPID_PUBLIC_KEY=…`. That's a public value, the same one every browser receives.
-3. Add that line to `.env.production.local` (gitignored, mode 600).
-4. Rebuild with `scripts/deploy-production.sh`. The build lists "Push notifications: on".
-5. Deploy with approval.
+## Rotate the key
 
-The derivation is tested against `web-push`'s own key generation (`tests/api/push-reminders-window-and-keys.test.ts`).
+Rotate only if the private key leaks or is lost: every browser has to re-subscribe.
 
-## Only if the private key cannot be found
+1. Dry run, which writes nothing: `node scripts/rotate-vapid-keys.mjs`
+2. Rotate (founder approval): `node scripts/rotate-vapid-keys.mjs --apply`. It saves the private key to the Keychain, sets the Worker secret and updates `wrangler.jsonc`.
+3. Commit, deploy straight away (pushes fail between steps 2 and 3), then run the device test below.
 
-**Generate a new pair** (`npx web-push generate-vapid-keys`) and replace **both** values:
-
-- `npx wrangler secret put VAPID_PRIVATE_KEY` (hidden prompt);
-- the public key in `.env.production.local`.
-
-That's a rotation, so it needs your approval.
-
-**Impact is small:**
-
-- No production build has ever shipped a public key, so subscriptions made from this Worker can't exist.
-- Any made in the Vercel era are re-created automatically: on each app load the app compares its subscription's key with the current one, and re-subscribes if they differ (`lib/services/notificationService.ts`).
-- Old rows that keep failing are removed after 10 consecutive failures (`lib/server/push.ts`).
+**Re-subscribing is automatic.** On each app load with push on, the browser compares its subscription's key with the current one and replaces it if they differ (`lib/services/notificationService.ts`). Rejected sends (401/403) don't delete a subscription at once, so a mistake here can't wipe them all (`lib/server/push.ts`).
 
 ## Delivery logic (verified)
 
@@ -78,38 +56,6 @@ LOCAL_SUPABASE_URL=$API LOCAL_SUPABASE_SERVICE_ROLE_KEY=$SRV LOCAL_SUPABASE_ANON
 **Result (1 Dec 2026): 4/4 push checks pass.**
 
 Real delivery to a phone or browser needs a deployed HTTPS origin and a real browser push service. That's in the manual checklist (`docs/release-checklist.md`).
-
-## Production status and key recovery (3 December 2026)
-
-**Status (read-only check):** production push is **not working yet**.
-
-- `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` are set as Worker secrets on `syllabus-sync-production`.
-- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is set nowhere, so browsers can't subscribe (`notificationService.ts` logs a warning) and the server can't sign pushes (`lib/server/push.ts`).
-- There is **1** subscription, from 13 Mar 2026 (made on the old Vercel deployment), and **0** reminder deliveries ever.
-
-**Option A: recover the original pair** (keeps that 1 subscription). If the original private key is still available (password manager or old Vercel env), run:
-
-```bash
-node scripts/derive-vapid-public-key.mjs
-```
-
-It reads the key at a hidden prompt and prints only the public key. Put that in `.env.production.local` as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and redeploy. The Worker secret is left as it is.
-
-**Option B: new pair** (recommended if the original key isn't to hand; costs only that 1 subscription):
-
-1. Dry run. It generates and verifies a pair, and writes nothing:
-   ```bash
-   node scripts/rotate-vapid-keys.mjs
-   ```
-2. Install it (needs approval). It verifies the pair matches, pipes the private key into `wrangler secret put VAPID_PRIVATE_KEY` without ever printing it, and writes the public key to `.env.production.local`:
-   ```bash
-   node scripts/rotate-vapid-keys.mjs --apply
-   ```
-3. Deploy (needs approval):
-   ```bash
-   scripts/deploy-production.sh --deploy
-   ```
-   The old subscription is pruned automatically: the push service answers 404/410 or a key mismatch, and `lib/server/push.ts` deletes the row. The user re-subscribes from Settings, or automatically when push is enabled.
 
 **Real-device test after deploying:**
 

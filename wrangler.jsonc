@@ -57,6 +57,9 @@
     // University campus map withheld until written permission (3 Dec 2026):
     // every build is Google-only, whichever deploy path is used.
     "NEXT_PUBLIC_UNIVERSITY_MAP_ENABLED": "false",
+    // Web Push public key (public by design). Its private half is the
+    // VAPID_PRIVATE_KEY secret; replace both with scripts/rotate-vapid-keys.mjs.
+    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BL96pFFg8RU4uy7eKQ3nLjPRt7qWTf1oGwCSRESdap-jLBk48A__v3l2Ws9vLUu6Rpc0kMsosLoKQ9G94I6Y4oU",
   },
 
   "observability": {
@@ -84,10 +87,16 @@
   // (tests/cloudflare/cron-routes.test.ts checks it).
   //   0/10/20 3 * * *  expired email codes, password resets, rate limits
   //   30 3 * * *       data retention: audit logs 90 days, Sylla usage 45 days
-  //   */10 * * * *     push reminders (returns 503 until VAPID keys are set)
+  //   */10 * * * *     push reminders
   // Five triggers: within the Workers Free plan limit.
   "triggers": {
-    "crons": ["0 3 * * *", "10 3 * * *", "20 3 * * *", "30 3 * * *", "*/10 * * * *"],
+    "crons": [
+      "0 3 * * *",
+      "10 3 * * *",
+      "20 3 * * *",
+      "30 3 * * *",
+      "*/10 * * * *",
+    ],
   },
 
   // ===========================================================================
@@ -128,7 +137,9 @@
       "triggers": { "crons": [] },
       "workers_dev": false,
       "preview_urls": false,
-      "routes": [{ "pattern": "review.syllabus-sync.app", "custom_domain": true }],
+      "routes": [
+        { "pattern": "review.syllabus-sync.app", "custom_domain": true },
+      ],
       "assets": {
         "directory": ".open-next/assets",
         "binding": "ASSETS",
