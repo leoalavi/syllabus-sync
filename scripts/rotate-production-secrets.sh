@@ -5,6 +5,7 @@
 #   scripts/rotate-production-secrets.sh upstash-fallback   (BEFORE resetting Upstash)
 #   scripts/rotate-production-secrets.sh upstash             (after the reset)
 #   scripts/rotate-production-secrets.sh supabase-secret
+#   scripts/rotate-production-secrets.sh supabase-publishable  (then deploy both apps)
 #   scripts/rotate-production-secrets.sh gemini
 #   scripts/rotate-production-secrets.sh remove-ors      (after revoking ORS)
 #
@@ -90,7 +91,10 @@ case "${1:-}" in
     # Zero-downtime: without KV secrets the limiter uses the Postgres store
     # (distributed, and safe since 20261203090000 made ratelimit_* server-only),
     # so login stays rate-limited while Upstash is reset.
+    # Safe to re-run: secrets that are already gone are skipped.
+    present="$(npx --yes wrangler secret list --name "$SS_WORKER" 2>/dev/null)" || die "could not list secrets on $SS_WORKER"
     for n in KV_REST_API_TOKEN KV_REST_API_URL; do
+      [[ "$present" == *"\"$n\""* ]] || { ok "$n is already absent from $SS_WORKER"; continue; }
       (printf 'y\n' | npx --yes wrangler secret delete "$n" --name "$SS_WORKER" >/dev/null 2>&1) || die "could not remove $n"
       ok "$n removed from $SS_WORKER"
     done
@@ -123,6 +127,20 @@ case "${1:-}" in
     put "$SYLLA_WORKER" SUPABASE_SERVICE_ROLE_KEY "$SYLLA_DIR"
     echo "  Do NOT disable the legacy keys yet: the Vercel-hosted Sylla and the"
     echo "  browser anon key still use them (see the rotation plan, R5)." ;;
+  supabase-publishable)
+    # Public by design, but prompted so nobody pastes a secret key by mistake.
+    ask "Supabase PUBLISHABLE key (sb_publishable_…) for the PRODUCTION project"
+    [[ "$NEW" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]] || die "expected an sb_publishable_… key"
+    code=$(printf 'header = "apikey: %s"\n' "$NEW" | curl -s -K - -o /dev/null -w '%{http_code}' https://cxsqlgvbwtevkkljzolg.supabase.co/auth/v1/settings)
+    [[ "$code" == 200 ]] || die "Supabase rejected the key ($code)"
+    ok "Supabase accepts the publishable key"
+    for dir in . "$SYLLA_DIR"; do
+      f="$dir/.env.production.local"; touch "$f"; chmod 600 "$f"
+      rest="$(grep -v '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' "$f" || true)"
+      { [[ -z "$rest" ]] || printf '%s\n' "$rest"; printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$NEW"; } > "$f"
+      ok "written to $f"
+    done
+    echo "  Next: rebuild and deploy both apps, then test sign-in on each." ;;
   gemini)
     ask "New Gemini API key (billing-enabled Cloud project)"
     not_old GOOGLE_GENERATIVE_AI_API_KEY "$SYLLA_DIR/.env"
@@ -135,6 +153,6 @@ case "${1:-}" in
     [[ "$a" =~ ^[Yy]$ ]] || die "revoke it first"
     (printf 'y\n' | npx --yes wrangler secret delete ORS_API_KEY --name "$SS_WORKER" >/dev/null 2>&1) || die "could not remove ORS_API_KEY"
     ok "ORS_API_KEY removed from $SS_WORKER (walking routes use the built-in fallback)" ;;
-  *) sed -n 2,18p "$0"; exit 1 ;;
+  *) sed -n 2,19p "$0"; exit 1 ;;
 esac
 unset NEW
