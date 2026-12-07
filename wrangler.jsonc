@@ -90,13 +90,7 @@
   //   */10 * * * *     push reminders
   // Five triggers: within the Workers Free plan limit.
   "triggers": {
-    "crons": [
-      "0 3 * * *",
-      "10 3 * * *",
-      "20 3 * * *",
-      "30 3 * * *",
-      "*/10 * * * *",
-    ],
+    "crons": ["0 3 * * *", "10 3 * * *", "20 3 * * *", "30 3 * * *", "*/10 * * * *"],
   },
 
   // ===========================================================================
@@ -137,9 +131,7 @@
       "triggers": { "crons": [] },
       "workers_dev": false,
       "preview_urls": false,
-      "routes": [
-        { "pattern": "review.syllabus-sync.app", "custom_domain": true },
-      ],
+      "routes": [{ "pattern": "review.syllabus-sync.app", "custom_domain": true }],
       "assets": {
         "directory": ".open-next/assets",
         "binding": "ASSETS",
