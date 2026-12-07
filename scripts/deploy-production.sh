@@ -137,6 +137,9 @@ if [[ "$UNIVERSITY_ASSETS" == "withhold" ]]; then
   echo "  ✓ no University map files or unconfirmed campus photo in the build output"
 fi
 
+if grep -rqE 'sb_secret_[A-Za-z0-9_-]{20,}' .open-next; then echo "  ✗ a Supabase secret key is in the build output: not deploying."; exit 1; fi
+echo "  ✓ no Supabase secret keys anywhere in the build output"
+
 echo "▶ Checking the browser bundle…"
 ASSETS=.open-next/assets
 fail=0

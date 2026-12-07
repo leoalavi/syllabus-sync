@@ -71,15 +71,31 @@ elif kind == 'gemini':
 PY
 }
 
+ready() { # ready WORKER: stop before asking for a key if Cloudflare would refuse it
+  # `wrangler secret put` fails when the newest uploaded version isn't the live
+  # one, which is the state a rollback leaves behind.
+  local newest live
+  newest="$(npx --yes wrangler versions list --name "$1" --json 2>/dev/null | python3 -c 'import json,sys; print(max(json.load(sys.stdin), key=lambda v: v["metadata"]["created_on"])["id"])')" \
+    || die "could not read $1 from Cloudflare (try: npx wrangler login)"
+  live="$(npx --yes wrangler deployments list --name "$1" --json 2>/dev/null | python3 -c 'import json,sys; print(" ".join(v["version_id"] for v in max(json.load(sys.stdin), key=lambda d: d["created_on"])["versions"]))')" \
+    || die "could not read the live version of $1"
+  [[ "$newest" == "$live" ]] || die "$1 is running an older version than its newest upload, so Cloudflare will refuse new secrets. Deploy a fresh build first (scripts/deploy-production.sh)."
+  ok "$1 can accept secrets"
+}
+
 put() { # put WORKER NAME [DIR]
-  local dir="${3:-.}"
-  printf '%s' "$NEW" | (cd "$dir" && npx --yes wrangler secret put "$2" --name "$1" >/dev/null 2>&1) \
-    || die "could not set $2 on $1"
+  local dir="${3:-.}" out
+  if ! out="$(printf '%s' "$NEW" | (cd "$dir" && npx --yes wrangler secret put "$2" --name "$1" --env="" 2>&1))"; then
+    # Show why, with the value removed in case it was echoed back.
+    grep -iE 'error|code:' <<<"${out//"$NEW"/<hidden>}" | head -5 >&2 || true
+    die "could not set $2 on $1"
+  fi
   ok "$2 set on $1"
 }
 
 case "${1:-}" in
   resend)
+    ready "$SS_WORKER"
     ask "New Resend API key (re_…, sending access)"
     not_old RESEND_API_KEY .env.local
     [[ "$(probe resend)" == valid ]] || die "Resend rejected the key"
@@ -110,6 +126,7 @@ case "${1:-}" in
       || die "no 429 seen: re-add the old KV secrets or investigate before resetting Upstash" ;;
   upstash)
     url="$(old_local KV_REST_API_URL .env.local)"; [[ -n "$url" ]] || die "KV_REST_API_URL not found in .env.local"
+    ready "$SS_WORKER"
     ask "New Upstash REST token (after 'Reset credentials')"
     [[ "$(probe upstash "$url")" == valid ]] || die "Upstash rejected the token"
     ok "Upstash accepts the new token (PING)"
@@ -119,6 +136,7 @@ case "${1:-}" in
     [[ "$code" == 200 ]] && ok "site up ($code)" || die "site returned $code" ;;
   supabase-secret)
     url="https://cxsqlgvbwtevkkljzolg.supabase.co"
+    ready "$SS_WORKER"; ready "$SYLLA_WORKER"
     ask "New Supabase SECRET key (sb_secret_…) for the PRODUCTION project"
     [[ "$NEW" == sb_secret_* ]] || die "expected an sb_secret_… key"
     [[ "$(probe supabase "$url")" == valid ]] || die "Supabase rejected the key"
@@ -142,6 +160,7 @@ case "${1:-}" in
     done
     echo "  Next: rebuild and deploy both apps, then test sign-in on each." ;;
   gemini)
+    ready "$SYLLA_WORKER"
     ask "New Gemini API key (billing-enabled Cloud project)"
     not_old GOOGLE_GENERATIVE_AI_API_KEY "$SYLLA_DIR/.env"
     [[ "$(probe gemini)" == valid ]] || die "Gemini rejected the key"
