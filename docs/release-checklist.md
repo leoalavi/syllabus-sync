@@ -61,7 +61,7 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
 
 The full step-by-step list is in `campus-navigation/docs/store/STORE_SUBMISSION_CHECKLIST.md`.
 
-- [ ] Signed release builds: Android App Bundle (currently ~197 MB; Play's download limit is 200 MB, so consider Play Asset Delivery for the panoramas) and an iOS archive.
+- [ ] Signed release builds: Android App Bundle (198 MB bundle, an estimated 133 MB download per phone; Play's limit is 200 MB) and an iOS archive.
 - [ ] Store listing, App Privacy and Data Safety answers (`campus-navigation/docs/store/STORE_LISTING.md`).
 - [ ] Screenshots without the University crest or signage implying affiliation.
 - [ ] Privacy policy URL is live and published (not draft).
