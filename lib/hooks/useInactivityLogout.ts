@@ -1,6 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { lastSharedActivity, recordSharedActivity } from '@/lib/utils/sharedActivity';
+
+/** How often activity is shared with the student's other tabs. */
+const SHARE_EVERY_MS = 5_000;
 
 type UseInactivityLogoutOptions = {
   enabled: boolean;
@@ -19,7 +23,7 @@ const ACTIVITY_EVENTS: Array<keyof WindowEventMap> = [
 
 export function useInactivityLogout({
   enabled,
-  timeoutMs = 5 * 60 * 1000,
+  timeoutMs = 30 * 60 * 1000,
   onTimeout,
 }: UseInactivityLogoutOptions): void {
   const timeoutRef = useRef<number | null>(null);
@@ -44,17 +48,33 @@ export function useInactivityLogout({
       }
     };
 
-    const armTimer = () => {
+    const armTimer = (delayMs = timeoutMs) => {
       clearTimer();
       timeoutRef.current = window.setTimeout(() => {
         if (triggeredRef.current) return;
+        // Active in another tab (or in Sylla)? Wait out the rest instead.
+        const last = lastSharedActivity();
+        const idleMs = last === null ? timeoutMs : Date.now() - last;
+        if (idleMs < timeoutMs) {
+          armTimer(timeoutMs - idleMs);
+          return;
+        }
         triggeredRef.current = true;
         onTimeoutRef.current();
-      }, timeoutMs);
+      }, delayMs);
+    };
+
+    let sharedAt = 0;
+    const shareActivity = () => {
+      const now = Date.now();
+      if (now - sharedAt < SHARE_EVERY_MS) return;
+      sharedAt = now;
+      recordSharedActivity(now);
     };
 
     const handleActivity = () => {
       if (triggeredRef.current) return;
+      shareActivity();
       armTimer();
     };
 
@@ -64,6 +84,7 @@ export function useInactivityLogout({
       }
     };
 
+    shareActivity();
     armTimer();
     const listenerOptions: AddEventListenerOptions = { passive: true };
     ACTIVITY_EVENTS.forEach((eventName) =>

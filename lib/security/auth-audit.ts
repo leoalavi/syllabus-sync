@@ -29,6 +29,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIP } from '@/lib/security/ip';
 import { emailKeyPrefix } from '@/lib/security/identifiers';
 import { logger } from '@/lib/logger';
+import { runAfterResponse } from '@/lib/utils/afterResponse';
 
 /**
  * Authentication events recorded to `auth_audit_logs`.
@@ -47,7 +48,7 @@ export type AuthAuditEvent =
 /**
  * Record an authentication event.
  *
- * Fire-and-forget by design: an audit write must never add latency to, or fail,
+ * Written after the response by design: an audit write must never add latency to, or fail,
  * a sign-in. It degrades silently when the service-role key is absent (local
  * development and preview builds), matching the signup route's behaviour.
  *
@@ -62,17 +63,20 @@ export function logAuthAuditEvent(
   const admin = createAdminClient();
   if (!admin) return;
 
-  void admin
-    .from('auth_audit_logs')
-    .insert({
-      event_type: event,
-      ip_address: getClientIP(request),
-      user_agent: request.headers.get('user-agent') ?? 'unknown',
-      metadata,
-    })
-    .then(({ error }: { error: unknown }) => {
-      if (error) logger.error('Auth audit log failed:', error);
-    });
+  const row = {
+    event_type: event,
+    ip_address: getClientIP(request),
+    user_agent: request.headers.get('user-agent') ?? 'unknown',
+    metadata,
+  };
+  runAfterResponse(() =>
+    admin
+      .from('auth_audit_logs')
+      .insert(row)
+      .then(({ error }: { error: unknown }) => {
+        if (error) logger.error('Auth audit log failed:', error);
+      }),
+  );
 }
 
 /**

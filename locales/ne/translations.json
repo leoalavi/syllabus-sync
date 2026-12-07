@@ -1558,7 +1558,7 @@
   "sendResetLink": "रिसेट लिङ्क पठाउनुहोस्",
   "backToLogin": "लगइन मा फर्कनुहोस्",
   "backToSettings": "सेटिङहरूमा फर्कनुहोस्",
-  "sessionExpiredInactivity": "तपाईं 5 मिनेटको निष्क्रियता पछि साइन आउट हुनुभयो।",
+  "sessionExpiredInactivity": "तपाईं 30 मिनेटको निष्क्रियता पछि साइन आउट हुनुभयो।",
   "emailRequired": "कृपया आफ्नो इमेल ठेगाना प्रविष्ट गर्नुहोस्",
   "gamification_level_1": "ताजा मान्छे",
   "gamification_level_2": "उत्सुक शिक्षार्थी",

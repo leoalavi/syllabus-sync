@@ -1558,7 +1558,7 @@
   "sendResetLink": "रीसेट लिंक भेजें",
   "backToLogin": "लॉगइन पर वापस जाएँ",
   "backToSettings": "सेटिंग्स पर वापस जाएँ",
-  "sessionExpiredInactivity": "5 मिनट की निष्क्रियता के बाद आपको साइन आउट कर दिया गया।",
+  "sessionExpiredInactivity": "30 मिनट की निष्क्रियता के बाद आपको साइन आउट कर दिया गया।",
   "emailRequired": "कृपया अपना ईमेल पता दर्ज करें",
   "gamification_level_1": "नवसिखुआ",
   "gamification_level_2": "उत्सुक शिक्षार्थी",

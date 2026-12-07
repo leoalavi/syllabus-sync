@@ -71,10 +71,11 @@ These remain the University's material. We do not claim ownership of them.
 
 ## 5. Images
 
-| File                                      | Content                                                                             | Ownership                                                                                                    |
-| ----------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `public/images/team/leo.jpg`, `raouf.jpg` | Founder portraits                                                                   | Founders ✅                                                                                                  |
-| `public/images/login-bg.png`              | Campus signpost at Wally's Walk (login, sign-up, onboarding, reset password, About) | ⏳ **Photographer to be confirmed (Leo or Raouf).** It shows University signage. Added 22 Jan 2026 by Raouf. |
+| File                                      | Content                                                                                                            | Ownership                                                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `public/images/team/leo.jpg`, `raouf.jpg` | Founder portraits                                                                                                  | Founders ✅                                                                                                                 |
+| `public/images/hero-campus.webp`          | Campus illustration (login, sign-up, onboarding, reset password, About)                                            | Original artwork drawn for this project (source: `docs/assets/hero-campus.svg`). Shows no real building, logo or signage ✅ |
+| `public/images/login-bg.png`              | Campus signpost at Wally's Walk. **No longer used** (replaced 8 Dec 2026) and withheld from every Cloudflare build | ⏳ Photographer to be confirmed (Leo or Raouf). It shows University signage. Added 22 Jan 2026 by Raouf.                    |
 
 ## 6. Third-party services (data processors)
 

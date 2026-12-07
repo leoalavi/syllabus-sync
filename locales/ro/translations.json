@@ -1558,7 +1558,7 @@
   "sendResetLink": "Trimite linkul de resetare",
   "backToLogin": "Înapoi la Logare",
   "backToSettings": "Înapoi la Setări",
-  "sessionExpiredInactivity": "Te-ai deconectat după 5 minute de inactivitate.",
+  "sessionExpiredInactivity": "Te-ai deconectat după 30 minute de inactivitate.",
   "emailRequired": "Vă rugăm să introduceți adresa dvs. de e-mail",
   "gamification_level_1": "Boboc",
   "gamification_level_2": "Învățător dornic",

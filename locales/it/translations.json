@@ -1558,7 +1558,7 @@
   "sendResetLink": "Invia collegamento di reimpostazione",
   "backToLogin": "Torna all'accesso",
   "backToSettings": "Torna alle Impostazioni",
-  "sessionExpiredInactivity": "Sei stato disconnesso dopo 5 minuti di inattività.",
+  "sessionExpiredInactivity": "Sei stato disconnesso dopo 30 minuti di inattività.",
   "emailRequired": "Inserisci il tuo indirizzo email",
   "gamification_level_1": "Matricola",
   "gamification_level_2": "Apprendista desideroso",

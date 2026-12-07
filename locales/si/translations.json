@@ -1558,7 +1558,7 @@
   "sendResetLink": "යළි පිහිටුවීමේ සබැඳිය යවන්න",
   "backToLogin": "නැවත පිවිසුම වෙත",
   "backToSettings": "සැකසීම් වෙත ආපසු",
-  "sessionExpiredInactivity": "මිනිත්තු 5ක අකර්මන්‍යතාවයෙන් පසුව ඔබ වරනය විය.",
+  "sessionExpiredInactivity": "මිනිත්තු 30ක අකර්මන්‍යතාවයෙන් පසුව ඔබ වරනය විය.",
   "emailRequired": "කරුණාකර ඔබගේ විද්‍යුත් තැපැල් ලිපිනය ඇතුලත් කරන්න",
   "gamification_level_1": "නවකයෙක්",
   "gamification_level_2": "උනන්දුවෙන් ඉගෙන ගන්න",

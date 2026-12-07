@@ -1558,7 +1558,7 @@
   "sendResetLink": "Odeslat odkaz pro obnovení",
   "backToLogin": "Zpět k přihlášení",
   "backToSettings": "Zpět do Nastavení",
-  "sessionExpiredInactivity": "Byli jste odhlášeni po 5 minutách nečinnosti.",
+  "sessionExpiredInactivity": "Byli jste odhlášeni po 30 minutách nečinnosti.",
   "emailRequired": "Zadejte prosím svou e-mailovou adresu",
   "gamification_level_1": "prvák",
   "gamification_level_2": "Dychtivý žák",

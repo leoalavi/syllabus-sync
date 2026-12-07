@@ -271,7 +271,7 @@ export default function ResetPasswordClient() {
       <div className="relative min-h-[100dvh] bg-mq-background flex items-center justify-center">
         <div className="fixed inset-0 overflow-hidden">
           <Image
-            src="/images/login-bg.png"
+            src="/images/hero-campus.webp"
             alt=""
             fill
             className="object-cover"
@@ -295,7 +295,7 @@ export default function ResetPasswordClient() {
       <div className="relative min-h-[100dvh] bg-mq-background flex items-center justify-center px-4 py-8">
         <div className="fixed inset-0 overflow-hidden">
           <Image
-            src="/images/login-bg.png"
+            src="/images/hero-campus.webp"
             alt=""
             fill
             className="object-cover"
@@ -344,7 +344,7 @@ export default function ResetPasswordClient() {
       {/* Fixed background */}
       <div className="fixed inset-0 overflow-hidden">
         <Image
-          src="/images/login-bg.png"
+          src="/images/hero-campus.webp"
           alt=""
           fill
           className="object-cover"

@@ -1558,7 +1558,7 @@
   "sendResetLink": "Gửi liên kết đặt lại",
   "backToLogin": "Quay lại đăng nhập",
   "backToSettings": "Quay lại Cài đặt",
-  "sessionExpiredInactivity": "Bạn đã đăng xuất sau 5 phút không hoạt động.",
+  "sessionExpiredInactivity": "Bạn đã đăng xuất sau 30 phút không hoạt động.",
   "emailRequired": "Vui lòng nhập địa chỉ email của bạn",
   "gamification_level_1": "Sinh viên năm nhất",
   "gamification_level_2": "Ham học hỏi",

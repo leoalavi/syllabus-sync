@@ -25,7 +25,7 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
 
 - [ ] Raouf: confirm how `data/mqUnits2026.csv` was produced, and when (`docs/data-sources.md` §1).
 - [ ] Confirm photographers:
-  - Syllabus Sync `public/images/login-bg.png`;
+  - Syllabus Sync `public/images/login-bg.png` (no longer used; only needed to bring it back);
   - Campus Navigation's 9 building photos, home hero and stamps (`campus-navigation/docs/ASSET_INVENTORY.md`).
 - [ ] Review and publish the ecosystem privacy policy and terms (`docs/legal/REVIEW_NOTES.md`). Optional legal review.
 - [ ] Confirm the Gemini API project is on a paid tier (affects the privacy statement on Google's use of prompts).

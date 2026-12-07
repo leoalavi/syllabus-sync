@@ -241,6 +241,29 @@ describe('useWeather Hook', () => {
 });
 
 describe('useWeather privacy', () => {
+  it('never asks for location until the student chooses it', async () => {
+    const getCurrentPosition = vi.fn();
+    vi.stubGlobal('navigator', {
+      geolocation: { getCurrentPosition },
+      permissions: { query: async () => ({ state: 'prompt' }) },
+    });
+    global.fetch = fetchMock;
+    const { result, unmount } = renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+
+    act(() => result.current.enableGps());
+    await waitFor(() => expect(getCurrentPosition).toHaveBeenCalled());
+    unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it('does not ask for location after signing in', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('features/home/hooks/useFirstLoginPrompts.ts', 'utf8');
+    expect(src).not.toContain('getCurrentPosition');
+  });
+
   it('sends only coordinates rounded to about 1 km to the weather API', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync('components/layout/weather/useWeather.ts', 'utf8');

@@ -12,6 +12,7 @@ import { signupLimiter } from '@/lib/services/rateLimitService';
 import { getClientIP } from '@/lib/security/ip';
 import { createSignupSchema } from '@/lib/schemas/auth';
 import { logger } from '@/lib/logger';
+import { runAfterResponse } from '@/lib/utils/afterResponse';
 import { getConfiguredAppOrigin, isProductionDeployment } from '@/lib/platform/runtime';
 import { isPasswordBreachBlocked } from '@/lib/security/password-breach';
 import { isRegistrationOpen } from '@/lib/review/flags';
@@ -31,18 +32,20 @@ async function logAuthEvent(
   const ip = getClientIP(req);
   const ua = req.headers.get('user-agent') ?? 'unknown';
 
-  // Fire and forget (don't await this, don't slow down the user)
-  supabaseAdmin
-    .from('auth_audit_logs')
-    .insert({
-      event_type: event,
-      ip_address: ip,
-      user_agent: ua,
-      metadata: meta,
-    })
-    .then(({ error }) => {
-      if (error) logger.error('Audit Log Failed:', error);
-    });
+  // Written after the response, so it doesn't slow down the user
+  runAfterResponse(() =>
+    supabaseAdmin
+      .from('auth_audit_logs')
+      .insert({
+        event_type: event,
+        ip_address: ip,
+        user_agent: ua,
+        metadata: meta,
+      })
+      .then(({ error }) => {
+        if (error) logger.error('Audit Log Failed:', error);
+      }),
+  );
 }
 
 // Developer emails that can bypass email confirmation in development

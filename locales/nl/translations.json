@@ -1558,7 +1558,7 @@
   "sendResetLink": "Resetlink verzenden",
   "backToLogin": "Terug naar Inloggen",
   "backToSettings": "Terug naar Instellingen",
-  "sessionExpiredInactivity": "U bent uitgelogd na 5 minuten inactiviteit.",
+  "sessionExpiredInactivity": "U bent uitgelogd na 30 minuten inactiviteit.",
   "emailRequired": "Voer uw e-mailadres in",
   "gamification_level_1": "Eerstejaars",
   "gamification_level_2": "Enthousiaste leerling",

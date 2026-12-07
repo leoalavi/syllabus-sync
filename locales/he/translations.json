@@ -1558,7 +1558,7 @@
   "sendResetLink": "שלח קישור איפוס",
   "backToLogin": "חזרה לכניסה",
   "backToSettings": "חזרה להגדרות",
-  "sessionExpiredInactivity": "יצאת מהחשבון לאחר 5 דקות של חוסר פעילות.",
+  "sessionExpiredInactivity": "יצאת מהחשבון לאחר 30 דקות של חוסר פעילות.",
   "emailRequired": "אנא הכנס את כתובת הדוא\"ל שלך",
   "gamification_level_1": "סטודנט טרי",
   "gamification_level_2": "לומד להוט",

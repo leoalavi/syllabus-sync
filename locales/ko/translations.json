@@ -1558,7 +1558,7 @@
   "sendResetLink": "재설정 링크 보내기",
   "backToLogin": "로그인으로 돌아가기",
   "backToSettings": "설정으로 돌아가기",
-  "sessionExpiredInactivity": "5분 동안 활동이 없으면 로그아웃되었습니다.",
+  "sessionExpiredInactivity": "30분 동안 활동이 없으면 로그아웃되었습니다.",
   "emailRequired": "이메일 주소를 입력해주세요",
   "gamification_level_1": "신입생",
   "gamification_level_2": "열정적인 학습자",

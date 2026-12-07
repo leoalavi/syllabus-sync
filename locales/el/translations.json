@@ -1558,7 +1558,7 @@
   "sendResetLink": "Αποστολή συνδέσμου επαναφοράς",
   "backToLogin": "Επιστροφή στη Σύνδεση",
   "backToSettings": "Επιστροφή στις Ρυθμίσεις",
-  "sessionExpiredInactivity": "Αποσυνδεθήκατε μετά από 5 λεπτά αδράνειας.",
+  "sessionExpiredInactivity": "Αποσυνδεθήκατε μετά από 30 λεπτά αδράνειας.",
   "emailRequired": "Εισαγάγετε τη διεύθυνση email σας",
   "gamification_level_1": "Πρωτοετής",
   "gamification_level_2": "Πρόθυμος μαθητής",

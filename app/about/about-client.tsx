@@ -130,8 +130,8 @@ export default function AboutClient() {
             style={{ animationDelay: '0.35s', animationFillMode: 'both' }}
           >
             <Image
-              src="/images/login-bg.png"
-              alt={t('about_heroImgAlt')}
+              src="/images/hero-campus.webp"
+              alt=""
               fill
               sizes="(max-width: 1024px) 100vw, 440px"
               className="object-cover"

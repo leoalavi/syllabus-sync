@@ -1558,7 +1558,7 @@
   "sendResetLink": "Отправить ссылку для сброса",
   "backToLogin": "Вернуться к входу",
   "backToSettings": "Вернуться к настройкам",
-  "sessionExpiredInactivity": "Вы вышли из аккаунта после 5 минут бездействия.",
+  "sessionExpiredInactivity": "Вы вышли из аккаунта после 30 минут бездействия.",
   "emailRequired": "Пожалуйста, введите свой адрес электронной почты",
   "gamification_level_1": "Первокурсник",
   "gamification_level_2": "Нетерпеливый ученик",

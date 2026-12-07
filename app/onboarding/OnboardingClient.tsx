@@ -127,7 +127,7 @@ export default function OnboardingClient() {
       {/* Background image — same as login/signup */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <Image
-          src="/images/login-bg.png"
+          src="/images/hero-campus.webp"
           alt=""
           fill
           className="object-cover"

@@ -275,7 +275,7 @@ export default function SignupClient() {
       {/* Fixed background image */}
       <div className="fixed inset-0 overflow-hidden">
         <Image
-          src="/images/login-bg.png"
+          src="/images/hero-campus.webp"
           alt=""
           fill
           className="object-cover"

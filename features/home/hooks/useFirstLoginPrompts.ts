@@ -6,7 +6,7 @@ import { logger } from '@/lib/logger';
 
 /**
  * Fires **once** after a fresh login/onboarding completion to prompt the user for
- * browser notification and geolocation permissions.
+ * the browser's notification permission.
  *
  * The trigger is a sessionStorage flag (`PROMPT_FLAG`) set by the login success
  * handler and the onboarding completion handler right before they redirect to
@@ -21,10 +21,8 @@ import { logger } from '@/lib/logger';
  * "Push notifications" toggle in Settings → General, so the Settings screen
  * reflects the new state on next visit with zero extra wiring.
  *
- * Location permission is requested via `navigator.geolocation.getCurrentPosition`
- * which is the only way to trigger the browser's permission prompt — we don't
- * need the returned coordinates here; the map/weather features will read from
- * the now-granted API whenever they mount.
+ * Location is deliberately not requested here: the Campus map and the weather
+ * widget ask when the student chooses to use it.
  */
 const PROMPT_FLAG = 'syllabus-sync:pending-login-prompts';
 
@@ -62,12 +60,8 @@ export function useFirstLoginPrompts(): void {
     // logout clears the old state; this line reloads the new user's state.
     void useNotificationPreferencesStore.getState().initialize();
 
-    // Run both prompts in parallel so the browser shows them one after the
-    // other naturally (Chrome queues permission prompts). We don't await them
-    // in the useEffect callback because we want the Home UI to render
-    // immediately rather than block on permission dialogs.
+    // Not awaited, so Home renders immediately.
     void promptNotifications(setPushEnabled);
-    void promptGeolocation();
   }, [setPushEnabled]);
 }
 
@@ -90,23 +84,6 @@ async function promptNotifications(
   } catch (error) {
     logger.warn('First-login notification prompt failed', error);
   }
-}
-
-function promptGeolocation(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
-      resolve();
-      return;
-    }
-    // We don't need the position here — map/weather features will read it
-    // directly once permission is granted. We just need to trigger the
-    // browser's permission prompt.
-    navigator.geolocation.getCurrentPosition(
-      () => resolve(),
-      () => resolve(), // resolve on denial too — we never reject from this helper
-      { timeout: 10_000, maximumAge: 5 * 60 * 1000 },
-    );
-  });
 }
 
 /**

@@ -1558,7 +1558,7 @@
   "sendResetLink": "ส่งลิงค์รีเซ็ต",
   "backToLogin": "กลับไปที่เข้าสู่ระบบ",
   "backToSettings": "กลับไปที่การตั้งค่า",
-  "sessionExpiredInactivity": "คุณออกจากระบบหลังจากไม่มีการใช้งานเป็นเวลา 5 นาที",
+  "sessionExpiredInactivity": "คุณออกจากระบบหลังจากไม่มีการใช้งานเป็นเวลา 30 นาที",
   "emailRequired": "กรุณากรอกที่อยู่อีเมลของคุณ",
   "gamification_level_1": "น้องใหม่",
   "gamification_level_2": "ผู้เรียนที่กระตือรือร้น",

@@ -1558,7 +1558,7 @@
   "sendResetLink": "Lähetä nollauslinkki",
   "backToLogin": "Takaisin kirjautumiseen",
   "backToSettings": "Takaisin asetuksiin",
-  "sessionExpiredInactivity": "Sinut kirjattiin ulos 5 minuutin käyttämättömyyden jälkeen.",
+  "sessionExpiredInactivity": "Sinut kirjattiin ulos 30 minuutin käyttämättömyyden jälkeen.",
   "emailRequired": "Anna sähköpostiosoitteesi",
   "gamification_level_1": "Fuksi",
   "gamification_level_2": "Innokas oppija",

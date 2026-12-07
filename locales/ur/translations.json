@@ -1558,7 +1558,7 @@
   "sendResetLink": "ری سیٹ لنک بھیجیں۔",
   "backToLogin": "لاگ ان پر واپس جائیں۔",
   "backToSettings": "ترتیبات پر واپس جائیں۔",
-  "sessionExpiredInactivity": "آپ 5 منٹ کی غیرفعالیت کے بعد سائن آؤٹ ہو گئے تھے۔",
+  "sessionExpiredInactivity": "آپ 30 منٹ کی غیرفعالیت کے بعد سائن آؤٹ ہو گئے تھے۔",
   "emailRequired": "براہ کرم اپنا ای میل ایڈریس درج کریں۔",
   "gamification_level_1": "فریش مین",
   "gamification_level_2": "شوقین سیکھنے والا",

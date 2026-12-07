@@ -1558,7 +1558,7 @@
   "sendResetLink": "リセットリンクを送信する",
   "backToLogin": "ログインに戻る",
   "backToSettings": "設定に戻る",
-  "sessionExpiredInactivity": "5 分間操作がなかった場合、サインアウトされました。",
+  "sessionExpiredInactivity": "30 分間操作がなかった場合、サインアウトされました。",
   "emailRequired": "メールアドレスを入力してください",
   "gamification_level_1": "新入生",
   "gamification_level_2": "熱心に学ぶ人",

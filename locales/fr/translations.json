@@ -1558,7 +1558,7 @@
   "sendResetLink": "Envoyer le lien de réinitialisation",
   "backToLogin": "Retour à la connexion",
   "backToSettings": "Retour aux paramètres",
-  "sessionExpiredInactivity": "Vous avez été déconnecté après 5 minutes d'inactivité.",
+  "sessionExpiredInactivity": "Vous avez été déconnecté après 30 minutes d'inactivité.",
   "emailRequired": "Veuillez entrer votre adresse e-mail",
   "gamification_level_1": "Étudiant de première année",
   "gamification_level_2": "Apprenti désireux",

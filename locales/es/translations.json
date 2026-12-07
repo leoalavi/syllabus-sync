@@ -1558,7 +1558,7 @@
   "sendResetLink": "Enviar enlace de reinicio",
   "backToLogin": "Volver a iniciar sesión",
   "backToSettings": "Volver a Configuración",
-  "sessionExpiredInactivity": "Se cerró su sesión después de 5 minutos de inactividad.",
+  "sessionExpiredInactivity": "Se cerró su sesión después de 30 minutos de inactividad.",
   "emailRequired": "Por favor ingrese su dirección de correo electrónico",
   "gamification_level_1": "Novato",
   "gamification_level_2": "Aprendiz Entusiasta",

@@ -1558,7 +1558,7 @@
   "sendResetLink": "Reset Link küldése",
   "backToLogin": "Vissza a Bejelentkezéshez",
   "backToSettings": "Vissza a Beállításokhoz",
-  "sessionExpiredInactivity": "5 perc inaktivitás után kijelentkeztettek.",
+  "sessionExpiredInactivity": "30 perc inaktivitás után kijelentkeztettek.",
   "emailRequired": "Kérjük, adja meg e-mail címét",
   "gamification_level_1": "Gólya",
   "gamification_level_2": "Buzgó Tanuló",

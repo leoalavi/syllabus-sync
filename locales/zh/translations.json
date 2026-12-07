@@ -1558,7 +1558,7 @@
   "sendResetLink": "发送重置链接",
   "backToLogin": "返回登录",
   "backToSettings": "返回设置",
-  "sessionExpiredInactivity": "闲置5分钟后您已自动退出。",
+  "sessionExpiredInactivity": "闲置30分钟后您已自动退出。",
   "emailRequired": "请输入您的电子邮件地址",
   "gamification_level_1": "新生",
   "gamification_level_2": "渴望学习的人",

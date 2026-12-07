@@ -22,7 +22,7 @@ export const useWeather = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<SydneyRegion>(SYDNEY_REGIONS[0]);
-  const [useGps, setUseGps] = useState<boolean>(true);
+  const [useGps, setUseGps] = useState<boolean>(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -35,12 +35,25 @@ export const useWeather = () => {
         if (region) {
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setSelectedRegion(region);
-          setUseGps(false); // If they manually picked a region, turn off auto-GPS
+          return; // A region the student picked wins over GPS
         }
       }
     } catch {
       // Ignore
     }
+
+    // Never prompt on page load: weather uses GPS only if location is already
+    // allowed, or once the student chooses "current location" (enableGps).
+    let cancelled = false;
+    void navigator.permissions
+      ?.query({ name: 'geolocation' })
+      .then((status) => {
+        if (!cancelled && status.state === 'granted') setUseGps(true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const getLocation = useCallback(async (): Promise<{
@@ -222,10 +235,10 @@ export const useWeather = () => {
   }, []);
 
   const enableGps = useCallback(() => {
+    // Changing useGps refetches with the new location.
     setUseGps(true);
     localStorage.removeItem(STORAGE_KEY);
-    fetchWeather(true);
-  }, [fetchWeather]);
+  }, []);
 
   return {
     weatherData,

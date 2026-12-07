@@ -1558,7 +1558,7 @@
   "sendResetLink": "Kirim Tautan Reset",
   "backToLogin": "Kembali ke Masuk",
   "backToSettings": "Kembali ke Pengaturan",
-  "sessionExpiredInactivity": "Anda keluar setelah 5 menit tidak aktif.",
+  "sessionExpiredInactivity": "Anda keluar setelah 30 menit tidak aktif.",
   "emailRequired": "Silakan masukkan alamat email Anda",
   "gamification_level_1": "Mahasiswa baru",
   "gamification_level_2": "Pembelajar yang Bersemangat",

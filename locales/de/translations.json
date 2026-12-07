@@ -1558,7 +1558,7 @@
   "sendResetLink": "Link zum Zurücksetzen senden",
   "backToLogin": "Zurück zum Anmelden",
   "backToSettings": "Zurück zu den Einstellungen",
-  "sessionExpiredInactivity": "Sie wurden nach 5 Minuten Inaktivität abgemeldet.",
+  "sessionExpiredInactivity": "Sie wurden nach 30 Minuten Inaktivität abgemeldet.",
   "emailRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein",
   "gamification_level_1": "Erstsemester",
   "gamification_level_2": "Eifriger Lernender",

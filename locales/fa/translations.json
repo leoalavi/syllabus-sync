@@ -1558,7 +1558,7 @@
   "sendResetLink": "ارسال لینک بازنشانی",
   "backToLogin": "بازگشت به ورود",
   "backToSettings": "بازگشت به تنظیمات",
-  "sessionExpiredInactivity": "بعد از 5 دقیقه عدم فعالیت از سیستم خارج شدید.",
+  "sessionExpiredInactivity": "بعد از 30 دقیقه عدم فعالیت از سیستم خارج شدید.",
   "emailRequired": "لطفا آدرس ایمیل خود را وارد کنید",
   "gamification_level_1": "دانشجوی سال اول",
   "gamification_level_2": "یادگیرنده مشتاق",

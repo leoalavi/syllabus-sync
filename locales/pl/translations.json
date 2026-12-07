@@ -1558,7 +1558,7 @@
   "sendResetLink": "Wyślij link resetujący",
   "backToLogin": "Powrót do logowania",
   "backToSettings": "Powrót do Ustawień",
-  "sessionExpiredInactivity": "Zostałeś wylogowany po 5 minutach bezczynności.",
+  "sessionExpiredInactivity": "Zostałeś wylogowany po 30 minutach bezczynności.",
   "emailRequired": "Proszę podać swój adres e-mail",
   "gamification_level_1": "Nowicjusz",
   "gamification_level_2": "Chętny uczeń",

@@ -1558,7 +1558,7 @@
   "sendResetLink": "Send Reset Link",
   "backToLogin": "Tilbake til pålogging",
   "backToSettings": "Tilbake til Innstillinger",
-  "sessionExpiredInactivity": "Du ble logget av etter 5 minutter med inaktivitet.",
+  "sessionExpiredInactivity": "Du ble logget av etter 30 minutter med inaktivitet.",
   "emailRequired": "Vennligst skriv inn e-postadressen din",
   "gamification_level_1": "Freshman",
   "gamification_level_2": "Ivrig lærer",

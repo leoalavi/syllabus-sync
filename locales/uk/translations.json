@@ -1516,7 +1516,7 @@
   "sendResetLink": "Надіслати посилання для скидання",
   "backToLogin": "Назад до входу",
   "backToSettings": "Назад до налаштувань",
-  "sessionExpiredInactivity": "Ви вийшли з системи після 5 хвилин бездіяльності.",
+  "sessionExpiredInactivity": "Ви вийшли з системи після 30 хвилин бездіяльності.",
   "emailRequired": "Будь ласка, введіть адресу електронної пошти",
   "gamification_level_1": "Першокурсник",
   "gamification_level_2": "Бажання навчатися",

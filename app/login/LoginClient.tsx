@@ -821,8 +821,8 @@ export default function LoginClient() {
         {/* Right Panel */}
         <div className="hidden md:block relative md:min-h-[320px] lg:min-h-0 flex-1 lg:w-7/12">
           <Image
-            src="/images/login-bg.png"
-            alt={t('mqSignpostAlt')}
+            src="/images/hero-campus.webp"
+            alt=""
             fill
             className="object-cover"
             sizes="(max-width: 768px) 0vw, 60vw"

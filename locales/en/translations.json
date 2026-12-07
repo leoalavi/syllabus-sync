@@ -1565,7 +1565,7 @@
   "sendResetLink": "Send Reset Link",
   "backToLogin": "Back to Login",
   "backToSettings": "Back to Settings",
-  "sessionExpiredInactivity": "You were signed out after 5 minutes of inactivity.",
+  "sessionExpiredInactivity": "You were signed out after 30 minutes of inactivity.",
   "emailRequired": "Please enter your email address",
   "gamification_level_1": "Freshman",
   "gamification_level_2": "Eager Learner",

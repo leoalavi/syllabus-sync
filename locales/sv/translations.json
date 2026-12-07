@@ -1558,7 +1558,7 @@
   "sendResetLink": "Skicka återställningslänk",
   "backToLogin": "Tillbaka till inloggning",
   "backToSettings": "Tillbaka till Inställningar",
-  "sessionExpiredInactivity": "Du loggades ut efter 5 minuters inaktivitet.",
+  "sessionExpiredInactivity": "Du loggades ut efter 30 minuters inaktivitet.",
   "emailRequired": "Vänligen ange din e-postadress",
   "gamification_level_1": "Freshman",
   "gamification_level_2": "Ivriga lärande",

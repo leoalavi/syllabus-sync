@@ -1558,7 +1558,7 @@
   "sendResetLink": "أرسل رابط إعادة الضبط",
   "backToLogin": "العودة إلى تسجيل الدخول",
   "backToSettings": "العودة إلى الإعدادات",
-  "sessionExpiredInactivity": "تم تسجيل خروجك بعد 5 دقائق من عدم النشاط.",
+  "sessionExpiredInactivity": "تم تسجيل خروجك بعد 30 دقائق من عدم النشاط.",
   "emailRequired": "الرجاء إدخال عنوان البريد الإلكتروني الخاص بك",
   "gamification_level_1": "طالبة",
   "gamification_level_2": "المتعلم المتلهف",

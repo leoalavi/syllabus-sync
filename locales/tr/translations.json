@@ -1558,7 +1558,7 @@
   "sendResetLink": "Sıfırlama Bağlantısını Gönder",
   "backToLogin": "Girişe Geri Dön",
   "backToSettings": "Ayarlara Geri Dön",
-  "sessionExpiredInactivity": "5 dakika boyunca herhangi bir işlem yapılmadığında oturumunuz kapatıldı.",
+  "sessionExpiredInactivity": "30 dakika boyunca herhangi bir işlem yapılmadığında oturumunuz kapatıldı.",
   "emailRequired": "Lütfen e-posta adresinizi girin",
   "gamification_level_1": "Birinci sınıf öğrencisi",
   "gamification_level_2": "Hevesli Öğrenci",
