@@ -45,6 +45,8 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
 
 ## D. Before each production deploy 🔧
 
+**Production deploys are manual only.** Pushing to `main` runs CI and must not deploy. Cloudflare Workers Builds for `syllabus-sync-production` was switched off on 7 Dec 2026 because it rebuilt with outdated dashboard variables and broke the campus map. Keep it off. If a "Workers Builds" check appears on a commit, it has been switched back on.
+
 1. All repos pass CI on `main` (format, lint, types, tests, builds, E2E).
 2. `scripts/deploy-production.sh` (build plus bundle checks), then `--deploy` with approval. The previous version is recorded for rollback.
 3. Smoke test:
@@ -53,7 +55,7 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
    - Campus map (Google map, place search, place details, directions);
    - Sylla panel;
    - `/privacy` and `/terms`.
-4. Rollback: `npx wrangler rollback <previous version>` (recorded in `.audit-2026-11/rollback-before-deploy.txt`).
+4. Rollback: `npx wrangler versions deploy <previous version>@100% --name syllabus-sync-production -y` (recorded in `.audit-2026-11/rollback-before-deploy.txt`). Don't go back past 7 Dec 2026, 11:44 UTC: older versions carry the replaced Web Push key.
 
 ## E. Store submission (Campus Navigation), only after A and B
 
