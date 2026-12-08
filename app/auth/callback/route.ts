@@ -1,3 +1,4 @@
+import { logAuthAuditEvent } from '@/lib/security/auth-audit';
 import { createServerClient } from '@/lib/supabase/server';
 import { isValidRedirect } from '@/lib/utils/security';
 import { isJustCreatedAccount, isSignupsDisabledError } from '@/lib/auth/registrationGate';
@@ -167,6 +168,8 @@ export async function GET(request: Request) {
       console.warn('Refused a new OAuth account while registration is closed.');
       return NextResponse.redirect(new URL('/login?error=registration_closed', requestUrl.origin));
     }
+
+    logAuthAuditEvent('signin_success', request, { userId: data.user.id, method: 'google' });
 
     const { data: profile } = await supabase
       .from('profiles')

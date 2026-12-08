@@ -146,8 +146,8 @@ fail=0
 check_absent() { # check_absent LABEL PATTERN
   if grep -rqE "$2" "$ASSETS" 2>/dev/null; then echo "  ✗ $1"; fail=1; else echo "  ✓ $1"; fi
 }
-# localhost:9999 is supabase-js's built-in GoTrue default, never used at runtime.
-local_urls="$(grep -rhoE 'https?://(localhost|127\.0\.0\.1)(:[0-9]+)?' "$ASSETS" 2>/dev/null | sort -u | grep -v ':9999$' || true)"
+# Library defaults, never used at runtime: :9999 (supabase-js), :8969 (Sentry).
+local_urls="$(grep -rhoE 'https?://(localhost|127\.0\.0\.1)(:[0-9]+)?' "$ASSETS" 2>/dev/null | sort -u | grep -vE ':(9999|8969)$' || true)"
 if [[ -z "$local_urls" ]]; then echo "  ✓ no localhost URLs (other than library defaults)"; else echo "  ✗ localhost URLs in bundle: $(echo $local_urls)"; fail=1; fi
 check_absent "no server-only variable names" 'SUPABASE_SERVICE_ROLE_KEY|GOOGLE_ROUTES_API_KEY|VAPID_PRIVATE_KEY|RESEND_API_KEY|CRON_SECRET'
 check_absent "no service-role JWTs" 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]*InJvbGUiOiJzZXJ2aWNlX3JvbGUi'

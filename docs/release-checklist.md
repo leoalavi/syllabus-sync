@@ -17,7 +17,7 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
 - [ ] Sylla referencing Unit Guides. Any retrieval over University content (see `Sylla/docs/rag-roadmap.md`).
 - [ ] Independence disclaimer wording (provisional text in use).
 - [ ] App Store / Google Play distribution, and any commercial or non-commercial condition.
-- [ ] "MQ" in identifiers (Android application ID `io.mqnavigation.mq_navigation`) and University colours.
+- [ ] "MQ" in link schemes (`mqnav://`) and University colours.
 - [ ] Student IP in code begun as COMP3130 coursework.
 - [ ] On-campus promotion through Marketing and the Incubator.
 
@@ -28,10 +28,10 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
   - Syllabus Sync `public/images/login-bg.png` (no longer used; only needed to bring it back);
   - Campus Navigation's 9 building photos, home hero and stamps (`campus-navigation/docs/ASSET_INVENTORY.md`).
 - [ ] Review and publish the ecosystem privacy policy and terms (`docs/legal/REVIEW_NOTES.md`). Optional legal review.
-- [ ] Confirm the Gemini API project is on a paid tier (affects the privacy statement on Google's use of prompts).
+- [ ] Choose Sylla's AI provider (`Sylla/docs/live-ai-requirements.md`), then update the privacy policy, which still names Gemini.
 - [ ] Choose the contact address for privacy requests.
 - [ ] Choose one copyright line for Campus Navigation (`© 2026 Syllabus Sync` vs founder names).
-- [ ] Decide the Android and iOS app IDs **before** the first store upload; they're permanent.
+- [x] Android and iOS app IDs: `dev.leoalavi.campusnavigation`.
 - [x] Apply migration `20261130120000_retention_and_account_deletion.sql` to production (done 7 Dec 2026). It enables the 90-day audit-log and 45-day Sylla usage deletion.
 - [ ] Approve deploying the changes in this release (Syllabus Sync Worker, Sylla), and the Sylla DNS cutover (`Sylla/docs/cloudflare-cutover.md`).
 
@@ -55,7 +55,7 @@ Detailed status: `.audit-2026-11/LAUNCH_READINESS_AUDIT.md` (local, not in Git).
    - Campus map (Google map, place search, place details, directions);
    - Sylla panel;
    - `/privacy` and `/terms`.
-4. Rollback: `npx wrangler versions deploy <previous version>@100% --name syllabus-sync-production -y` (recorded in `.audit-2026-11/rollback-before-deploy.txt`). Don't go back past 7 Dec 2026, 11:44 UTC: older versions carry the replaced Web Push key.
+4. Rollback: `npx wrangler versions deploy <previous version>@100% --name syllabus-sync-production -y` (recorded in `.audit-2026-11/rollback-before-deploy.txt`). Don't go back past 8 Dec 2026, 01:39 UTC: older versions carry replaced keys. Full procedure, including the database: `docs/operations/backup-and-recovery.md`.
 
 ## E. Store submission (Campus Navigation), only after A and B
 
@@ -88,7 +88,7 @@ Run after an approved deploy. Each item names what it proves.
 **Sylla**
 
 - [ ] **Chat and uploads:** signed in, ask about a unit (the answer uses your units), upload a small PDF, and check the AI notice is visible.
-- [ ] **Usage limits:** signed out, the 4th request in a day shows the limit message. Confirm `SYLLA_IP_HASH_SALT` is set on **Vercel** too (it's set on Cloudflare). Without it, clearing cookies resets the limit.
+- [ ] **Usage limits:** signed out, the 4th request in a day shows the limit message.
 - [ ] **Monitoring** (once a DSN is set): trigger a test error. The Sentry event has no message text, request body, query string or IP.
 
 **Campus Navigation (real phones)**

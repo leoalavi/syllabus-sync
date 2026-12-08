@@ -7,11 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { scrubSentryEvent, stripUrlQuery } from '@/lib/observability/sentry-scrub';
 
-const CONFIGS = [
-  'config/sentry/sentry.client.config.ts',
-  'config/sentry/sentry.server.config.ts',
-  'config/sentry/sentry.edge.config.ts',
-];
+const CONFIGS = ['config/sentry/sentry.client.config.ts'];
 
 describe('Sentry configuration', () => {
   it.each(CONFIGS)('%s sends errors only, without default PII', (file) => {
@@ -21,6 +17,13 @@ describe('Sentry configuration', () => {
     expect(src).not.toMatch(/replayIntegration/);
     expect(src).not.toMatch(/replays(Session|OnError)SampleRate:\s*(0\.\d*[1-9]|1)/);
     expect(src).toContain('scrubSentryEvent');
+  });
+
+  // The config once sat unused: nothing imported it, so a DSN did nothing.
+  it('is actually loaded by the browser', () => {
+    expect(readFileSync('instrumentation-client.ts', 'utf8')).toContain(
+      'config/sentry/sentry.client.config',
+    );
   });
 });
 

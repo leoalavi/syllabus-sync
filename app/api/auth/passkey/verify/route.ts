@@ -25,6 +25,7 @@ import {
 import { passkeyAuthLimiter } from '@/lib/services/rateLimitService';
 import { z } from 'zod';
 import { logger } from '@/lib/logger';
+import { logAuthAuditEvent } from '@/lib/security/auth-audit';
 import { getClientIP } from '@/lib/security/ip';
 
 const verifySchema = z.object({
@@ -97,6 +98,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!verification.verified || !verification.authenticationInfo) {
+      logAuthAuditEvent('signin_failed', request, { userId, reason: 'passkey' });
       return jsonError('Passkey verification failed', 401, ERROR_CODES.UNAUTHORIZED);
     }
 
@@ -132,6 +134,7 @@ export async function POST(request: NextRequest) {
       return jsonError('Failed to complete sign-in', 500, ERROR_CODES.INTERNAL_ERROR);
     }
 
+    logAuthAuditEvent('signin_success', request, { userId, method: 'passkey' });
     const response = jsonSuccess({ signedIn: true });
     clearPasskeyCookies(response);
     return response;

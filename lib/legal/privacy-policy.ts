@@ -80,7 +80,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
             [
               'Security information: IP address, browser and device details, sign-in events and security-relevant actions',
               'To protect accounts, detect abuse and investigate incidents',
-              'Supabase (database); IP-based rate-limit counters in Upstash',
+              'Supabase (database, including IP-based rate-limit counters)',
             ],
             [
               'Sign-in sessions: our authentication provider records the IP address and browser of each active session',
@@ -201,7 +201,6 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
               'Syllabus Sync',
             ],
             ['Resend', 'Sending account emails (verification, password reset)', 'Syllabus Sync'],
-            ['Upstash', 'Rate-limit counters', 'Syllabus Sync'],
             ['Sentry', 'Error monitoring (see section 6)', 'All three, when enabled'],
             [
               'Cloudflare Web Analytics',

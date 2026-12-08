@@ -9,6 +9,7 @@ import { getClientIPFromHeaders } from '@/lib/security/ip';
 import { emailKeyPrefix } from '@/lib/security/identifiers';
 import { checkSignInProvider, type SignupProvider } from '@/lib/auth/providerGuard';
 import { logger } from '@/lib/logger';
+import { logAuthAuditEvent, userIdentifier } from '@/lib/security/auth-audit';
 
 export interface MFAFactorInfo {
   id: string;
@@ -42,6 +43,7 @@ export async function loginAction(data: LoginFormData): Promise<LoginResult> {
   }
 
   const headersList = await headers();
+  const request = { headers: headersList };
   const clientIp = getClientIPFromHeaders(headersList);
   const emailHint = maskEmailForLogs(result.data.email);
   const loginRateKey = `ip:${clientIp}:em:${emailKeyPrefix(result.data.email)}`;
@@ -52,10 +54,7 @@ export async function loginAction(data: LoginFormData): Promise<LoginResult> {
   // 2. Security: Rate Limiting (5 attempts per min)
   const limit = await loginLimiter(loginRateKey);
   if (!limit.allowed) {
-    logger.warn('Login rate limit exceeded', {
-      email_hint: emailHint,
-      ip: clientIp,
-    });
+    logger.warn('Login rate limit exceeded', { email_hint: emailHint });
     return { error: 'rate_limit_exceeded', retryAfter: limit.resetIn };
   }
 
@@ -95,6 +94,10 @@ export async function loginAction(data: LoginFormData): Promise<LoginResult> {
               email_hint: emailHint,
               signup_provider: guard.signupProvider,
             });
+            logAuthAuditEvent('signin_provider_mismatch', request, {
+              user: userIdentifier(result.data.email),
+              signupProvider: guard.signupProvider,
+            });
             return {
               error: 'provider_mismatch',
               signupProvider: guard.signupProvider,
@@ -108,6 +111,10 @@ export async function loginAction(data: LoginFormData): Promise<LoginResult> {
       logger.warn('Provider-guard lookup failed on loginAction error path', guardError);
     }
 
+    logAuthAuditEvent('signin_failed', request, {
+      user: userIdentifier(result.data.email),
+      reason: message,
+    });
     return { error: 'invalid_credentials' };
   }
 
@@ -132,6 +139,10 @@ export async function loginAction(data: LoginFormData): Promise<LoginResult> {
     logger.info('Login blocked after success: provider mismatch', {
       email_hint: emailHint,
       signup_provider: guard.signupProvider,
+    });
+    logAuthAuditEvent('signin_provider_mismatch', request, {
+      userId: signInData?.user?.id ?? null,
+      signupProvider: guard.signupProvider,
     });
     return {
       error: 'provider_mismatch',
@@ -180,6 +191,10 @@ export async function loginAction(data: LoginFormData): Promise<LoginResult> {
     return { error: 'mfa_check_failed' };
   }
 
+  logAuthAuditEvent('signin_success', request, {
+    userId: signInData?.user?.id ?? null,
+    aal: 'password_only',
+  });
   logger.info('Login success', { email_hint: emailHint });
   return { success: true };
 }

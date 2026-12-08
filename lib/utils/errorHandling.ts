@@ -55,7 +55,7 @@ export class AppErrorHandler {
       logger.error(`[${severity.toUpperCase()}] ${context || 'App'}:`, appError.message, appError);
     }
 
-    // Send to error tracking service (Sentry is configured in next.config.ts)
+    // Send to error tracking service (config/sentry, off unless a DSN is set)
     this.reportToService(appError, severity);
   }
 
@@ -167,8 +167,10 @@ export class AppErrorHandler {
    * Report error to Sentry (dynamically loaded to avoid build-time dependency)
    */
   private reportToSentry(error: AppError, severity: ErrorSeverity): void {
-    // Dynamic import to avoid issues when Sentry is not configured
-    import('@sentry/nextjs')
+    // Browser only (server errors: instrumentation.ts), and only when switched
+    // on: without a DSN the SDK is never downloaded.
+    if (typeof window === 'undefined' || !process.env.NEXT_PUBLIC_SENTRY_DSN) return;
+    import('@sentry/browser')
       .then((Sentry) => {
         const sentryLevel =
           severity === 'high' ? 'error' : severity === 'medium' ? 'warning' : 'info';
@@ -178,10 +180,6 @@ export class AppErrorHandler {
           tags: {
             context: error.context || 'unknown',
             errorCode: error.code,
-          },
-          extra: {
-            details: error.details,
-            timestamp: error.timestamp,
           },
         });
       })

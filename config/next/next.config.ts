@@ -1,15 +1,10 @@
 import type { NextConfig } from 'next';
 import withBundleAnalyzer from '@next/bundle-analyzer';
-import { withSentryConfig } from '@sentry/nextjs';
 
 const bundleAnalyzer = withBundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
   openAnalyzer: false,
 });
-
-const isProduction = process.env.NODE_ENV === 'production';
-// SECURITY: Gate Sentry on DSN (runtime error capture), not AUTH_TOKEN (source map upload only)
-const sentryEnabled = isProduction && Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN);
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -40,17 +35,15 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // Turbopack config - acknowledged but webpack is used by default due to Sentry compatibility
+  // Turbopack config - acknowledged but webpack is used by default
   turbopack: {},
 
-  // Webpack config for chunk splitting (default bundler since Turbopack has symlink issues with Sentry)
+  // Webpack config for chunk splitting (webpack is the default bundler here)
   webpack: (config, { isServer }) => {
-    if (!sentryEnabled) {
+    // No DSN, no monitoring: leave the Sentry SDK out of the build entirely.
+    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) {
       config.resolve = config.resolve || {};
-      config.resolve.alias = {
-        ...(config.resolve.alias || {}),
-        '@sentry/nextjs': false,
-      };
+      config.resolve.alias = { ...(config.resolve.alias || {}), '@sentry/browser': false };
     }
 
     if (!isServer) {
@@ -102,33 +95,7 @@ const nextConfig: NextConfig = {
   // response) and in public/_headers (applied to static assets by Cloudflare).
 };
 
-const sentryOptions = {
-  // For all available options, see:
-  // https://www.npmjs.com/package/@sentry/webpack-plugin#options
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  // Only upload source maps in CI or production builds
-  silent: !process.env.CI,
-  // Upload source maps to Sentry for better debugging
-  widenClientFileUpload: true,
-  // Automatically annotate React components to show their names in Sentry
-  reactComponentAnnotation: {
-    enabled: sentryEnabled,
-  },
-  // Route handlers and server components are automatically instrumented
-  automaticVercelMonitors: false,
-  // Source map configuration
-  sourcemaps: {
-    // Disable source map upload if no auth token — separate from error capture
-    disable: !Boolean(process.env.SENTRY_AUTH_TOKEN),
-  },
-};
-
-const configWithPlugins = bundleAnalyzer(nextConfig);
-
-export default sentryEnabled
-  ? withSentryConfig(configWithPlugins, sentryOptions)
-  : configWithPlugins;
+export default bundleAnalyzer(nextConfig);
 
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 

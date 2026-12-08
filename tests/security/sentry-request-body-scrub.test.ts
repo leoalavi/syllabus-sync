@@ -126,8 +126,6 @@ describe('scrubSentryEvent', () => {
 describe('sentry configs call the scrubber', () => {
   const configs = [
     'sentry.client.config.ts',
-    'sentry.server.config.ts',
-    'sentry.edge.config.ts',
   ] as const;
 
   for (const config of configs) {

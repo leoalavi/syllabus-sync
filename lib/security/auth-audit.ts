@@ -26,7 +26,7 @@
 
 import type { NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getClientIP } from '@/lib/security/ip';
+import { getClientIPFromHeaders } from '@/lib/security/ip';
 import { emailKeyPrefix } from '@/lib/security/identifiers';
 import { logger } from '@/lib/logger';
 import { runAfterResponse } from '@/lib/utils/afterResponse';
@@ -57,7 +57,7 @@ export type AuthAuditEvent =
  */
 export function logAuthAuditEvent(
   event: AuthAuditEvent,
-  request: NextRequest,
+  request: Pick<NextRequest, 'headers'> | { headers: Pick<Headers, 'get'> },
   metadata: Record<string, unknown> = {},
 ): void {
   const admin = createAdminClient();
@@ -65,7 +65,7 @@ export function logAuthAuditEvent(
 
   const row = {
     event_type: event,
-    ip_address: getClientIP(request),
+    ip_address: getClientIPFromHeaders(request.headers),
     user_agent: request.headers.get('user-agent') ?? 'unknown',
     metadata,
   };

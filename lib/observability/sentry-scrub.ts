@@ -8,7 +8,7 @@
  * That mattered because `POST /api/security/check-password-breach` accepts a
  * plaintext password in its JSON body. Nothing was leaking, because
  * `sendDefaultPii` is not set anywhere and defaults to `false` in
- * `@sentry/nextjs` 10.x, so the SDK does not attach request bodies. But that
+ * the Sentry SDK, so the SDK does not attach request bodies. But that
  * is a library default, not a control we own: one `sendDefaultPii: true`, or
  * one integration that attaches request data, and a plaintext password would
  * have been shipped to a third party with nothing in its way.
@@ -25,7 +25,7 @@
 /**
  * Structural shape of the parts of a Sentry event this module touches.
  *
- * Declared structurally rather than imported from `@sentry/nextjs` so that this
+ * Declared structurally rather than imported from the Sentry SDK so that this
  * module stays free of the SDK: the configs import Sentry dynamically (and
  * alias it out of the bundle entirely when no DSN is set), and a static type
  * import here would undo that.

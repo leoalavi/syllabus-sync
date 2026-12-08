@@ -11,6 +11,7 @@ import {
 import { mfaVerifyLimiter, isValidTOTPCode } from '@/lib/security/mfa';
 import { getClientIP } from '@/lib/security/ip';
 import { logger } from '@/lib/logger';
+import { logAuthAuditEvent } from '@/lib/security/auth-audit';
 import { z } from 'zod';
 
 const challengeVerifySchema = z.object({
@@ -92,6 +93,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (verifyError) {
+      logAuthAuditEvent('signin_failed', request, { userId: user.id, reason: 'mfa' });
       logger.warn('MFA login verification failed:', {
         userId: user.id,
         factorId,
@@ -108,6 +110,8 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       factorId,
     });
+
+    logAuthAuditEvent('signin_success', request, { userId: user.id, aal: 'aal2' });
 
     return jsonSuccess({
       verified: true,

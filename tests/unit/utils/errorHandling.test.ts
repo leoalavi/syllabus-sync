@@ -12,7 +12,7 @@ import {
 } from '@/lib/utils/errorHandling';
 
 // Mock Sentry
-vi.mock('@sentry/nextjs', () => ({
+vi.mock('@sentry/browser', () => ({
   captureException: vi.fn(),
 }));
 

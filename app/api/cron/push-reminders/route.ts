@@ -6,6 +6,10 @@ import { constantTimeCompare } from '@/lib/security/constant-time-compare';
 
 const DEFAULT_LOOKAHEAD_MINUTES = 10;
 
+// Cloudflare Workers run in UTC, so without this every reminder showed a due
+// time 10 or 11 hours early.
+const REMINDER_TIME_ZONE = 'Australia/Sydney';
+
 // RELIABILITY: the cron fires every 10 minutes, but Cloudflare can start a
 // scheduled run late. A window of exactly [now, now + 10 min) would then leave
 // a gap that no run covers, and a reminder falling in it would never be sent.
@@ -115,7 +119,7 @@ async function collectDeadlineReminders(
     scheduledFor: deadline.due_date,
     payload: {
       title: `Deadline: ${deadline.title}`,
-      body: `${deadline.unit_code} — due ${new Date(deadline.due_date).toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
+      body: `${deadline.unit_code} — due ${new Date(deadline.due_date).toLocaleDateString('en-AU', { timeZone: REMINDER_TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
       url: '/calendar',
       tag: `deadline-${deadline.id}`,
       data: {
@@ -161,8 +165,8 @@ async function collectEventReminders(
     payload: {
       title: event.title,
       body: event.location
-        ? `Starting soon at ${event.location} — ${new Date(event.start_at).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' })}`
-        : `Starting soon — ${new Date(event.start_at).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' })}`,
+        ? `Starting soon at ${event.location} — ${new Date(event.start_at).toLocaleTimeString('en-AU', { timeZone: REMINDER_TIME_ZONE, hour: '2-digit', minute: '2-digit' })}`
+        : `Starting soon — ${new Date(event.start_at).toLocaleTimeString('en-AU', { timeZone: REMINDER_TIME_ZONE, hour: '2-digit', minute: '2-digit' })}`,
       url: '/feed',
       tag: `event-${event.id}`,
       data: {

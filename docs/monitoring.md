@@ -30,13 +30,17 @@ Tests: `tests/security/sentry-privacy-config.test.ts` and `tests/security/sentry
    - Keep **Data Scrubber** and **Use Default Scrubbers** on.
    - Subscription → leave on the free plan. Don't add pay-as-you-go budget, so the quota is a hard cap.
 3. **Set the build-time variable securely.** Run `scripts/configure-monitoring.sh` and paste the DSN at its hidden prompt. It validates the value, writes `NEXT_PUBLIC_SENTRY_DSN` to the gitignored `.env.production.local` (mode 600) and prints nothing back. Never paste the DSN into chat, an issue or a commit.
-4. **Upload source maps (optional).** This needs `SENTRY_AUTH_TOKEN`, a secret, as a build environment variable. It isn't required for error capture.
-5. **Rebuild and deploy** (with approval), then trigger a test error on a preview and check the event contains no URL query, body or IP.
+4. **Rebuild and deploy** (with approval), then trigger a test error on a preview and check the event contains no URL query, body or IP.
 
-**Known limitations:**
+**How it loads:**
 
-- **Server errors:** `config/sentry/sentry.server.config.ts` and `sentry.edge.config.ts` are loaded only by a Next.js `instrumentation.ts`, which this project doesn't have. With OpenNext on Cloudflare Workers, the Node Sentry SDK isn't guaranteed to run. Browser errors are covered. For server errors on Workers, evaluate `@sentry/cloudflare` separately; it's not added yet.
-- **Dependency warnings:** `@sentry/nextjs` 10.x pulls in `glob` and `minimatch` versions flagged by `npm audit` (5 moderate). They're used only by Sentry's build-time plugin, not at runtime. Fixing them needs `@sentry/nextjs` 11 (a major upgrade). Do that upgrade when switching Sentry on.
+- **Browser errors:** `instrumentation-client.ts` loads `config/sentry/sentry.client.config.ts`. The SDK (`@sentry/browser`) is downloaded only when a DSN was set at build time.
+- **Server errors:** `instrumentation.ts` sends the error type, route and stack location, never the message, to Cloudflare's logs always and to Sentry when a DSN is set (`lib/observability/server-errors.ts`). Sentry's own server SDKs don't run reliably under OpenNext on Workers.
+
+## Cloudflare logs and uptime (on)
+
+- **Worker logs:** enabled for both Workers (Cloudflare dashboard → Workers → the Worker → Observability).
+- **Uptime:** `.github/workflows/uptime.yml` checks both sites and the review sign-in wall every 3 hours. A failed run emails the repository owner.
 
 ## Cloudflare Web Analytics (free)
 

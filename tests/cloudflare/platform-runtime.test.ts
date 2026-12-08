@@ -126,8 +126,6 @@ describe('platform-neutral runtime consumers', () => {
       'app/api/auth/signin/route.ts',
       'app/api/auth/signup/route.ts',
       'lib/services/emailService.ts',
-      'config/sentry/sentry.server.config.ts',
-      'config/sentry/sentry.edge.config.ts',
     ];
 
     for (const file of consumers) {
