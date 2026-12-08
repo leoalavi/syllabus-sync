@@ -57,7 +57,7 @@ flowchart LR
   API --> DB["Supabase PostgreSQL + RLS"]
   API --> EXT["Google Maps / ORS / Resend / Weather"]
   FE --> SW["Service Worker + Zustand Stores"]
-  MW --> RL["Upstash Redis Rate Limiter"]
+  MW --> RL["Postgres Rate Limiter"]
 ```
 
 ### Stack Decisions

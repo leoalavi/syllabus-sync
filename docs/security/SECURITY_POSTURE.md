@@ -69,7 +69,7 @@ The proxy does not authenticate API requests. Every API route is responsible for
 
 ### 2.4 Abuse prevention
 
-Rate limiting is a fixed-window counter per key. The store is Upstash Redis or a compatible REST store when configured, otherwise a Postgres function; an in-memory store is refused in production for limiters marked fail-closed.
+Rate limiting is a fixed-window counter per key. The store is a Postgres function; an in-memory store is refused in production for limiters marked fail-closed.
 
 | Limiter                      | Window | Max requests | On store failure |
 | ---------------------------- | ------ | ------------ | ---------------- |

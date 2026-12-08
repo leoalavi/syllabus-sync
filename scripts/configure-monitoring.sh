@@ -2,6 +2,7 @@
 # Store monitoring settings for a production build without pasting them into
 # chat, the shell history or Git.
 #
+#   scripts/configure-monitoring.sh both                  # Syllabus Sync, then Sylla
 #   scripts/configure-monitoring.sh                       # Syllabus Sync (.env.production.local)
 #   scripts/configure-monitoring.sh ../Sylla/.env.production.local   # Sylla
 #
@@ -15,6 +16,14 @@
 # file with mode 600. Nothing is printed except which variables were set.
 # Activation still requires a rebuild and an approved deploy.
 set -euo pipefail
+
+if [ "${1:-}" = both ]; then
+  for app in "Syllabus Sync:.env.production.local" "Sylla:../Sylla/.env.production.local"; do
+    echo "== ${app%%:*} (its own Sentry project and analytics site)" >&2
+    "$0" "${app#*:}"
+  done
+  exit 0
+fi
 
 TARGET="${1:-.env.production.local}"
 case "$TARGET" in

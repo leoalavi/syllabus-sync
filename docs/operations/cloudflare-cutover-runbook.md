@@ -171,7 +171,7 @@ Record and store with the release:
 
 Vercel stays available for a **seven-day stability window**. Monitor Worker exceptions, CPU time
 and limit failures, status distribution, p50/p95 latency, Sentry client and server errors, Supabase
-auth errors, MFA `AUTH_UNAVAILABLE`, Upstash failures, email and push delivery failures, cron
+auth errors, MFA `AUTH_UNAVAILABLE`, rate-limit store failures, email and push delivery failures, cron
 outcomes, CSP reports, scanner DNS errors, and image optimisation errors.
 
 Run the smoke suite daily and record the result. Confirm all three cron jobs succeed at least once.

@@ -53,15 +53,6 @@ Syllabus Sync depends on several external services. You will need active account
 2. For local development, use the test sender `onboarding@resend.dev`. For production, verify a sending domain.
 3. Create an API key and copy it as `RESEND_API_KEY`.
 
-### Upstash Redis (Rate Limiting -- Optional for Local)
-
-1. Create a Redis database at [console.upstash.com](https://console.upstash.com/).
-2. Copy the REST credentials:
-   - `UPSTASH_REDIS_REST_URL`
-   - `UPSTASH_REDIS_REST_TOKEN`
-
-Rate limiting falls back to in-memory storage during local development if these are not set. Production supports distributed stores; see the [architecture guide](../architecture/ARCHITECTURE.md).
-
 ### Google Maps Platform (Optional for Local)
 
 Required only if you need the Google map mode (`/map?view=google`). See the full setup guide at [Google Maps Platform Setup](../operations/google-maps-platform-setup.md).
@@ -121,7 +112,7 @@ See `.env.example` for the full list of available variables and their descriptio
 ### Running locally without production credentials
 
 - Use a local or test Supabase project only.
-- Leave Sylla, Sentry, Maps, Upstash, and other optional integrations unset unless you are actively working on them.
+- Leave Sylla, Sentry, Maps, and other optional integrations unset unless you are actively working on them.
 - `npm run build` and `npm run cf:build` can be validated with dummy public values for `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 - `npm run test:e2e` also works without production credentials; the checked-in Playwright config injects dummy public values when it boots its own local dev server.
 

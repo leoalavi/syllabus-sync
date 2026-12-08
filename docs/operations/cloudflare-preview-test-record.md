@@ -68,7 +68,7 @@
 - [ ] Cross-origin mutation rejected
 - [ ] `cf-connecting-ip` drives anonymous rate-limit identity
 - [ ] Spoofed `x-forwarded-for` does not override the Cloudflare IP
-- [ ] Critical rate limiter fails closed when Upstash and Supabase are both unavailable
+- [ ] Critical rate limiter fails closed when Supabase is unavailable
 - [ ] Supabase RLS prevents cross-user access
 - [ ] Service-role key absent from the client bundle
 - [ ] No secrets in Worker logs

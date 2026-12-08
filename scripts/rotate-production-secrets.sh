@@ -2,8 +2,6 @@
 # Install a NEW production credential safely. Run once per credential:
 #
 #   scripts/rotate-production-secrets.sh resend
-#   scripts/rotate-production-secrets.sh upstash-fallback   (BEFORE resetting Upstash)
-#   scripts/rotate-production-secrets.sh upstash             (after the reset)
 #   scripts/rotate-production-secrets.sh supabase-secret
 #   scripts/rotate-production-secrets.sh supabase-publishable  (then deploy both apps)
 #   scripts/rotate-production-secrets.sh gemini
@@ -59,9 +57,6 @@ if kind == 'resend':
     st, body = call('https://api.resend.com/domains', {'Authorization': 'Bearer ' + v})
     # A send-only key is valid but may not list domains: Resend says "restricted".
     print('valid' if st == 200 or (st in (401, 403) and 'restrict' in body.lower()) else f'INVALID ({st} {body[:60]})')
-elif kind == 'upstash':
-    st, _ = call(extra.rstrip('/') + '/ping', {'Authorization': 'Bearer ' + v})
-    print('valid' if st == 200 else f'INVALID ({st})')
 elif kind == 'supabase':
     st, _ = call(extra.rstrip('/') + '/auth/v1/admin/users?per_page=1', {'apikey': v, 'Authorization': 'Bearer ' + v})
     print('valid' if st == 200 else f'INVALID ({st})')
@@ -103,37 +98,6 @@ case "${1:-}" in
     put "$SS_WORKER" RESEND_API_KEY
     echo "  Next: request a password reset for YOUR OWN account at https://www.syllabus-sync.app/reset-password"
     echo "        and confirm the email arrives. Then revoke every older key in Resend → API Keys." ;;
-  upstash-fallback)
-    # Zero-downtime: without KV secrets the limiter uses the Postgres store
-    # (distributed, and safe since 20261203090000 made ratelimit_* server-only),
-    # so login stays rate-limited while Upstash is reset.
-    # Safe to re-run: secrets that are already gone are skipped.
-    present="$(npx --yes wrangler secret list --name "$SS_WORKER" 2>/dev/null)" || die "could not list secrets on $SS_WORKER"
-    for n in KV_REST_API_TOKEN KV_REST_API_URL; do
-      [[ "$present" == *"\"$n\""* ]] || { ok "$n is already absent from $SS_WORKER"; continue; }
-      (printf 'y\n' | npx --yes wrangler secret delete "$n" --name "$SS_WORKER" >/dev/null 2>&1) || die "could not remove $n"
-      ok "$n removed from $SS_WORKER"
-    done
-    sleep 10
-    codes=""
-    for i in $(seq 1 11); do
-      codes+="$(curl -s -o /dev/null -w '%{http_code}' -X POST https://www.syllabus-sync.app/api/auth/signin \
-        -H 'content-type: application/json' -H 'origin: https://www.syllabus-sync.app' \
-        -d '{"email":"ratelimit-probe-postgres@example.invalid","password":"not-a-real-password-1"}') "
-    done
-    echo "  login attempts: $codes"
-    [[ "$codes" == *429* ]] && ok "rate limiting active on the Postgres store; now reset Upstash" \
-      || die "no 429 seen: re-add the old KV secrets or investigate before resetting Upstash" ;;
-  upstash)
-    url="$(old_local KV_REST_API_URL .env.local)"; [[ -n "$url" ]] || die "KV_REST_API_URL not found in .env.local"
-    ready "$SS_WORKER"
-    ask "New Upstash REST token (after 'Reset credentials')"
-    [[ "$(probe upstash "$url")" == valid ]] || die "Upstash rejected the token"
-    ok "Upstash accepts the new token (PING)"
-    NEW_TOKEN="$NEW"; NEW="$url"; put "$SS_WORKER" KV_REST_API_URL; NEW="$NEW_TOKEN"; unset NEW_TOKEN
-    put "$SS_WORKER" KV_REST_API_TOKEN
-    code=$(curl -s -o /dev/null -w '%{http_code}' https://www.syllabus-sync.app/login)
-    [[ "$code" == 200 ]] && ok "site up ($code)" || die "site returned $code" ;;
   supabase-secret)
     url="https://cxsqlgvbwtevkkljzolg.supabase.co"
     ready "$SS_WORKER"; ready "$SYLLA_WORKER"
@@ -172,6 +136,6 @@ case "${1:-}" in
     [[ "$a" =~ ^[Yy]$ ]] || die "revoke it first"
     (printf 'y\n' | npx --yes wrangler secret delete ORS_API_KEY --name "$SS_WORKER" >/dev/null 2>&1) || die "could not remove ORS_API_KEY"
     ok "ORS_API_KEY removed from $SS_WORKER (walking routes use the built-in fallback)" ;;
-  *) sed -n 2,19p "$0"; exit 1 ;;
+  *) sed -n 2,17p "$0"; exit 1 ;;
 esac
 unset NEW

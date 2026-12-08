@@ -40,7 +40,7 @@ Tests: `tests/security/sentry-privacy-config.test.ts` and `tests/security/sentry
 ## Cloudflare logs and uptime (on)
 
 - **Worker logs:** enabled for both Workers (Cloudflare dashboard → Workers → the Worker → Observability).
-- **Uptime:** `.github/workflows/uptime.yml` checks both sites and the review sign-in wall every 3 hours. A failed run emails the repository owner.
+- **Uptime:** `.github/workflows/uptime.yml` checks both sites and the review sign-in wall on a 3-hour schedule; GitHub delays or skips many runs, so in practice it's 2 or 3 times a day, and an outage can go unnoticed for hours. A failed run emails the repository owner.
 
 ## Cloudflare Web Analytics (free)
 
@@ -55,6 +55,6 @@ Tests: `tests/security/sentry-privacy-config.test.ts` and `tests/security/sentry
 1. **Create the site.** In the Cloudflare dashboard (Leo account), go to Analytics & Logs → Web Analytics → **Add a site** → `www.syllabus-sync.app`.
 2. **Use the manual JS snippet.** Choose "manual JS snippet", **not** automatic injection: automatic injection is blocked by the nonce-based CSP. Copy only the **token**.
 3. **Set the variable and deploy.** Run `scripts/configure-monitoring.sh` and paste the token at its hidden prompt. It writes `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` to `.env.production.local`. Then rebuild and deploy with approval.
-4. **Sylla:** add a second site for `sylla.syllabus-sync.app`, then run `scripts/configure-monitoring.sh ../Sylla/.env.production.local`. Sylla's code is ready (`Sylla/docs/monitoring.md`).
+4. **Sylla:** add a second site for `sylla.syllabus-sync.app`, then run `scripts/configure-monitoring.sh both` to enter all four values in one go. Sylla's code is ready (`Sylla/docs/monitoring.md`).
 
 **Engagement and retention (no extra tracking):** weekly active students, units added and Sylla requests per student can be counted from the existing tables (`user_sessions`, `units`, `sylla_ai_requests`) with aggregate SQL queries. Nothing new is collected.

@@ -18,8 +18,6 @@ const COMPLETE_PREVIEW: Record<string, string> = {
   SUPABASE_SERVICE_ROLE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test-service-role',
   RESEND_API_KEY: 're_preview_key',
   CRON_SECRET: 'a'.repeat(64),
-  UPSTASH_REDIS_REST_URL: 'https://redis.upstash.io',
-  UPSTASH_REDIS_REST_TOKEN: 'upstash-token',
   GOOGLE_ROUTES_API_KEY: 'routes',
   GOOGLE_WEATHER_API_KEY: 'weather',
   ORS_API_KEY: 'ors',
@@ -117,50 +115,10 @@ describe('deployment environment validation', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('fails when no distributed rate-limit backend is complete', () => {
-    const {
-      UPSTASH_REDIS_REST_URL: _url,
-      UPSTASH_REDIS_REST_TOKEN: _token,
-      SUPABASE_SERVICE_ROLE_KEY: _service,
-      ...env
-    } = COMPLETE_PRODUCTION;
+  it('fails without the key the rate limiter needs', () => {
+    const { SUPABASE_SERVICE_ROLE_KEY: _omitted, ...env } = COMPLETE_PRODUCTION;
 
-    const result = validate(env);
-
-    expect(
-      result.errors.some((error) => error.startsWith('No complete distributed rate-limit backend')),
-    ).toBe(true);
-  });
-
-  it('accepts the Vercel KV backend for rollback', () => {
-    const {
-      UPSTASH_REDIS_REST_URL: _url,
-      UPSTASH_REDIS_REST_TOKEN: _token,
-      ...env
-    } = COMPLETE_PRODUCTION;
-
-    const result = validate({
-      ...env,
-      KV_REST_API_URL: 'https://kv.vercel-storage.com',
-      KV_REST_API_TOKEN: 'kv-token',
-    });
-
-    expect(result.errors).toEqual([]);
-  });
-
-  it('warns when only the Supabase Postgres fallback is available', () => {
-    const {
-      UPSTASH_REDIS_REST_URL: _url,
-      UPSTASH_REDIS_REST_TOKEN: _token,
-      ...env
-    } = COMPLETE_PRODUCTION;
-
-    const result = validate(env);
-
-    expect(result.errors).toEqual([]);
-    expect(result.warnings).toContain(
-      'Rate limiting will use the Supabase Postgres fallback; Upstash Redis is preferred',
-    );
+    expect(validate(env).errors).toContain('SUPABASE_SERVICE_ROLE_KEY is missing or empty');
   });
 
   it('refuses in-memory rate limiting in production', () => {
@@ -190,7 +148,7 @@ describe('deployment environment validation', () => {
 
     const reported = [...result.errors, ...result.warnings].join('\n');
     expect(reported).not.toContain('super-secret-cron-value');
-    expect(reported).not.toContain('upstash-token');
+    expect(reported).not.toContain('test-service-role');
   });
 
   it('treats Vercel production as production for rollback validation', () => {

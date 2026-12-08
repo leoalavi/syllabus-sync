@@ -44,7 +44,7 @@ Verify:
 npm run cf:smoke -- https://www.syllabus-sync.app
 ```
 
-A Worker rollback reverts **code only**. It does not roll back Supabase data, Upstash state, Resend
+A Worker rollback reverts **code only**. It does not roll back Supabase data, Resend
 delivery, or any external resource.
 
 ---
@@ -73,7 +73,7 @@ Never leave both schedulers enabled, even though the cleanup routines are safe t
    ```
 
 4. Confirm login, an existing passkey, MFA, one protected API, email links, and push.
-5. Leave Supabase, Upstash, Resend, Google APIs, and the database untouched.
+5. Leave Supabase, Resend, Google APIs, and the database untouched.
 
 DNS propagation is not instant. Expect a period where both origins receive traffic; this is safe
 because both serve the same application against the same backend, provided only one scheduler is

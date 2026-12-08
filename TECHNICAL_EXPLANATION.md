@@ -51,10 +51,8 @@ Traditional rate limiting libraries (e.g., `express-rate-limit`) store counters 
 
 The rate limiting service (`lib/services/rateLimitService.ts`) implements a pluggable storage backend with a strict priority chain:
 
-1. **Upstash Redis** -- REST API, no persistent connections.
-2. **A store with the same REST protocol** (the `KV_REST_API_*` variables).
-3. **Supabase PostgreSQL** -- a `ratelimit_increment` function called over RPC.
-4. **In-memory** -- development only.
+1. **Supabase PostgreSQL** -- a `ratelimit_increment` function called over RPC.
+2. **In-memory** -- development only.
 
 The limiter is a fixed-window counter per key.
 

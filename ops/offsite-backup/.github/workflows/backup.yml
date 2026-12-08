@@ -1,0 +1,38 @@
+name: Backup
+# 3:43 am Sydney in summer. Kept 90 days, then GitHub deletes it: the same limit
+# as the privacy policy's retention rules. A failed run emails the owner.
+on:
+  schedule:
+    - cron: '43 16 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: backup
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Never in a public repository: anyone could download the files. Fails
+      # loudly rather than skipping, so it can't quietly stop backing up.
+      - run: '[[ "$(gh api "repos/$GITHUB_REPOSITORY" -q .private)" == true ]]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq age
+      - run: AGE_RECIPIENT="$(cat recipient.txt)" ./backup.sh
+        env:
+          PGHOST: aws-1-ap-southeast-2.pooler.supabase.com
+          PGPORT: '5432'
+          PGDATABASE: postgres
+          PGUSER: backup_reader.cxsqlgvbwtevkkljzolg
+          PGPASSWORD: ${{ secrets.BACKUP_DB_PASSWORD }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-${{ github.run_id }}
+          path: out/*.age
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error

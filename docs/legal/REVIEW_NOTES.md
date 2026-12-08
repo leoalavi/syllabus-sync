@@ -66,6 +66,6 @@ Change `status: 'draft'` to `'published'` only when every item is ticked.
 ## Changes from the previous policy and terms
 
 - Hosting: Vercel → Cloudflare, with Vercel still serving Sylla.
-- Added: Gemini, Upstash, Open-Meteo, Google Weather, Transport for NSW, OpenRouteService.
+- Added: Gemini, Open-Meteo, Google Weather, Transport for NSW, OpenRouteService.
 - Added: Sylla and Campus Navigation sections, retention table and overseas processing.
 - Terms: the warranty exclusion is now subject to the Australian Consumer Law; added an AI-accuracy clause, a walking-safety clause and the independence clause.

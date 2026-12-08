@@ -48,12 +48,7 @@ Configure the following variables in the Vercel Dashboard under **Settings > Env
 
 ### Rate Limiting
 
-| Variable                   | Visibility | Description                                                           |
-| :------------------------- | :--------- | :-------------------------------------------------------------------- |
-| `KV_REST_API_URL`          | Secret     | Vercel KV REST endpoint. Required by the production env check script. |
-| `KV_REST_API_TOKEN`        | Secret     | Vercel KV REST token. Required by the production env check script.    |
-| `UPSTASH_REDIS_REST_URL`   | Secret     | Upstash Redis REST endpoint (preferred over KV at higher traffic).    |
-| `UPSTASH_REDIS_REST_TOKEN` | Secret     | Upstash Redis REST token.                                             |
+Counted in Supabase Postgres using `SUPABASE_SERVICE_ROLE_KEY`. No other service is needed.
 
 ### Security
 
@@ -119,19 +114,11 @@ curl -s -o /dev/null -w "%{http_code}" https://your-domain.vercel.app/api/auth/e
 
 ## 4. Rate Limiting in Production
 
-The application includes a distributed rate limiter that selects a backend in the following priority order:
-
-| Priority | Backend                      | Required Variables                                   |
-| :------- | :--------------------------- | :--------------------------------------------------- |
-| 1        | Upstash Redis                | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` |
-| 2        | Vercel KV                    | `KV_REST_API_URL`, `KV_REST_API_TOKEN`               |
-| 3        | Supabase Postgres (fallback) | `SUPABASE_SERVICE_ROLE_KEY`                          |
+Requests are counted in Supabase Postgres using `SUPABASE_SERVICE_ROLE_KEY`.
 
 **Important considerations:**
 
-- The production env check script (`tools/vercel/check-required-env.mjs`) requires `KV_REST_API_URL` and `KV_REST_API_TOKEN` to be set, even if the runtime would fall back to another backend. Provision a compatible KV or Redis resource that supplies these variables.
 - Do not set `ALLOW_MEMORY_RATE_LIMIT=true` in production. In-memory rate limiting is per-instance only and does not work correctly across Vercel's serverless function invocations.
-- `REDIS_URL` alone is not sufficient; the application expects the REST-based `KV_*` or `UPSTASH_*` variables.
 
 ---
 
@@ -143,4 +130,4 @@ The application includes a distributed rate limiter that selects a backend in th
 | Emails arrive from `onboarding@resend.dev` in production | `VERIFICATION_EMAIL_FROM` still set to the development sender          | Update to a verified production domain address.                                |
 | `vercel:env:check` fails                                 | One or more required variables are missing from the target environment | Run `vercel env ls` to see what is configured, then add the missing variables. |
 | Cron jobs returning 401                                  | `CRON_SECRET` not set or mismatched                                    | Regenerate with `openssl rand -hex 32` and set in Vercel.                      |
-| Rate limiting not working                                | No distributed store configured                                        | Provision Upstash Redis or Vercel KV and set the corresponding variables.      |
+| Rate limiting not working                                | `SUPABASE_SERVICE_ROLE_KEY` missing or invalid                         | Set a working Supabase secret key.                                             |

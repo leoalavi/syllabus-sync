@@ -31,7 +31,7 @@ What we collect, and why:
 | Academic planning data you enter: units, deadlines, assessments, class times, events, to-dos, notes and progress (XP)                                                                        | To provide the planner, calendar, reminders and dashboard   | Supabase (database), visible only to you through access controls on every table           |
 | Preferences: language, theme, notification and reminder settings                                                                                                                             | To remember your settings                                   | Supabase (database) and your browser                                                      |
 | Push notification subscription (a browser-generated address and keys) if you turn on push notifications                                                                                      | To send the reminders you ask for                           | Supabase (database)                                                                       |
-| Security information: IP address, browser and device details, sign-in events and security-relevant actions                                                                                   | To protect accounts, detect abuse and investigate incidents | Supabase (database); IP-based rate-limit counters in Upstash                              |
+| Security information: IP address, browser and device details, sign-in events and security-relevant actions                                                                                   | To protect accounts, detect abuse and investigate incidents | Supabase (database, including IP-based rate-limit counters)                               |
 | Sign-in sessions: our authentication provider records the IP address and browser of each active session                                                                                      | To keep you signed in and let you sign out other devices    | Supabase (authentication)                                                                 |
 | Approximate location (rounded to about 1 km) if you allow location for the weather widget; your current position if you request directions on the Campus page                                | To show local weather and walking directions                | Not stored by us; sent to the providers in section 5                                      |
 
@@ -80,7 +80,6 @@ We use these providers to run the products. They process data on our behalf or u
 | Transport for NSW Open Data       | Nearby stops and live departures                          | Campus Navigation                |
 | Google Weather API and Open-Meteo | Weather forecasts (approximate location only)             | Syllabus Sync                    |
 | Resend                            | Sending account emails (verification, password reset)     | Syllabus Sync                    |
-| Upstash                           | Rate-limit counters                                       | Syllabus Sync                    |
 | Sentry                            | Error monitoring (see section 6)                          | All three, when enabled          |
 | Cloudflare Web Analytics          | Privacy-friendly page statistics (see section 6)          | Websites, when enabled           |
 

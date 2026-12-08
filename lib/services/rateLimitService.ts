@@ -3,25 +3,16 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isProductionDeployment } from '@/lib/platform/runtime';
 
 /**
- * Wall-clock ceiling for a rate-limit store round trip.
- *
- * Deliberately tight: this call sits in front of every authentication request,
- * and a slow limiter is worse than a briefly unavailable one — the failClosed
- * policy is there to handle unavailability.
+ * Wall-clock ceiling for a rate-limit round trip. This call runs before every
+ * sign-in, so a database that accepts the request and never answers would hang
+ * them all; a timeout turns that into an error, and `failClosed` then decides.
  */
-const RATE_LIMIT_STORE_TIMEOUT_MS = 2_000;
+const RATE_LIMIT_STORE_TIMEOUT_MS = 5_000;
+
 /**
- * Distributed Rate Limiting Service
- *
- * SECURITY: This service provides rate limiting that works in serverless environments.
- *
- * In production, it uses:
- * 1. Upstash Redis (recommended) - Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
- * 2. Vercel KV - Set KV_REST_API_URL and KV_REST_API_TOKEN
- *
- * In development, it falls back to in-memory storage (which is fine for local dev).
- *
- * The service uses a sliding window algorithm for accurate rate limiting.
+ * Distributed rate limiting: a fixed window per key, counted in Supabase
+ * Postgres so it holds across Worker isolates. Without a Supabase service key
+ * (local development) it falls back to memory.
  */
 
 // ============================================================================
@@ -108,82 +99,9 @@ class MemoryStore implements RateLimitStore {
 }
 
 /**
- * Upstash Redis store for production
- * Uses REST API - no persistent connections needed (perfect for serverless)
- */
-class UpstashRedisStore implements RateLimitStore {
-  private baseUrl: string;
-  private token: string;
-
-  constructor(url: string, token: string) {
-    this.baseUrl = url;
-    this.token = token;
-  }
-
-  private async command<T>(...args: (string | number)[]): Promise<T> {
-    // SECURITY/AVAILABILITY: bound the store call. `checkRateLimit` awaits this
-    // BEFORE the handler runs, so an endpoint that accepts the connection and
-    // then never responds (a partial Upstash/KV outage) hangs every login,
-    // signup, password reset, MFA verify and passkey auth in the isolate until
-    // the Worker wall-clock limit kills them — and `failClosed` never gets to
-    // decide, because no error is ever thrown. A timeout converts the hang into
-    // a rejection so the failClosed policy actually applies. Same class as the
-    // HIBP fix in lib/security/password-breach.ts, on a more critical path.
-    const response = await fetch(`${this.baseUrl}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(args),
-      signal: AbortSignal.timeout(RATE_LIMIT_STORE_TIMEOUT_MS),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Upstash error: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.result as T;
-  }
-
-  async get(key: string) {
-    try {
-      const data = await this.command<string | null>('GET', key);
-      if (!data) return null;
-      return JSON.parse(data) as { count: number; resetTime: number };
-    } catch {
-      return null;
-    }
-  }
-
-  async set(key: string, data: { count: number; resetTime: number }, ttlMs: number) {
-    const ttlSeconds = Math.ceil(ttlMs / 1000);
-    await this.command('SET', key, JSON.stringify(data), 'EX', ttlSeconds);
-  }
-
-  async increment(key: string, windowMs: number) {
-    const now = Date.now();
-    const existing = await this.get(key);
-
-    if (!existing || existing.resetTime < now) {
-      const data = { count: 1, resetTime: now + windowMs };
-      await this.set(key, data, windowMs);
-      return data;
-    }
-
-    existing.count++;
-    await this.set(key, existing, existing.resetTime - now);
-    return existing;
-  }
-}
-
-/**
  * Supabase Postgres store (distributed) using the service role key.
  *
- * This is a pragmatic default when Redis/KV is not configured. It trades some latency
- * for correctness across serverless instances and avoids the "memory store in prod"
- * foot-gun. Intended for low/medium traffic production.
+ * Counts are shared by every serverless instance. Intended for low/medium traffic.
  */
 class SupabasePostgresStore implements RateLimitStore {
   private admin;
@@ -227,10 +145,12 @@ class SupabasePostgresStore implements RateLimitStore {
   }
 
   async increment(key: string, windowMs: number) {
-    const { data, error } = await this.admin.rpc('ratelimit_increment', {
-      rl_key: key,
-      rl_window_ms: windowMs,
-    });
+    const { data, error } = await this.admin
+      .rpc('ratelimit_increment', {
+        rl_key: key,
+        rl_window_ms: windowMs,
+      })
+      .abortSignal(AbortSignal.timeout(RATE_LIMIT_STORE_TIMEOUT_MS));
 
     if (error) {
       throw new Error(error.message || 'ratelimit_increment failed');
@@ -253,23 +173,6 @@ class SupabasePostgresStore implements RateLimitStore {
  * Get appropriate store based on environment configuration
  */
 function getStore(): RateLimitStore {
-  // Try Upstash Redis first
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (upstashUrl && upstashToken) {
-    return new UpstashRedisStore(upstashUrl, upstashToken);
-  }
-
-  // Try Vercel KV (uses same REST API format as Upstash)
-  const kvUrl = process.env.KV_REST_API_URL;
-  const kvToken = process.env.KV_REST_API_TOKEN;
-
-  if (kvUrl && kvToken) {
-    return new UpstashRedisStore(kvUrl, kvToken);
-  }
-
-  // Prefer Supabase Postgres as a distributed store when available.
   try {
     return new SupabasePostgresStore();
   } catch {
@@ -288,8 +191,7 @@ function getStore(): RateLimitStore {
     logger.error(
       '🚨 CRITICAL SECURITY WARNING: No distributed rate limiting configured in production!\n' +
         'In-memory rate limiting does NOT work across serverless instances.\n' +
-        'Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (recommended) or KV_REST_API_URL/KV_REST_API_TOKEN.\n' +
-        'Alternatively, configure SUPABASE_SERVICE_ROLE_KEY to use the Postgres rate limit store.\n' +
+        'Configure SUPABASE_SERVICE_ROLE_KEY to use the Postgres rate limit store.\n' +
         'Security-critical endpoints (login, signup, password reset) will fail-closed.\n' +
         'For testing/demo only, set ALLOW_MEMORY_RATE_LIMIT=true to bypass this check.',
     );
@@ -340,7 +242,7 @@ export async function checkRateLimit(
   const allowMemoryStore = process.env.ALLOW_MEMORY_RATE_LIMIT === 'true';
 
   // SECURITY: In production with memory store, fail-closed for security-critical endpoints
-  // This prevents bypass attacks when Redis is not configured
+  // This prevents bypass attacks when no shared store is configured
   if (isProduction && isMemoryStore && config.failClosed && !allowMemoryStore) {
     logger.error(
       `SECURITY: Blocking ${config.prefix} request - no distributed rate limiting in production`,
@@ -364,7 +266,7 @@ export async function checkRateLimit(
     // This is NOT a security boundary in serverless environments.
     logger.warn(
       'SECURITY WARNING: ALLOW_MEMORY_RATE_LIMIT=true in production. ' +
-        'In-memory rate limiting does not protect across serverless instances; use Redis/KV for real protection.',
+        'In-memory rate limiting does not protect across serverless instances; use the Postgres store for real protection.',
       { prefix: config.prefix ?? 'unknown' },
     );
     memoryOverrideWarningShown = true;

@@ -30,9 +30,6 @@ const REQUIRED_KEYS = [
   'NEXT_PUBLIC_GOOGLE_MAPS_API_KEY',
   'NEXT_PUBLIC_GOOGLE_MAP_ID',
   'GOOGLE_ROUTES_API_KEY',
-  // Distributed rate limiting (required for production)
-  'KV_REST_API_URL',
-  'KV_REST_API_TOKEN',
   // Cron endpoint auth
   'CRON_SECRET',
 ];

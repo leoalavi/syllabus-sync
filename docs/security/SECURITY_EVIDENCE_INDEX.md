@@ -130,15 +130,15 @@
 
 **NIST:** SC-5, SI-4 | **OWASP:** A04:2021
 
-| File                                              | What to Review                                                                                                                                            |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lib/services/rateLimitService.ts`                | Fixed-window counter, `failClosed` flag semantics, store selection (Upstash-compatible REST store or Postgres function), per-route limiter configurations |
-| `lib/security/ip.ts`                              | Client IP extraction -- verify which headers are trusted in production                                                                                    |
-| `lib/security/password-breach.ts`                 | k-Anonymity HIBP integration -- verify only 5-char SHA-1 prefix is sent                                                                                   |
-| `lib/security/headers-scanner.ts`                 | Production headers validation                                                                                                                             |
-| `app/api/security/check-password-breach/route.ts` | HIBP API route with rate limiting                                                                                                                         |
-| `app/api/security/scan-headers/route.ts`          | Headers scan API route with rate limiting                                                                                                                 |
-| `lib/utils/rate-limit.ts`                         | Rate limiting utilities                                                                                                                                   |
+| File                                              | What to Review                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `lib/services/rateLimitService.ts`                | Fixed-window counter, `failClosed` flag semantics, store selection (Postgres function), per-route limiter configurations |
+| `lib/security/ip.ts`                              | Client IP extraction -- verify which headers are trusted in production                                                   |
+| `lib/security/password-breach.ts`                 | k-Anonymity HIBP integration -- verify only 5-char SHA-1 prefix is sent                                                  |
+| `lib/security/headers-scanner.ts`                 | Production headers validation                                                                                            |
+| `app/api/security/check-password-breach/route.ts` | HIBP API route with rate limiting                                                                                        |
+| `app/api/security/scan-headers/route.ts`          | Headers scan API route with rate limiting                                                                                |
+| `lib/utils/rate-limit.ts`                         | Rate limiting utilities                                                                                                  |
 
 ## 8. Data Protection, Secrets Management, and Privacy
 

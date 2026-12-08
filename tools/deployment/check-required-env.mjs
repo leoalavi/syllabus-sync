@@ -23,16 +23,6 @@ export const REQUIRED_PUBLIC = [
 
 export const REQUIRED_SERVER = ['SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'CRON_SECRET'];
 
-/**
- * Any one complete backend satisfies the distributed rate-limit requirement.
- * Order mirrors `getStore()` in `lib/services/rateLimitService.ts`.
- */
-export const DISTRIBUTED_RATE_LIMIT_BACKENDS = [
-  ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
-  ['KV_REST_API_URL', 'KV_REST_API_TOKEN'],
-  ['SUPABASE_SERVICE_ROLE_KEY'],
-];
-
 export const FEATURE_GATED = [
   ['GOOGLE_ROUTES_API_KEY', 'Google route proxy'],
   ['GOOGLE_WEATHER_API_KEY', 'weather widget'],
@@ -108,22 +98,6 @@ export function validateEnvironment(env = process.env) {
         errors.push(`${name} still points at an example host`);
       }
     }
-  }
-
-  const satisfiedBackend = DISTRIBUTED_RATE_LIMIT_BACKENDS.find((backend) =>
-    backend.every((name) => read(env, name)),
-  );
-
-  if (!satisfiedBackend) {
-    errors.push(
-      'No complete distributed rate-limit backend configured ' +
-        '(UPSTASH_REDIS_REST_URL+UPSTASH_REDIS_REST_TOKEN, ' +
-        'KV_REST_API_URL+KV_REST_API_TOKEN, or SUPABASE_SERVICE_ROLE_KEY)',
-    );
-  } else if (satisfiedBackend[0] === 'SUPABASE_SERVICE_ROLE_KEY') {
-    warnings.push(
-      'Rate limiting will use the Supabase Postgres fallback; Upstash Redis is preferred',
-    );
   }
 
   if (production && read(env, 'ALLOW_MEMORY_RATE_LIMIT')) {

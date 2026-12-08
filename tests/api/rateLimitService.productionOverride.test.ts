@@ -14,13 +14,7 @@ function restoreEnv(snapshot: NodeJS.ProcessEnv): void {
 
 function unsetDistributedStoreEnv(): void {
   // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-  delete process.env.UPSTASH_REDIS_REST_URL;
-  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-  delete process.env.UPSTASH_REDIS_REST_TOKEN;
-  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-  delete process.env.KV_REST_API_URL;
-  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-  delete process.env.KV_REST_API_TOKEN;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 }
 
 const envBefore = snapshotEnv();

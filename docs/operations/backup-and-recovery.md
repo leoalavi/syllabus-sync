@@ -1,8 +1,43 @@
 # Backup and recovery
 
-The Supabase plan in use has **no automatic backups**, so backups are taken with `scripts/backup-production-db.sh`.
+The Supabase plan in use has **no automatic backups**, so there are two of our own:
 
-## Take a backup (weekly, and before any migration)
+|            | Daily off-site (**not switched on yet**) | By hand                           |
+| ---------- | ---------------------------------------- | --------------------------------- |
+| Run by     | GitHub Actions, in a private repository  | `scripts/backup-production-db.sh` |
+| Use it for | Losing the Mac or the Supabase project   | Just before a migration           |
+
+## Daily off-site backups
+
+Set up once (free; needs the founder, who types "backup" to confirm):
+
+```bash
+scripts/setup-offsite-backup.sh
+```
+
+Each run takes a read-only dump, restores it into a throwaway database to prove it works, encrypts it, and keeps it for 90 days. GitHub holds only the public key, so it can't open a stored backup. **Save the decryption key (Keychain item `syllabus-sync-backup-age`) in a password manager.**
+
+- **A failed run emails the owner. A run GitHub skips doesn't**, so check weekly that the newest one is under two days old:
+
+  ```bash
+  gh run list -R leoalavi/syllabus-sync-backups -L 3
+  ```
+
+- **If the repository ever becomes public, runs fail on purpose.**
+- **To open one:** download it, then decrypt. The result is unencrypted personal data: delete it when done.
+
+  ```bash
+  gh run download <run-id> -R leoalavi/syllabus-sync-backups -D restore
+  ```
+
+  ```bash
+  security find-generic-password -s syllabus-sync-backup-age -w | age -d -i - -o restore/db.dump restore/*/*.age
+  ```
+
+- **To restore it** into a new Supabase project: the dump holds Supabase's own `auth` and `storage` tables too, so restore `public` structure and data, then only the **data** of `auth` and `storage`, using `pg_restore`. Not yet rehearsed against a hosted project.
+- **To stop:** disable the workflow, then run `drop owned by backup_reader; drop role backup_reader;` on the database.
+
+## Take a backup by hand (before any migration, and weekly until the daily ones are on)
 
 Docker must be running and the Supabase CLI signed in.
 

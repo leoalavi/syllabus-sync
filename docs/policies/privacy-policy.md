@@ -112,15 +112,14 @@ The following controls are implemented to protect the confidentiality, integrity
 
 The following third-party services process data on behalf of the application. Each service receives only the minimum data necessary for its function.
 
-| Processor                             | Purpose                                       | Data Shared                                                           | Data Handling                                                                     |
-| ------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **Supabase** (Supabase Inc.)          | Authentication, database, file storage        | Account identifiers, application data, security/audit records         | Encrypted at rest by the provider, RLS enforced, hosted in managed infrastructure |
-| **Resend** (Resend Inc.)              | Transactional email delivery                  | Recipient email address, verification message content                 | Processed for delivery only, subject to Resend's data processing agreement        |
-| **Google Maps Platform**              | Map routing and place search                  | Coordinates and place identifiers submitted by user action            | Processed per Google's data processing terms                                      |
-| **Google Weather API**                | Weather information display                   | Geographic coordinates (latitude/longitude)                           | Coordinates used for lookup only                                                  |
-| **Upstash** (Upstash Inc.)            | Distributed rate-limit counters               | Derived request identifiers (hashed IP + route prefix), counter state | No PII stored; only rate-limit metadata                                           |
-| **Cloudflare** (Cloudflare, Inc.)     | Application hosting (Workers), scheduled jobs | HTTP request metadata (IP, headers), application runtime              | Subject to Cloudflare's data processing terms                                     |
-| **Sentry** (Functional Software Inc.) | Error and performance monitoring (if enabled) | Runtime diagnostic metadata, error context, stack traces              | PII scrubbing configured; subject to Sentry's DPA                                 |
+| Processor                             | Purpose                                       | Data Shared                                                   | Data Handling                                                                     |
+| ------------------------------------- | --------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Supabase** (Supabase Inc.)          | Authentication, database, file storage        | Account identifiers, application data, security/audit records | Encrypted at rest by the provider, RLS enforced, hosted in managed infrastructure |
+| **Resend** (Resend Inc.)              | Transactional email delivery                  | Recipient email address, verification message content         | Processed for delivery only, subject to Resend's data processing agreement        |
+| **Google Maps Platform**              | Map routing and place search                  | Coordinates and place identifiers submitted by user action    | Processed per Google's data processing terms                                      |
+| **Google Weather API**                | Weather information display                   | Geographic coordinates (latitude/longitude)                   | Coordinates used for lookup only                                                  |
+| **Cloudflare** (Cloudflare, Inc.)     | Application hosting (Workers), scheduled jobs | HTTP request metadata (IP, headers), application runtime      | Subject to Cloudflare's data processing terms                                     |
+| **Sentry** (Functional Software Inc.) | Error and performance monitoring (if enabled) | Runtime diagnostic metadata, error context, stack traces      | PII scrubbing configured; subject to Sentry's DPA                                 |
 
 **Evidence:** `lib/services/emailService.ts`, `app/api/navigate/route.ts`, `app/api/weather/route.ts`, `lib/services/rateLimitService.ts`, `config/sentry/sentry.client.config.ts`
 

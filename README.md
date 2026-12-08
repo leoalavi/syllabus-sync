@@ -98,16 +98,16 @@ These screenshots show selected interfaces; the product is still being developed
 
 ### Runtime Stack
 
-| Layer               | Technology                                                               |
-| ------------------- | ------------------------------------------------------------------------ |
-| **Framework**       | Next.js 16 (App Router), `middleware.ts` entrypoint for `lib/proxy.ts`   |
-| **UI**              | React 19, Tailwind CSS 4, Radix UI primitives, Framer Motion             |
-| **State**           | Zustand (persisted stores), TanStack Query                               |
-| **Database & Auth** | Supabase PostgreSQL with Row-Level Security, Supabase Auth               |
-| **Infrastructure**  | Cloudflare Workers with the OpenNext adapter                             |
-| **Rate Limiting**   | Upstash Redis or a Postgres counter, fail-closed on auth-critical routes |
-| **Error Tracking**  | Sentry (client, server, edge configs)                                    |
-| **Testing**         | Vitest + Testing Library + Playwright E2E                                |
+| Layer               | Technology                                                             |
+| ------------------- | ---------------------------------------------------------------------- |
+| **Framework**       | Next.js 16 (App Router), `middleware.ts` entrypoint for `lib/proxy.ts` |
+| **UI**              | React 19, Tailwind CSS 4, Radix UI primitives, Framer Motion           |
+| **State**           | Zustand (persisted stores), TanStack Query                             |
+| **Database & Auth** | Supabase PostgreSQL with Row-Level Security, Supabase Auth             |
+| **Infrastructure**  | Cloudflare Workers with the OpenNext adapter                           |
+| **Rate Limiting**   | Postgres counter, fail-closed on auth-critical routes                  |
+| **Error Tracking**  | Sentry (client, server, edge configs)                                  |
+| **Testing**         | Vitest + Testing Library + Playwright E2E                              |
 
 ### Key Architectural Decisions
 
@@ -130,7 +130,7 @@ These screenshots show selected interfaces; the product is still being developed
 - **Authentication:** WebAuthn passkeys (`@simplewebauthn`) and TOTP MFA; see the route tests and security evidence for current coverage.
 - **Authorisation:** PostgreSQL Row-Level Security enforced across Supabase tables.
 - **Transport & Policy:** Nonce-based Content Security Policy, an origin check on state-changing requests (`lib/security/csrf.ts`), HSTS.
-- **Rate Limiting:** Shared-store counters (Upstash Redis or Postgres), fail-closed on auth-critical routes.
+- **Rate Limiting:** Shared Postgres counters, fail-closed on auth-critical routes.
 - **Audit Logging:** An append-only (for application roles) log of sensitive auth/session operations (`lib/security/audit.ts`). It is not tamper-evident.
 - **Not in force:** request signing, IP anomaly detection, device fingerprinting, MFA backup codes and Subresource Integrity exist as modules in `lib/security/` that no route uses. See the security posture document.
 - **Secret Scanning:** Custom `check:secrets` script runs in CI for pushes and pull requests targeting `main` or `develop`.
@@ -238,7 +238,6 @@ tools/              Repo utilities (i18n checks, secret scanning, exports)
 - Node.js `>=22 <23`
 - npm `>=10`
 - A Supabase project (required for auth and data — the app doesn't run meaningfully without one)
-- An Upstash Redis instance (optional locally — rate limiting falls back to in-memory outside production)
 
 ### Setup
 
@@ -313,7 +312,6 @@ See [`.env.example`](./.env.example) for the full list. Key groups:
 | `SUPABASE_SERVICE_ROLE_KEY`                                  | Feature-dependent (server) | Privileged flows and production tasks; bypasses RLS                                                           |
 | `WEBAUTHN_RP_ID` / `WEBAUTHN_ORIGIN`                         | Passkeys                   | Passkey registration/auth — must match the app origin                                                         |
 | `VERIFICATION_EMAIL_FROM` / Resend key                       | Email flows                | Auth/verification emails via Resend                                                                           |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`        | Production option          | Distributed rate limiting; see the backend alternatives in the architecture guide                             |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`                            | Optional                   | Enables the Google Maps embed view on `/map`                                                                  |
 | `SENTRY_*`                                                   | Optional                   | Error tracking                                                                                                |
 | `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`                             | Prod only                  | Shares the Supabase session across `*.syllabus-sync.app` subdomains (applied only when `NODE_ENV=production`) |

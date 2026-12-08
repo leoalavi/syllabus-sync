@@ -104,8 +104,6 @@ npm run deploy:env:check
 | `SUPABASE_SERVICE_ROLE_KEY`       | No    | Yes     | Yes    | Yes     | Yes        |
 | `RESEND_API_KEY`                  | No    | Yes     | Yes    | Yes     | Yes        |
 | `CRON_SECRET`                     | No    | Yes     | Yes    | Yes     | Yes        |
-| `UPSTASH_REDIS_REST_URL`          | No    | Yes     | Yes    | Yes     | Yes        |
-| `UPSTASH_REDIS_REST_TOKEN`        | No    | Yes     | Yes    | Yes     | Yes        |
 | `GOOGLE_ROUTES_API_KEY`           | No    | Yes     | Yes    | Yes     | Yes        |
 | `GOOGLE_WEATHER_API_KEY`          | No    | Yes     | Yes    | Yes     | Yes        |
 | `ORS_API_KEY`                     | No    | Yes     | Yes    | Yes     | Yes        |
@@ -120,8 +118,7 @@ npm run deploy:env:check
 Build-time and runtime values for every `NEXT_PUBLIC_*` and origin variable must be byte-for-byte
 identical, or the client bundle and the Worker will disagree about the application origin.
 
-At least one complete distributed rate-limit backend is required: Upstash Redis (preferred),
-Vercel KV, or the Supabase Postgres fallback. `ALLOW_MEMORY_RATE_LIMIT` must never be set in
+Rate limits are counted in Supabase Postgres using `SUPABASE_SERVICE_ROLE_KEY`. `ALLOW_MEMORY_RATE_LIMIT` must never be set in
 production.
 
 ---
