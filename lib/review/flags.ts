@@ -24,7 +24,7 @@ function isExplicitTrue(value: string | undefined): boolean {
  * Closed only when NEXT_PUBLIC_REGISTRATION_OPEN is explicitly false. This is
  * the app-level gate (UI and /api/auth/signup); the hard gate for every path,
  * including first-time Google sign-in, is Supabase Auth's "Allow new users to
- * sign up" setting. Use both. See docs/review/ACCESS_RESTRICTION_PLAN.md.
+ * sign up" setting. Use both. See docs/HANDOVER.md, section 10.
  */
 export function isRegistrationOpen(
   value: string | undefined = process.env.NEXT_PUBLIC_REGISTRATION_OPEN,

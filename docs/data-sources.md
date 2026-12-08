@@ -7,7 +7,7 @@ confirmation.
 Syllabus Sync is independently developed. It is not officially affiliated with,
 endorsed by, or operated by Macquarie University. Using University material
 below does **not** imply permission. Written confirmation from the University
-is still pending (see `docs/release-checklist.md`).
+is still pending (see `docs/HANDOVER.md`).
 
 | Status | Meaning                                               |
 | ------ | ----------------------------------------------------- |

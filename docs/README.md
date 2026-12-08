@@ -1,5 +1,7 @@
 # Syllabus Sync -- Documentation Index
 
+**Running, deploying or launching the products? Start with the [handover guide](./HANDOVER.md).** It's the only current checklist.
+
 This directory is the navigation hub for project documentation. Start with the current architecture, deployment guide, API overview, and security policy. Older reports and presentations are retained for history; verify their claims against current source before reuse.
 
 ---
@@ -49,7 +51,7 @@ Runbooks and checklists for managing the application lifecycle.
 | Document                                                                  | Description                                                           |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | [Environment Setup](./operations/ENVIRONMENT_SETUP.md)                    | Prerequisites, local configuration, and required third-party services |
-| [Deployment Checklist](./operations/deployment-checklist.md)              | Pre-production quality gates and release verification steps           |
+| [Handover guide](./HANDOVER.md)                                           | Deployment, recovery, monitoring, launch and the one checklist        |
 | [Google Maps Platform Setup](./operations/google-maps-platform-setup.md)  | Configuration for Google Maps Embed API, Routes API, and Places API   |
 | [Legacy Resend and Vercel Setup](./operations/resend-deployment-setup.md) | Historical Vercel instructions; not the production release path       |
 | [Supabase OAuth Setup](./operations/supabase-oauth-setup.md)              | OAuth provider configuration for Supabase Auth                        |

@@ -1,6 +1,6 @@
 # University review environment: setup runbook
 
-Prepared 1 December 2026. This is the exact external configuration, in order. Each step is **one founder action**, followed by a check. Nothing here touches production, except the separately approved restrictions in `ACCESS_RESTRICTION_PLAN.md`.
+Prepared 1 December 2026. This is the exact external configuration, in order. Each step is **one founder action**, followed by a check. Nothing here touches production.
 
 | Product                 | Worker                     | Hostname                              | Repository                                            |
 | ----------------------- | -------------------------- | ------------------------------------- | ----------------------------------------------------- |
@@ -72,7 +72,7 @@ Prepared 1 December 2026. This is the exact external configuration, in order. Ea
    - Name: `University review`
    - Hostnames: `review.syllabus-sync.app`, `sylla-review.syllabus-sync.app`, `navigation-review.syllabus-sync.app`
    - Session duration: 24 hours
-   - Policy: **Allow**, Include → Emails → your address plus the reviewer addresses Damian nominates. No "Everyone" rule.
+   - Policy: **Allow**, Include → Emails → your address plus the reviewer addresses the University nominates. No "Everyone" rule.
 4. **Copy the Application Audience (AUD) tag.**
 5. **Put the team domain and AUD into the code.** In **all three** `wrangler.jsonc` `env.review` blocks, replace:
    - `ACCESS_TEAM_DOMAIN`: `REPLACE_ME.cloudflareaccess.com` → your team domain
@@ -221,7 +221,7 @@ Each script builds in isolation and runs its safety checks: no production values
 
 ## Step 8: Hand over
 
-1. **Send `REVIEW_BRIEF_FOR_MACQUARIE.md`** to Damian. Ask for the reviewer email addresses (then add them to the Access policy), and ask whether the University wants the campus map included.
+1. **Send the review brief** (private folder) to the University. Ask for the reviewer email addresses (then add them to the Access policy), and ask whether the University wants the campus map included.
 2. **Send the reviewer passwords out-of-band,** e.g. a password-manager share or a separate message. Never in the same email as the links.
 
 ## Resetting the data and rotating reviewer passwords 🔒

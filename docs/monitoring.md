@@ -1,5 +1,7 @@
 # Error monitoring and analytics
 
+**To switch both on, follow section 3 of the [handover guide](HANDOVER.md).** This page is the detail behind it.
+
 Both are **prepared but off**. They switch on only when a founder creates the
 service and supplies the setting below. Neither requires a paid plan.
 
@@ -40,7 +42,7 @@ Tests: `tests/security/sentry-privacy-config.test.ts` and `tests/security/sentry
 ## Cloudflare logs and uptime (on)
 
 - **Worker logs:** enabled for both Workers (Cloudflare dashboard → Workers → the Worker → Observability).
-- **Uptime:** `.github/workflows/uptime.yml` checks both sites and the review sign-in wall on a 3-hour schedule; GitHub delays or skips many runs, so in practice it's 2 or 3 times a day, and an outage can go unnoticed for hours. A failed run emails the repository owner.
+- **Uptime:** `.github/workflows/uptime.yml` and a private copy run `ops/offsite-backup/watch.sh`. A failure emails the repository owner. GitHub skips many scheduled runs, so a free external monitor is recommended: [handover guide](HANDOVER.md), section 3.
 
 ## Cloudflare Web Analytics (free)
 

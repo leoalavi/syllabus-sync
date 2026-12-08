@@ -27,9 +27,26 @@ Change `status: 'draft'` to `'published'` only when every item is ticked.
 - [x] **Backups**: first backup succeeded on 8 December 2026; section 11 says "In place".
 - [ ] **Sentry.** Section 6 describes Sentry. Either enable it with the privacy settings in `docs/monitoring.md`, or reword section 6 to say it isn't used.
 - [ ] **Cloudflare Web Analytics.** Same: enable it with the documented settings, or remove it from the policy.
-- [ ] **Supabase project region.** Confirm it and, if helpful, name it in section 5 (cross-border disclosure).
+- [x] **Supabase project region**: Sydney (`ap-southeast-2`). Other providers process data overseas.
 - [x] **Contact address.** `leo@leoalavi.dev` (founder decision, 30 Nov 2026), used by all three products via `APP_CONFIG.contactEmail` and Campus Navigation's `ProductConfig`.
 - [ ] **Translations.** The page is English-only, marked authoritative. The old translated policy (35 languages) described outdated hosting (Vercel) and no longer matches. Translate only after final review.
+
+## Statements to check with someone else
+
+The rest is a description of how the products work, checked against the code below.
+
+| Statement                                                                             | Who                   | Why                                                               |
+| ------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------- |
+| Privacy 5: overseas providers                                                         | Lawyer                | Whether naming them meets APP 8                                   |
+| Privacy 7: how long data is kept, including backups for 90 days after deletion        | Lawyer                | Whether that fits APP 11.2 and a student's deletion request       |
+| Privacy 10 and Terms 2: ages; live AI 18+ by self-declaration                         | Lawyer                | Some first-years are 17                                           |
+| Privacy generally: whether the Privacy Act applies to a small, unincorporated team    | Lawyer                | The drafts act as if it does                                      |
+| Terms intro: "developed by Leo Alavi and Mohammad Raouf Abedini (Perky Coders, “we”)" | Lawyer, both founders | Who is legally responsible. Perky Coders' legal form isn't stated |
+| Terms 9: liability and consumer guarantees; Terms 10: continued use means acceptance  | Lawyer                | Unfair contract terms and Australian Consumer Law                 |
+| Terms 7: "our software" and licences                                                  | Lawyer, University    | Student IP from coursework is unresolved                          |
+| Terms 1: independence wording                                                         | University            | Provisional                                                       |
+| Terms 6: University information and maps belong to their owners                       | University            | Permission is pending; crediting isn't permission                 |
+| Terms 2 and 4: Sylla and academic integrity                                           | University            | Should match current policy                                       |
 
 ## Evidence for each claim (checked 30 Nov 2026)
 

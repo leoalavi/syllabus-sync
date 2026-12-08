@@ -1,5 +1,7 @@
 # Resend and Vercel Setup
 
+> **Historical.** Kept as a record; don't follow it. Current guide: [HANDOVER](../HANDOVER.md).
+
 > **Legacy Vercel reference:** Syllabus Sync production currently uses Cloudflare Workers through OpenNext. Do not follow this page for a production release; use the [current deployment checklist](./deployment-checklist.md). Resend-specific concepts here may still help with email configuration.
 
 > **Audience:** Engineers configuring email delivery and the Vercel deployment environment.

@@ -1,5 +1,7 @@
 # Cloudflare Rollback Runbook
 
+> **Historical.** Kept as a record; don't follow it. Current guide: [HANDOVER](../HANDOVER.md).
+
 > **Audience:** The on-call operator during a Cloudflare Workers incident.
 > Read the stop conditions first, decide which of the two rollback paths applies, then execute.
 

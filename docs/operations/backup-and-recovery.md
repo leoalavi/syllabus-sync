@@ -33,7 +33,43 @@ Both would have to break at once to go unnoticed. Emails depend on Resend and Gi
 
 Logs show only fixed messages and counts. Error details, which can quote personal data, are encrypted.
 
-**Free allowance:** GitHub Free gives private repositories 500 MB of artifacts and 2,000 minutes a month. Estimate: 90 backups of about 0.6 MB (under 60 MB) and about 120 minutes a month. The first was 0.5 MB and took just over a minute. With no payment method, GitHub stops runs rather than billing.
+**Free allowance:** GitHub Free gives private repositories 500 MB of artifacts and 2,000 minutes a month. Estimate: 90 backups of about 0.6 MB (under 60 MB) and about 60 minutes a month, plus about 180 for `watch.yml`. The first was 0.5 MB and took just over a minute. With no payment method, GitHub stops runs rather than billing.
+
+### Keep the keys and copies safe (founder, once)
+
+**1. Save three Keychain items in your password manager.** Open Keychain Access with the command below, choose the **login** keychain, and search `syllabus-sync`. Double-click each, tick **Show password**, and enter your Mac password. Copy it into a new password-manager entry of the same name.
+
+| Item                          | Without it                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `syllabus-sync-backup-age`    | No off-site backup can be opened                                             |
+| `syllabus-sync-db-backup`     | No local backup can be opened                                                |
+| `syllabus-sync-vapid-private` | If Cloudflare loses its copy, every student must turn notifications on again |
+
+```bash
+open -b com.apple.keychainaccess
+```
+
+**2. Copy the local backups** somewhere that isn't this Mac or GitHub, such as a USB drive. Copy only the `db-…` folders, which are encrypted. This asks nothing and can be repeated; replace `BACKUP` with the drive's name:
+
+```bash
+cp -R ~/Documents/Syllabus-Sync-Backups/db-* /Volumes/BACKUP/
+```
+
+Keep the password manager and the drive in different places, and delete copies older than 90 days.
+
+### Check the schedule is working
+
+Due about 3:43 am Sydney time in summer (16:43 UTC), though GitHub can start late. The site checks for missed backups at 2:30 pm (03:30 UTC).
+
+```bash
+gh run list -R leoalavi/syllabus-sync-backups -w backup.yml -L 3
+```
+
+```bash
+npx supabase db query --remote=cxsqlgvbwtevkkljzolg --read-only "select key, value from app_config where key like 'backup%'"
+```
+
+Good: a `schedule` run marked `success`; `backup_last_success` within 30 hours; and, after 2:30 pm, `backup_last_check` from today.
 
 ### Restore an off-site backup into a new Supabase project
 
@@ -74,7 +110,6 @@ scripts/backup-production-db.sh verify ~/Documents/Syllabus-Sync-Backups/<folder
 Expected: 0 data errors. One "managed" error about `handle_new_user` is normal: the sign-up trigger loads before the function it calls.
 
 - **Encryption:** AES-256 as the dump streams; no plaintext reaches the disk. The passphrase is in the macOS Keychain (`syllabus-sync-db-backup`). **Keep a copy in a password manager:** without it, a backup can't be opened.
-- **Keep one copy off the Mac** (the files are already encrypted).
 - **Delete backups older than 90 days**, so they don't outlast the retention policy.
 - **Not included:** see "Not in any backup".
 

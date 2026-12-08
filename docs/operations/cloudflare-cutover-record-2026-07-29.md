@@ -1,5 +1,7 @@
 # Cloudflare Cutover Record — 2026-07-29
 
+> **Historical.** Kept as a record; don't follow it. Current guide: [HANDOVER](../HANDOVER.md).
+
 > Completed record for the production cutover of Syllabus Sync from Vercel to
 > Cloudflare Workers. Retain with the release.
 

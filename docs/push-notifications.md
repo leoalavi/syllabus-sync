@@ -55,7 +55,7 @@ LOCAL_SUPABASE_URL=$API LOCAL_SUPABASE_SERVICE_ROLE_KEY=$SRV LOCAL_SUPABASE_ANON
 
 **Result (1 Dec 2026): 4/4 push checks pass.**
 
-Real delivery to a phone or browser needs a deployed HTTPS origin and a real browser push service. That's in the manual checklist (`docs/release-checklist.md`).
+Real delivery to a phone or browser needs a deployed HTTPS origin and a real browser push service. That's in the smoke test (`docs/HANDOVER.md`, section 4).
 
 **Real-device test after deploying:**
 

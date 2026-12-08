@@ -1,0 +1,23 @@
+name: Watch
+# Every 4 hours. Here as well as in the public repository because GitHub turns
+# off schedules in public repositories after 60 quiet days, and to keep the
+# University review database awake. About 180 of the 2,000 free minutes a month.
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./watch.sh
+        env:
+          WATCH_REVIEW_DB: '1'
+          REVIEW_URL: ${{ secrets.REVIEW_URL }}
+          REVIEW_KEY: ${{ secrets.REVIEW_KEY }}

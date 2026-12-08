@@ -1,5 +1,7 @@
 # Cloudflare Preview Test Record
 
+> **Historical.** Kept as a record; don't follow it. Current guide: [HANDOVER](../HANDOVER.md).
+
 > **Status: TEMPLATE — not yet executed.** No preview environment exists at the time of writing.
 > This record must be completed against a deployed preview Worker before production cutover is
 > approved. No item may be marked passed on the strength of a successful build alone.

@@ -333,21 +333,20 @@ Full setup notes: [Environment Setup](./docs/setup/ENVIRONMENT_SETUP.md).
 
 ## Documentation Map
 
-| Document                      | Path                                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------------------------- |
-| Architecture                  | [docs/architecture/ARCHITECTURE.md](./docs/architecture/ARCHITECTURE.md)                 |
-| Technical Explanation         | [TECHNICAL_EXPLANATION.md](./TECHNICAL_EXPLANATION.md)                                   |
-| API Reference                 | [docs/api/API_REFERENCE.md](./docs/api/API_REFERENCE.md)                                 |
-| Environment Setup             | [docs/setup/ENVIRONMENT_SETUP.md](./docs/setup/ENVIRONMENT_SETUP.md)                     |
-| Deployment Checklist          | [docs/operations/deployment-checklist.md](./docs/operations/deployment-checklist.md)     |
-| Docs Index                    | [docs/README.md](./docs/README.md)                                                       |
-| Security Policy               | [SECURITY.md](./SECURITY.md)                                                             |
-| Contributing                  | [CONTRIBUTING.md](./CONTRIBUTING.md)                                                     |
-| Data Sources & Attribution    | [docs/data-sources.md](./docs/data-sources.md)                                           |
-| Release Checklist (ecosystem) | [docs/release-checklist.md](./docs/release-checklist.md)                                 |
-| Privacy & Terms (drafts)      | [docs/legal/REVIEW_NOTES.md](./docs/legal/REVIEW_NOTES.md) (pages: `/privacy`, `/terms`) |
-| Monitoring & Analytics        | [docs/monitoring.md](./docs/monitoring.md)                                               |
-| Production Deploy Script      | `scripts/deploy-production.sh` (build + bundle checks; `--deploy` to deploy)             |
+| Document                   | Path                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| Architecture               | [docs/architecture/ARCHITECTURE.md](./docs/architecture/ARCHITECTURE.md)                 |
+| Technical Explanation      | [TECHNICAL_EXPLANATION.md](./TECHNICAL_EXPLANATION.md)                                   |
+| API Reference              | [docs/api/API_REFERENCE.md](./docs/api/API_REFERENCE.md)                                 |
+| Environment Setup          | [docs/setup/ENVIRONMENT_SETUP.md](./docs/setup/ENVIRONMENT_SETUP.md)                     |
+| Handover guide             | [docs/HANDOVER.md](./docs/HANDOVER.md)                                                   |
+| Docs Index                 | [docs/README.md](./docs/README.md)                                                       |
+| Security Policy            | [SECURITY.md](./SECURITY.md)                                                             |
+| Contributing               | [CONTRIBUTING.md](./CONTRIBUTING.md)                                                     |
+| Data Sources & Attribution | [docs/data-sources.md](./docs/data-sources.md)                                           |
+| Privacy & Terms (drafts)   | [docs/legal/REVIEW_NOTES.md](./docs/legal/REVIEW_NOTES.md) (pages: `/privacy`, `/terms`) |
+| Monitoring & Analytics     | [docs/monitoring.md](./docs/monitoring.md)                                               |
+| Production Deploy Script   | `scripts/deploy-production.sh` (build + bundle checks; `--deploy` to deploy)             |
 
 > **Independence.** Syllabus Sync is independently developed and is not officially affiliated with, endorsed by, or operated by Macquarie University. This is provisional wording pending the University's written confirmation. University unit, date and map information is used as described in [docs/data-sources.md](./docs/data-sources.md); its use is subject to that confirmation.
 
