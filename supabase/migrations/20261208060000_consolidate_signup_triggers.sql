@@ -1,9 +1,8 @@
--- NOT APPLIED. Needs the founder's approval. Kept outside supabase/migrations so
--- no `db push` can pick it up by accident. Steps: supabase/pending/README.md
+-- Applied to production 8 December 2026. Undo: supabase/rollbacks/
 --
--- Production runs three triggers for every new account. All three write the
--- profile, so each sign-up writes it three times, and the third ("_safe") can't
--- protect anything: if the first fails, the sign-up has already failed.
+-- Production ran three triggers for every new account. All three write the
+-- profile, so each sign-up wrote it three times, and the third ("_safe") couldn't
+-- protect anything: if the first failed, the sign-up had already failed.
 -- This leaves one trigger and one function with the same result:
 --   * the profile is required: if it can't be created, neither is the account;
 --   * the XP record is optional: a failure only logs a warning.

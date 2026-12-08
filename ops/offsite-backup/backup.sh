@@ -3,7 +3,11 @@
 # by scripts/test-offsite-backup.sh in the Syllabus Sync repository.
 #
 # Needs PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE, and AGE_RECIPIENT (a public
-# key: it can lock a backup, never open one). Prints counts, never row values.
+# key: it can lock a backup, never open one).
+#
+# Nothing a tool prints can reach the public log: database errors can quote row
+# values. Only the fixed messages and counts sent through say() are shown; the
+# rest goes to a file that is encrypted before it leaves this machine.
 set -euo pipefail
 umask 077
 : "${PGHOST:?}" "${PGPASSWORD:?}" "${AGE_RECIPIENT:?}"
@@ -14,40 +18,67 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="${OUT_DIR:-$PWD/out}"; mkdir -p "$out"
 # In memory where the system allows, so plaintext isn't written to a disk.
 shm="${WORK_PARENT:-}"; [[ -n "$shm" ]] || { [[ -d /dev/shm ]] && shm=/dev/shm || shm="${TMPDIR:-/tmp}"; }
-work="$(mktemp -d "$shm/backup.XXXXXX")"
+work="$(mktemp -d "$shm/backup.XXXXXX")"; mkdir "$work/data"
 test_db="restore-test-$$"
-trap 'docker rm -f "$test_db" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+step=start
+finish() {
+  code=$?
+  docker rm -fv "$test_db" >/dev/null 2>&1 || true
+  if [[ $code != 0 ]]; then
+    say "FAILED during: $step. Details are encrypted in the run's artifact."
+    age -r "$AGE_RECIPIENT" -o "$out/error-$stamp.log.age" "$work/log" 2>/dev/null || true
+  fi
+  rm -rf "$work"
+}
+exec 3>&1 >"$work/log" 2>&1
+say() { echo "$@" >&3; }
+trap finish EXIT
 
-pg() { docker run --rm -i --network "$NET" -v "$here/supabase-ca.crt:/ca.crt:ro" \
+COUNTS_SQL="(select count(*) from public.profiles)||' profiles, '||(select count(*) from pg_tables where schemaname='public')||' tables, '||(select count(*) from pg_policies where schemaname='public')||' policies'"
+SOURCES="auth.users auth.identities auth.mfa_factors storage.buckets storage.objects"
+
+step="dump"; say "1/4 dump"
+{
+  # One snapshot for everything, so accounts and their data always match.
+  echo "begin isolation level repeatable read read only;"
+  echo "select pg_export_snapshot() as snap \\gset"
+  echo "\\setenv SNAP :snap"
+  echo "\\copy (select $COUNTS_SQL) to '/data/counts'"
+  for s in $SOURCES; do echo "\\copy (select * from backup_export.rows('$s')) to '/data/$s.jsonl'"; done
+  # For rebuilding: what a dump of `public` leaves out.
+  echo "\\copy (select pg_get_triggerdef(t.oid) from pg_trigger t join pg_class c on c.oid = tgrelid join pg_namespace n on n.oid = relnamespace where nspname = 'auth' and relname = 'users' and not tgisinternal) to '/data/auth-triggers.txt'"
+  echo "\\copy (select to_json(p) from pg_policies p where schemaname = 'storage') to '/data/storage-policies.jsonl'"
+  # Codes that expire within the hour, and counters: structure only.
+  echo "\\! pg_dump -Fc --snapshot=\"\$SNAP\" --lock-wait-timeout=60s -n public -n supabase_migrations --exclude-table-data=public.email_verifications --exclude-table-data=public.password_resets --exclude-table-data=public.webauthn_challenges --exclude-table-data=public.rate_limits --exclude-table-data=public.edge_response_cache -f /data/public.dump && touch /data/ok"
+  echo "commit;"
+} >"$work/dump.sql"
+docker run --rm -i --network "$NET" --log-driver none --user "$(id -u):$(id -g)" -v "$here/supabase-ca.crt:/ca.crt:ro" -v "$work/data:/data" \
   -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE -e PGSSLMODE -e PGSSLROOTCERT \
-  --entrypoint "$1" "$IMAGE" "${@:2}"; }
+  --entrypoint psql "$IMAGE" -Xq -v ON_ERROR_STOP=1 <"$work/dump.sql"
+[[ -f "$work/data/ok" ]] || exit 1; rm "$work/data/ok"
+accounts="$(wc -l <"$work/data/auth.users.jsonl" | tr -d ' ')"
+expected="$accounts accounts, $(cat "$work/data/counts")"
 
-COUNTS="select (select count(*) from auth.users)||' accounts, '||(select count(*) from public.profiles)||' profiles, '||(select count(*) from pg_tables where schemaname='public')||' tables, '||(select count(*) from pg_policies where schemaname='public')||' policies'"
-
-echo "1/4 dump"
-before="$(pg psql -XAtq -c "$COUNTS")"
-pg pg_dump -Fc --lock-wait-timeout=60s -n public -n auth -n storage -n supabase_migrations >"$work/db.dump"
-after="$(pg psql -XAtq -c "$COUNTS")"
-
-echo "2/4 test restore (no network)"
-docker run -d --name "$test_db" --network none -e POSTGRES_PASSWORD=throwaway "$IMAGE" >/dev/null
-sql() { docker exec -i -e PGPASSWORD=throwaway "$test_db" psql -h 127.0.0.1 -U supabase_admin -d postgres -XAtq "$@"; }
-for _ in $(seq 1 60); do sql -c 'select 1' >/dev/null 2>&1 && break; sleep 2; done
-sql -c 'drop schema if exists auth cascade; drop schema if exists storage cascade; drop schema if exists public cascade' >/dev/null 2>&1
-docker exec -i -e PGPASSWORD=throwaway "$test_db" pg_restore -h 127.0.0.1 -U supabase_admin -d postgres <"$work/db.dump" 2>"$work/errors" || true
+step="test restore"; say "2/4 test restore (no network)"
+docker run -d --name "$test_db" --network none --log-driver none --tmpfs /var/lib/postgresql/data:size=1g -e POSTGRES_PASSWORD=throwaway "$IMAGE"
+sql() { docker exec -i -e PGPASSWORD=throwaway "$test_db" psql -h 127.0.0.1 -U supabase_admin -d postgres -XAtq -v ON_ERROR_STOP=1 "$@"; }
+for _ in $(seq 1 60); do sql -c 'select 1' && break; sleep 2; done
+sql -c 'create role backup_reader; drop schema if exists public cascade; drop table if exists auth.users cascade' \
+  -c 'create table auth.users (id uuid primary key, row json not null); create schema load; create table load.j (j json)' \
+  -c "create or replace function auth.jwt() returns jsonb language sql stable as 'select null::jsonb'"
+sql -c '\copy load.j from pstdin' <"$work/data/auth.users.jsonl"
+sql -c "insert into auth.users select (j->>'id')::uuid, j from load.j"
+docker exec -i -e PGPASSWORD=throwaway "$test_db" pg_restore -h 127.0.0.1 -U supabase_admin -d postgres <"$work/data/public.dump" 2>"$work/errors" || true
+cat "$work/errors"
 errors="$(grep -c 'error:' "$work/errors" || true)"
-restored="$(sql -c "$COUNTS")"
-echo "  production: $before"
-echo "  restored:   $restored ($errors errors)"
-# Error class only: details can hold row values.
-grep 'error:' "$work/errors" | sed -E 's/^.*ERROR: */  /; s/\(.*\)//' | sort | uniq -c | head -5 || true
-[[ "$errors" == 0 ]] || { echo "FAILED: the dump did not restore cleanly" >&2; exit 1; }
-# Either count is right: someone may have signed up during the dump.
-[[ "$restored" == "$before" || "$restored" == "$after" ]] || { echo "FAILED: the restored counts differ" >&2; exit 1; }
-[[ "$restored" != 0\ accounts* ]] || { echo "FAILED: no accounts in the dump" >&2; exit 1; }
+restored="$(sql -c "select (select count(*) from auth.users)||' accounts, '||$COUNTS_SQL")"
+say "  production: $expected"
+say "  restored:   $restored ($errors errors)"
+[[ "$errors" == 0 && "$restored" == "$expected" && "$accounts" != 0 ]] || exit 1
 
-echo "3/4 encrypt"
-file="$out/syllabus-sync-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
-age -r "$AGE_RECIPIENT" -o "$file" "$work/db.dump"
-
-echo "4/4 done: $(basename "$file"), $(($(wc -c <"$file") / 1024)) KB"
+step="encrypt"; say "3/4 encrypt"
+file="$out/syllabus-sync-$stamp.tar.age"
+tar -C "$work/data" -cf - . | age -r "$AGE_RECIPIENT" -o "$file"
+[[ "$(head -c 21 "$file")" == age-encryption.org/v1 ]] || exit 1
+say "4/4 done: $(basename "$file"), $(($(wc -c <"$file") / 1024)) KB"

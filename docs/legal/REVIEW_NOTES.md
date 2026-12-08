@@ -21,19 +21,10 @@ Change `status: 'draft'` to `'published'` only when every item is ticked.
   - Australian Privacy Principles (APP 1, 5, 8 cross-border, 11, 12, 13);
   - Australian Consumer Law clause;
   - governing law (NSW).
-- [ ] **Audit-log retention (90 days) is live.** The `20261130120000_retention_and_account_deletion.sql` migration must be applied to production, and the Worker deployed with the `30 3 * * *` cron. Until then, production audit logs are kept indefinitely and the 90-day statement is untrue.
-- [ ] **Sylla usage retention (45 days) is live.** Same cron. `sylla_cleanup_old_ai_requests()` already exists in production but was never scheduled.
-- [ ] **Gemini API tier.** Not confirmed (no access from the codebase). Check it in Google AI Studio → API keys ("Plan" column) or → Projects ("Billing Tier" column) for the project behind Sylla's `GEMINI_API_KEY`. "Paid" requires an active Cloud Billing account on that project.
-  - **Terms checked 30 Nov 2026** (Gemini API Additional Terms, effective 23 Mar 2026):
-    - **Unpaid:** content may be used to improve Google's products and read by human reviewers; Google advises against sending personal information.
-    - **Paid:** not used for product improvement; logged for a limited period for abuse detection; covered by Google's data processing addendum.
-  - **Policy:** section 3 states the unpaid terms apply until the tier is confirmed. If you move to paid, change that paragraph and the section 11 row.
-- [ ] **Age (decision needed).** Gemini's terms require users to be 18+, and bar use in a service "directed at, or likely to be accessed by" people under 18.
-  - **Current drafts:** Sylla is 18+ in both the policy and the terms.
-  - **Decide:**
-    - ~~whether Sylla needs an age confirmation in its UI~~ (built 8 Dec 2026, required before live AI);
-    - whether "likely to be accessed by" under-18s (some first-year students are 17) is acceptable risk. Worth a legal question.
-  - The terms also describe use "for professional or business purposes"; ask about this in any legal review.
+- [x] **Retention (90 and 45 days) is live**: both database functions are in production and the daily job calls them.
+- [x] **AI provider**: Cloudflare Workers AI with Gemma 4 26B (founder, 8 December 2026). Live AI is off. Cloudflare's statements about training and retention were read on 8 December; `Sylla/docs/ai-compliance.md` has the sources. Change section 11 when it's switched on.
+- [x] **Age**: 18+ for live AI is our own rule, confirmed in Sylla before use. It's self-declared, not verified.
+- [ ] **Backups**: when the first automatic backup succeeds, change its section 11 row to "In place".
 - [ ] **Sentry.** Section 6 describes Sentry. Either enable it with the privacy settings in `docs/monitoring.md`, or reword section 6 to say it isn't used.
 - [ ] **Cloudflare Web Analytics.** Same: enable it with the documented settings, or remove it from the policy.
 - [ ] **Supabase project region.** Confirm it and, if helpful, name it in section 5 (cross-border disclosure).
@@ -65,7 +56,8 @@ Change `status: 'draft'` to `'published'` only when every item is ticked.
 
 ## Changes from the previous policy and terms
 
-- Hosting: Vercel → Cloudflare, with Vercel still serving Sylla.
-- Added: Gemini, Open-Meteo, Google Weather, Transport for NSW, OpenRouteService.
+- Hosting: Vercel → Cloudflare.
+- 8 December 2026: AI provider is Cloudflare, not Google Gemini; added consent, backups and stronger academic-integrity terms.
+- Added: Open-Meteo, Google Weather, Transport for NSW, OpenRouteService.
 - Added: Sylla and Campus Navigation sections, retention table and overseas processing.
 - Terms: the warranty exclusion is now subject to the Australian Consumer Law; added an AI-accuracy clause, a walking-safety clause and the independence clause.

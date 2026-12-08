@@ -8,15 +8,24 @@ cd "$(dirname "$0")/.."
 REF=cxsqlgvbwtevkkljzolg
 REPO=leoalavi/syllabus-sync-backups
 ITEM=syllabus-sync-backup-age
+WORKER=syllabus-sync-production
+export CLOUDFLARE_ACCOUNT_ID=d630de5216d2cdc67a6497b7fc709ea4
 for c in age age-keygen gh python3 npx; do command -v "$c" >/dev/null || { echo "Missing: $c (brew install age gh)" >&2; exit 1; }; done
 [[ "$(gh api user -q .login)" == leoalavi ]] || { echo "Run 'gh auth switch' to leoalavi first." >&2; exit 1; }
+
+# Cloudflare refuses new secrets when the live version isn't the newest upload.
+newest="$(npx --yes wrangler versions list --name "$WORKER" --json 2>/dev/null | python3 -I -c 'import json,sys; print(max(json.load(sys.stdin), key=lambda v: v["metadata"]["created_on"])["id"])')" || { echo "Sign in to Cloudflare first: npx wrangler login" >&2; exit 1; }
+live="$(npx --yes wrangler deployments list --name "$WORKER" --json 2>/dev/null | python3 -I -c 'import json,sys; print(" ".join(v["version_id"] for v in max(json.load(sys.stdin), key=lambda d: d["created_on"])["versions"]))')"
+[[ "$newest" == "$live" ]] || { echo "$WORKER isn't running its newest version. Deploy first." >&2; exit 1; }
+[[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST https://www.syllabus-sync.app/api/cron/backup-heartbeat)" == 401 ]] || { echo "The live site doesn't have the backup alert yet. Deploy first." >&2; exit 1; }
 
 cat <<MSG
 This will:
   1. create a decryption key in this Mac's Keychain (if there isn't one)
   2. create the PRIVATE repository $REPO
   3. add a read-only login, backup_reader, to the production database
-  4. run the first backup
+  4. give the live site a key so it can email you if backups stop
+  5. run the first backup
 MSG
 read -r -p 'Type "backup" to continue: ' ok; [[ "$ok" == backup ]] || { echo "Stopped. Nothing changed."; exit 1; }
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -33,6 +42,13 @@ recipient="$(security find-generic-password -s "$ITEM" -w | age-keygen -y)"
 gh repo view "$REPO" >/dev/null 2>&1 || gh repo create "$REPO" --private --description "Encrypted database backups" >/dev/null
 [[ "$(gh repo view "$REPO" --json visibility -q .visibility)" == PRIVATE ]] || { echo "$REPO is not private; stopping." >&2; exit 1; }
 
+[[ "$(gh api "repos/$REPO/collaborators" -q 'map(.login) | join(",")')" == leoalavi ]] || { echo "Someone else can read $REPO; stopping." >&2; exit 1; }
+# Only GitHub's own actions, a read-only token, and deletion after 90 days.
+gh api -X PUT "repos/$REPO/actions/permissions" -F enabled=true -f allowed_actions=selected >/dev/null
+gh api -X PUT "repos/$REPO/actions/permissions/selected-actions" -F github_owned_allowed=true -F verified_allowed=false >/dev/null
+gh api -X PUT "repos/$REPO/actions/permissions/workflow" -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false >/dev/null
+gh api -X PUT "repos/$REPO/actions/permissions/artifact-and-log-retention" -F days=90 >/dev/null
+
 password="$(openssl rand -hex 32)"
 PASSWORD="$password" python3 -I - >"$tmp/verifier" <<'PY'
 import base64, hashlib, hmac, os
@@ -46,6 +62,10 @@ python3 -I -c 'import sys; print(open(sys.argv[1]).read().replace(":verifier is"
 npx --yes supabase db query --remote="$REF" --yes -f "$tmp/role.sql" >/dev/null
 printf %s "$password" | gh secret set BACKUP_DB_PASSWORD -R "$REPO"
 unset password
+heartbeat="$(openssl rand -hex 32)"
+printf %s "$heartbeat" | gh secret set BACKUP_HEARTBEAT_SECRET -R "$REPO"
+printf %s "$heartbeat" | npx --yes wrangler secret put BACKUP_HEARTBEAT_SECRET --name "$WORKER" --env="" >/dev/null 2>&1 || { echo "Could not set the alert key on $WORKER." >&2; exit 1; }
+unset heartbeat
 
 mkdir "$tmp/repo"
 cp -R ops/offsite-backup/.github ops/offsite-backup/backup.sh ops/offsite-backup/supabase-ca.crt "$tmp/repo/"
@@ -59,7 +79,11 @@ git -C "$tmp/repo" diff --cached --quiet || git -C "$tmp/repo" -c user.name="$(g
 git -C "$tmp/repo" push -q origin main
 
 echo "Running the first backup (a few minutes)…"
-sleep 5; gh workflow run backup.yml -R "$REPO" >/dev/null; sleep 10
+# GitHub takes a moment to notice a new workflow.
+started=
+for _ in 1 2 3 4 5 6; do sleep 10; gh workflow run backup.yml -R "$REPO" >/dev/null 2>&1 && { started=1; break; }; done
+[[ -n "$started" ]] || { echo "GitHub wouldn't start the backup. Run this script again." >&2; exit 1; }
+sleep 15
 run="$(gh run list -R "$REPO" -w backup.yml -L 1 --json databaseId -q '.[0].databaseId')"
 gh run watch "$run" -R "$REPO" --exit-status >/dev/null || { echo "FAILED: https://github.com/$REPO/actions/runs/$run" >&2; exit 1; }
 echo "Backed up and test-restored: https://github.com/$REPO/actions"

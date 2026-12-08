@@ -32,8 +32,8 @@ describe('ecosystem privacy policy', () => {
   it.each([
     'Supabase',
     'Cloudflare',
-    'Vercel',
-    'Gemini',
+    'Cloudflare Workers AI',
+    'GitHub',
     'Google (Maps Platform)',
     'Transport for NSW',
     'Open-Meteo',
@@ -54,17 +54,19 @@ describe('ecosystem privacy policy', () => {
     expect(text).toMatch(/not officially affiliated with, endorsed by, or operated by/);
   });
 
-  it('separates controls in place from pending ones, and does not assume a paid Gemini tier', () => {
+  it('says what is live, and that live AI is off', () => {
     expect(text).toContain('What is in place today');
-    expect(text).toMatch(/Automatic deletion of security logs after 90 days\nPending release/);
-    expect(text).toContain(
-      'Until we confirm here that Sylla runs on Google’s paid service, assume the unpaid terms apply.',
-    );
+    expect(text).toMatch(/Live AI in Sylla\nSwitched off/);
+    expect(text).toMatch(/Automatic encrypted backups\nBeing set up/);
   });
 
-  it('states the Gemini 18+ requirement for Sylla', () => {
-    expect(text).toContain('Sylla may only be used by people aged 18 or older');
-    expect(fullText(TERMS)).toContain('You must be 18 or older to use Sylla');
+  it('no longer names services that are not used', () => {
+    for (const doc of [text, fullText(TERMS)]) expect(doc).not.toMatch(/Gemini|Upstash|Vercel/);
+  });
+
+  it('states our 18+ rule for live AI', () => {
+    expect(text).toContain('Sylla’s live AI may only be used by people aged 18 or older');
+    expect(fullText(TERMS)).toContain('You must be 18 or older, and agree to the notice');
   });
 
   it('does not claim the products sell data or show advertising', () => {

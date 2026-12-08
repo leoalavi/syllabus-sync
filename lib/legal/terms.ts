@@ -13,7 +13,7 @@ const uni = UNIVERSITY_CONFIG.name;
 
 export const TERMS: LegalDocumentContent = {
   title: 'Terms of Use',
-  lastUpdated: '2026-12-01',
+  lastUpdated: '2026-12-08',
   status: 'draft',
   draftNotice:
     'Draft for review. These terms have not yet been reviewed by a lawyer and may change before the products are publicly launched. The English version is the authoritative version.',
@@ -39,7 +39,7 @@ export const TERMS: LegalDocumentContent = {
           type: 'ul',
           items: [
             'Syllabus Sync helps you plan units, deadlines, classes and events. The information in it is what you enter, plus public unit and date information that may be incomplete or out of date.',
-            'Sylla is an AI study assistant. Its answers are generated automatically, can be wrong, incomplete or out of date, and are not academic, professional or official advice. You are responsible for how you use them, including complying with your university’s academic integrity rules. You must be 18 or older to use Sylla, because its AI provider (Google’s Gemini API) requires this.',
+            'Sylla is an AI study assistant. Its answers are generated automatically, can be wrong, incomplete or out of date, and are not academic, professional or official advice. You are responsible for how you use them, including complying with your university’s academic integrity rules. You must be 18 or older, and agree to the notice shown in Sylla, to use its live AI. Live AI may be limited, or switched off at any time.',
             'Campus Navigation provides campus maps and walking directions. Directions and locations may be inaccurate; follow signage, safety instructions and directions from campus staff, and stay aware of your surroundings while walking.',
           ],
         },
@@ -66,7 +66,8 @@ export const TERMS: LegalDocumentContent = {
             'use the products unlawfully, or to harass or harm others;',
             'try to access another person’s account or data, or parts of the service you are not permitted to use;',
             'interfere with, overload, scrape or probe the service, or bypass rate limits, usage limits or security controls;',
-            'use Sylla to try to obtain secrets, other users’ data, or instructions to cause harm, or to generate content that breaches your university’s academic integrity rules;',
+            'use Sylla to try to obtain secrets, other users’ data, or instructions to cause harm, or to get around its safeguards;',
+            'use Sylla to produce work you hand in as your own where your unit does not allow it, to get answers during a test or exam, or to hide the use of AI; you must acknowledge AI use where your university requires it;',
             'upload malicious files or content you do not have the right to use.',
           ],
         },

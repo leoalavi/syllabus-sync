@@ -4,7 +4,7 @@ import type { LegalDocumentContent } from '@/lib/legal/types';
 /**
  * Ecosystem privacy policy (DRAFT).
  *
- * Every factual statement here was checked against the code on 2026-11-30.
+ * Every factual statement here was checked against the code on 2026-12-08.
  * docs/legal/REVIEW_NOTES.md lists the evidence and the items that must be
  * confirmed or switched on before this is published. Do not add claims such as
  * "we never store X" without verifying them in all three codebases.
@@ -14,7 +14,7 @@ const uni = UNIVERSITY_CONFIG.name;
 
 export const PRIVACY_POLICY: LegalDocumentContent = {
   title: 'Privacy Policy',
-  lastUpdated: '2026-12-01',
+  lastUpdated: '2026-12-08',
   status: 'draft',
   draftNotice:
     'Draft for review. This policy has not yet been reviewed by a lawyer and may change before the products are publicly launched. The English version is the authoritative version; translations will follow.',
@@ -33,7 +33,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
           items: [
             'We collect what each product needs to work: your account and planning data in Syllabus Sync, your questions to Sylla, and your location while you navigate in Campus Navigation.',
             'We do not sell personal information, show advertising or use advertising trackers.',
-            'Sylla sends your questions, and the Syllabus Sync data needed to answer them, to Google’s Gemini AI service.',
+            'Sylla’s live AI is currently switched off. When it is on, and only if you agree, Sylla sends your questions and the Syllabus Sync data needed to answer them to Cloudflare’s AI service.',
             'Location is used only when you allow it, and only for maps, directions, weather and nearby transport.',
             'You can export your Syllabus Sync data and delete your account at any time from Settings.',
           ],
@@ -112,22 +112,30 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       title: '3. Sylla (AI study assistant)',
       blocks: [
         {
+          type: 'p',
+          text: 'Live AI is currently switched off: Sylla shows fixed sample replies, and nothing is sent to an AI provider. This section describes how it works when it is on.',
+        },
+        {
           type: 'ul',
           items: [
-            'Your messages: what you type is sent to our server and then to Google’s Gemini API to generate a reply. We do not store the text of your messages or Sylla’s replies on our servers.',
+            'Your messages: what you type is sent to our server and then to Cloudflare Workers AI to generate a reply. We do not store the text of your messages or Sylla’s replies on our servers.',
             'Your Syllabus Sync context: when you are signed in, Sylla loads your own units, upcoming deadlines and open to-dos (titles, unit codes and due dates) using your own session, and includes them with your message so answers can be personalised. Another student’s data cannot be loaded.',
-            'Uploaded documents: signed-in students may attach a PDF or text file. Its text is extracted in memory on our server and sent to Gemini with your message. The file and its text are not stored by us after the reply.',
+            'Uploaded documents: signed-in students may attach a PDF or text file. Its text is extracted in memory on our server and sent to Cloudflare Workers AI with your message. The file and its text are not stored by us after the reply.',
             'Chat history: saved conversations, flashcards and quizzes are stored only in your browser (local storage), separately for each account on that device. They are not uploaded to our servers. Clearing your browser data deletes them.',
             'Usage records: to enforce fair-use limits and control costs we record, for each request, the time, request type, AI model, message length, token counts and outcome. For signed-in students the record is linked to your account; for visitors who are not signed in it is linked to a random cookie identifier and a salted, one-way hash of your IP address (we do not store the IP address itself). Usage records are deleted after 45 days.',
           ],
         },
         {
           type: 'p',
-          text: 'Google processes your messages under the Gemini API Additional Terms of Service. Those terms treat free (“unpaid”) and billed (“paid”) use differently. Under the unpaid terms, Google may use the content sent to it, including your messages, Syllabus Sync context and document text, to improve its products, and human reviewers may read it after Google separates it from our account. Under the paid terms, Google does not use the content to improve its products and keeps it for a limited period only to detect misuse, under its data processing terms. Until we confirm here that Sylla runs on Google’s paid service, assume the unpaid terms apply.',
+          text: 'Cloudflare runs the AI model (Gemma, an open model made by Google) on its own Workers AI service; your messages are not sent to Google. Cloudflare says it does not use this content to train AI models, and does not keep it after the reply for the model we use. It may process it outside Australia.',
         },
         {
           type: 'p',
-          text: 'AI answers can be wrong or incomplete. Do not enter sensitive personal information (for example health details, passwords or other people’s information) into Sylla, and check important academic information against official university sources. Google’s terms require people using Sylla to be 18 or older.',
+          text: 'Live AI is used only if you are signed in, confirm that you are 18 or older and agree to a notice explaining what is sent. We record that you agreed, which version of the notice you saw, and when. You can withdraw at any time in Sylla’s Settings, and Sylla then goes back to sample replies. Visitors, and students who have not agreed, get sample replies, and nothing they type is sent to an AI provider.',
+        },
+        {
+          type: 'p',
+          text: 'AI answers can be wrong or incomplete. Do not enter sensitive personal information (for example health details, passwords or other people’s information) into Sylla, and check important academic information against official university sources. Sylla is not a crisis or counselling service.',
         },
         {
           type: 'p',
@@ -176,8 +184,12 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
               'Hosting, content delivery and security for the websites',
               'Syllabus Sync, Sylla',
             ],
-            ['Vercel', 'Hosting for Sylla while it moves to Cloudflare', 'Sylla'],
-            ['Google (Gemini API)', 'Generating Sylla’s answers', 'Sylla'],
+            ['Cloudflare Workers AI', 'Generating Sylla’s answers, when live AI is on', 'Sylla'],
+            [
+              'GitHub',
+              'Storing encrypted database backups, when enabled (GitHub cannot open them)',
+              'Syllabus Sync, Sylla',
+            ],
             [
               'Google (Maps Platform)',
               'Maps, place search, place details and directions',
@@ -237,8 +249,8 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
               'Account, profile and academic planning data',
               'Until you delete it or delete your account',
             ],
-            ['Security and audit logs', '90 days, then deleted automatically (see section 11)'],
-            ['Sylla usage records', '45 days, then deleted automatically (see section 11)'],
+            ['Security and audit logs', '90 days, then deleted automatically'],
+            ['Sylla usage records', '45 days, then deleted automatically'],
             [
               'Sign-in sessions and sign-in records held by our authentication provider',
               'Until you sign out or the session expires; Supabase’s own sign-in records follow its retention schedule',
@@ -252,8 +264,8 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
               'On your device until you delete them',
             ],
             [
-              'Backups kept by our database provider',
-              'Overwritten according to the provider’s backup schedule',
+              'Encrypted backups',
+              'Up to 90 days. Something you delete can remain in a backup until then',
             ],
           ],
         },
@@ -268,7 +280,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
           items: [
             'Access and correction: view and edit your information in Syllabus Sync, or ask us for a copy.',
             'Export: download your Syllabus Sync data from Settings.',
-            'Deletion: delete your account from Settings. This removes your account, profile, academic planning data, notification subscriptions and Sylla usage records linked to your account, and your profile photos (see section 11). Security logs keep the email address recorded at the time for up to 90 days as described above. If you own a shared schedule, deleting your account also deletes that schedule for its other members.',
+            'Deletion: delete your account from Settings. This removes your account, profile, academic planning data, notification subscriptions and Sylla usage records linked to your account, your AI agreement, and your profile photos. Encrypted backups keep copies for up to 90 days. Security logs keep the email address recorded at the time for up to 90 days as described above. If you own a shared schedule, deleting your account also deletes that schedule for its other members.',
             'Location and notifications: you can turn these off at any time in your browser or device settings.',
             'Sylla history: delete saved conversations in Sylla, or clear your browser data.',
           ],
@@ -295,7 +307,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       blocks: [
         {
           type: 'p',
-          text: 'The products are designed for university students and visitors. Sylla may only be used by people aged 18 or older, because its AI provider requires this. If you are under 18, you may use Syllabus Sync and Campus Navigation with the knowledge of a parent or guardian.',
+          text: 'The products are designed for university students and visitors. Sylla’s live AI may only be used by people aged 18 or older. If you are under 18, you may use Syllabus Sync, Campus Navigation and Sylla’s sample replies with the knowledge of a parent or guardian.',
         },
       ],
     },
@@ -305,7 +317,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       blocks: [
         {
           type: 'p',
-          text: 'We describe our intended practices above. Some of them depend on changes that are built and tested but not yet live. Until each item below is marked as in place, the previous behaviour applies.',
+          text: 'We describe our intended practices above. Some of them depend on changes that are built and tested but not yet live. Each item below says where it stands.',
         },
         {
           type: 'table',
@@ -313,26 +325,17 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
           rows: [
             ['Access controls limiting each student to their own records', 'In place'],
             ['Account deletion and data export from Settings', 'In place'],
+            ['Weather location rounded to about 1 km', 'In place'],
+            ['Profile photos removed when you delete your account', 'In place'],
             [
-              'Weather location rounded to about 1 km',
-              'Pending release; until then your precise location is sent to the weather provider',
+              'Automatic deletion of security logs after 90 days and Sylla usage records after 45 days',
+              'In place; runs daily',
             ],
             [
-              'Profile photos removed when you delete your account',
-              'Pending release; until then photos may remain at their link',
+              'Live AI in Sylla',
+              'Switched off; Sylla shows sample replies and sends nothing to an AI provider',
             ],
-            [
-              'Automatic deletion of security logs after 90 days',
-              'Pending release; until then security logs are kept',
-            ],
-            [
-              'Automatic deletion of Sylla usage records after 45 days',
-              'Pending release; until then usage records are kept',
-            ],
-            [
-              'Sylla on Google’s paid Gemini service',
-              'Not confirmed; the unpaid terms in section 3 apply',
-            ],
+            ['Automatic encrypted backups', 'Being set up'],
             [
               'Error monitoring (Sentry) and Cloudflare Web Analytics',
               'Not in use yet; when switched on, they follow section 6',

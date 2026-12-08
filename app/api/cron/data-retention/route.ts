@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { jsonSuccess, jsonError, ERROR_CODES } from '@/app/api/_lib/response';
 import { logger } from '@/lib/logger';
 import { constantTimeCompare } from '@/lib/security/constant-time-compare';
+import { checkBackup } from '@/lib/server/backup-monitor';
 
 /**
  * Cron endpoint: applies the data-retention periods stated in the privacy
@@ -44,6 +45,9 @@ async function handleRetention(request: NextRequest) {
   if (!adminClient) {
     return jsonError('Not configured', 503, ERROR_CODES.EXTERNAL_SERVICE_ERROR);
   }
+
+  // Here because the Workers Free plan's five cron triggers are all in use.
+  const backup = await checkBackup(adminClient);
 
   const results: JobResult[] = [];
   for (const job of JOBS) {
@@ -90,7 +94,7 @@ async function handleRetention(request: NextRequest) {
   if (results.every((r) => !r.ok)) {
     return jsonError('Retention jobs failed', 500, ERROR_CODES.INTERNAL_ERROR, { results });
   }
-  return jsonSuccess({ results });
+  return jsonSuccess({ results, backup });
 }
 
 export const GET = handleRetention;

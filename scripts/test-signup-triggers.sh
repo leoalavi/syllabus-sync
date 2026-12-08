@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Tests supabase/pending/…consolidate_signup_triggers against the LOCAL database
+# Tests the consolidate_signup_triggers migration against the LOCAL database
 # only (npx supabase start). Runs the same sign-ups before the change, after it,
-# after running it twice, and after undoing it. Leaves the local database undone.
+# after running it twice, and after undoing it. Leaves the local database with the migration applied.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DB=supabase_db_syllabus-sync
-UP=supabase/pending/20261208060000_consolidate_signup_triggers.sql
-DOWN=supabase/pending/20261208060000_consolidate_signup_triggers.down.sql
+UP=supabase/migrations/20261208060000_consolidate_signup_triggers.sql
+DOWN=supabase/rollbacks/20261208060000_consolidate_signup_triggers.down.sql
 docker inspect "$DB" >/dev/null 2>&1 || { echo "Start the local database first: npx supabase start" >&2; exit 1; }
 # As `postgres`: the non-superuser role that runs migrations in production.
 run() { docker exec -i "$DB" psql -U postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
@@ -52,7 +52,7 @@ suite() { # label trigger-count blank-name-result
 }
 
 run <"$DOWN"
-suite "Before (production today)" 3 "1|  |1"
+suite "Before" 3 "1|  |1"
 run <"$UP"
 suite "After" 1 "1|From Google|1"
 run <"$UP" 2>/dev/null
@@ -78,4 +78,5 @@ check "deleting the accounts removes everything" "$(run -c "select (select count
 
 run <"$DOWN"
 suite "Undone" 3 "1|  |1"
+run <"$UP"
 [[ $failed == 0 ]] && echo "All passed." || { echo "FAILED" >&2; exit 1; }
