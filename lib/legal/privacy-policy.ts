@@ -187,7 +187,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
             ['Cloudflare Workers AI', 'Generating Sylla’s answers, when live AI is on', 'Sylla'],
             [
               'GitHub',
-              'Storing encrypted database backups, when enabled (GitHub cannot open them)',
+              'Storing encrypted database backups (GitHub cannot open them)',
               'Syllabus Sync, Sylla',
             ],
             [
@@ -335,7 +335,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
               'Live AI in Sylla',
               'Switched off; Sylla shows sample replies and sends nothing to an AI provider',
             ],
-            ['Automatic encrypted backups', 'Being set up'],
+            ['Automatic encrypted backups', 'In place'],
             [
               'Error monitoring (Sentry) and Cloudflare Web Analytics',
               'Not in use yet; when switched on, they follow section 6',

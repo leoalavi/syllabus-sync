@@ -2,10 +2,10 @@
 
 The Supabase plan in use has **no automatic backups**, so there are two of our own:
 
-|            | Daily off-site (**not switched on yet**) | By hand                           |
-| ---------- | ---------------------------------------- | --------------------------------- |
-| Run by     | GitHub Actions, in a private repository  | `scripts/backup-production-db.sh` |
-| Use it for | Losing the Mac or the Supabase project   | Just before a migration           |
+|            | Daily off-site (on since 8 December 2026) | By hand                           |
+| ---------- | ----------------------------------------- | --------------------------------- |
+| Run by     | GitHub Actions, in a private repository   | `scripts/backup-production-db.sh` |
+| Use it for | Losing the Mac or the Supabase project    | Just before a migration           |
 
 ## Daily off-site backups
 
@@ -33,7 +33,7 @@ Both would have to break at once to go unnoticed. Emails depend on Resend and Gi
 
 Logs show only fixed messages and counts. Error details, which can quote personal data, are encrypted.
 
-**Free allowance:** GitHub Free gives private repositories 500 MB of artifacts and 2,000 minutes a month. Estimate: 90 backups of about 0.6 MB (under 60 MB) and about 120 minutes a month. Check after the first run. With no payment method, GitHub stops runs rather than billing.
+**Free allowance:** GitHub Free gives private repositories 500 MB of artifacts and 2,000 minutes a month. Estimate: 90 backups of about 0.6 MB (under 60 MB) and about 120 minutes a month. The first was 0.5 MB and took just over a minute. With no payment method, GitHub stops runs rather than billing.
 
 ### Restore an off-site backup into a new Supabase project
 
@@ -57,7 +57,7 @@ Rehearsed locally, not yet on a hosted project. The decrypted files are personal
 
 - **To stop:** disable the workflow, then run `ops/offsite-backup/remove-role.sql` on the database.
 
-## Take a backup by hand (before any migration, and weekly until the daily ones are on)
+## Take a backup by hand (before any migration)
 
 Docker must be running and the Supabase CLI signed in.
 

@@ -57,7 +57,7 @@ describe('ecosystem privacy policy', () => {
   it('says what is live, and that live AI is off', () => {
     expect(text).toContain('What is in place today');
     expect(text).toMatch(/Live AI in Sylla\nSwitched off/);
-    expect(text).toMatch(/Automatic encrypted backups\nBeing set up/);
+    expect(text).toMatch(/Automatic encrypted backups\nIn place/);
   });
 
   it('no longer names services that are not used', () => {

@@ -71,21 +71,21 @@ Sylla does not look up Macquarie University websites or Unit Guides and does not
 
 We use these providers to run the products. They process data on our behalf or under their own terms, and some are located outside Australia, so your information may be stored or processed overseas (including in the United States).
 
-| Provider                          | Used for                                                                   | Products                         |
-| --------------------------------- | -------------------------------------------------------------------------- | -------------------------------- |
-| Supabase                          | Database, authentication, file storage, backend functions                  | All three                        |
-| Cloudflare                        | Hosting, content delivery and security for the websites                    | Syllabus Sync, Sylla             |
-| Cloudflare Workers AI             | Generating Sylla’s answers, when live AI is on                             | Sylla                            |
-| GitHub                            | Storing encrypted database backups, when enabled (GitHub cannot open them) | Syllabus Sync, Sylla             |
-| Google (Maps Platform)            | Maps, place search, place details and directions                           | Syllabus Sync, Campus Navigation |
-| Google Sign-In                    | Optional sign-in with a Google account                                     | Syllabus Sync, Sylla             |
-| OpenRouteService (HeiGIT)         | Walking routes                                                             | Syllabus Sync, Campus Navigation |
-| OpenStreetMap                     | Fallback map tiles and building coordinates                                | Syllabus Sync, Campus Navigation |
-| Transport for NSW Open Data       | Nearby stops and live departures                                           | Campus Navigation                |
-| Google Weather API and Open-Meteo | Weather forecasts (approximate location only)                              | Syllabus Sync                    |
-| Resend                            | Sending account emails (verification, password reset)                      | Syllabus Sync                    |
-| Sentry                            | Error monitoring (see section 6)                                           | All three, when enabled          |
-| Cloudflare Web Analytics          | Privacy-friendly page statistics (see section 6)                           | Websites, when enabled           |
+| Provider                          | Used for                                                     | Products                         |
+| --------------------------------- | ------------------------------------------------------------ | -------------------------------- |
+| Supabase                          | Database, authentication, file storage, backend functions    | All three                        |
+| Cloudflare                        | Hosting, content delivery and security for the websites      | Syllabus Sync, Sylla             |
+| Cloudflare Workers AI             | Generating Sylla’s answers, when live AI is on               | Sylla                            |
+| GitHub                            | Storing encrypted database backups (GitHub cannot open them) | Syllabus Sync, Sylla             |
+| Google (Maps Platform)            | Maps, place search, place details and directions             | Syllabus Sync, Campus Navigation |
+| Google Sign-In                    | Optional sign-in with a Google account                       | Syllabus Sync, Sylla             |
+| OpenRouteService (HeiGIT)         | Walking routes                                               | Syllabus Sync, Campus Navigation |
+| OpenStreetMap                     | Fallback map tiles and building coordinates                  | Syllabus Sync, Campus Navigation |
+| Transport for NSW Open Data       | Nearby stops and live departures                             | Campus Navigation                |
+| Google Weather API and Open-Meteo | Weather forecasts (approximate location only)                | Syllabus Sync                    |
+| Resend                            | Sending account emails (verification, password reset)        | Syllabus Sync                    |
+| Sentry                            | Error monitoring (see section 6)                             | All three, when enabled          |
+| Cloudflare Web Analytics          | Privacy-friendly page statistics (see section 6)             | Websites, when enabled           |
 
 ## 6. Error monitoring and analytics
 
@@ -135,7 +135,7 @@ We describe our intended practices above. Some of them depend on changes that ar
 | Profile photos removed when you delete your account                                     | In place                                                                     |
 | Automatic deletion of security logs after 90 days and Sylla usage records after 45 days | In place; runs daily                                                         |
 | Live AI in Sylla                                                                        | Switched off; Sylla shows sample replies and sends nothing to an AI provider |
-| Automatic encrypted backups                                                             | Being set up                                                                 |
+| Automatic encrypted backups                                                             | In place                                                                     |
 | Error monitoring (Sentry) and Cloudflare Web Analytics                                  | Not in use yet; when switched on, they follow section 6                      |
 
 ## 12. Changes and contact

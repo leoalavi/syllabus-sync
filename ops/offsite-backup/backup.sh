@@ -38,6 +38,9 @@ trap finish EXIT
 COUNTS_SQL="(select count(*) from public.profiles)||' profiles, '||(select count(*) from pg_tables where schemaname='public')||' tables, '||(select count(*) from pg_policies where schemaname='public')||' policies'"
 SOURCES="auth.users auth.identities auth.mfa_factors storage.buckets storage.objects"
 
+# First, so a key this age can't use fails before any data is read.
+step="check the encryption key"; age -r "$AGE_RECIPIENT" -o /dev/null </dev/null
+
 step="dump"; say "1/4 dump"
 {
   # One snapshot for everything, so accounts and their data always match.

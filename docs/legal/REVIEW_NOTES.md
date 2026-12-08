@@ -24,7 +24,7 @@ Change `status: 'draft'` to `'published'` only when every item is ticked.
 - [x] **Retention (90 and 45 days) is live**: both database functions are in production and the daily job calls them.
 - [x] **AI provider**: Cloudflare Workers AI with Gemma 4 26B (founder, 8 December 2026). Live AI is off. Cloudflare's statements about training and retention were read on 8 December; `Sylla/docs/ai-compliance.md` has the sources. Change section 11 when it's switched on.
 - [x] **Age**: 18+ for live AI is our own rule, confirmed in Sylla before use. It's self-declared, not verified.
-- [ ] **Backups**: when the first automatic backup succeeds, change its section 11 row to "In place".
+- [x] **Backups**: first backup succeeded on 8 December 2026; section 11 says "In place".
 - [ ] **Sentry.** Section 6 describes Sentry. Either enable it with the privacy settings in `docs/monitoring.md`, or reword section 6 to say it isn't used.
 - [ ] **Cloudflare Web Analytics.** Same: enable it with the documented settings, or remove it from the policy.
 - [ ] **Supabase project region.** Confirm it and, if helpful, name it in section 5 (cross-border disclosure).
