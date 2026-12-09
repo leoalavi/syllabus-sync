@@ -61,7 +61,13 @@ describe('ecosystem privacy policy', () => {
   });
 
   it('no longer names services that are not used', () => {
-    for (const doc of [text, fullText(TERMS)]) expect(doc).not.toMatch(/Gemini|Upstash|Vercel/);
+    // Vercel may appear only in the dated note that it hosted the sites until
+    // 9 December 2026 (a historical disclosure), never as a current provider.
+    const vercelNote =
+      /Until 9 December 2026 the Syllabus Sync and Sylla websites were hosted on Vercel[^\n]*/;
+    expect(text).toMatch(vercelNote);
+    for (const doc of [text.replace(vercelNote, ''), fullText(TERMS)])
+      expect(doc).not.toMatch(/Gemini|Upstash|Vercel/);
   });
 
   it('states our 18+ rule for live AI', () => {

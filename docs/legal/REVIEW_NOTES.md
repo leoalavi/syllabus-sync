@@ -73,7 +73,7 @@ The rest is a description of how the products work, checked against the code bel
 
 ## Changes from the previous policy and terms
 
-- Hosting: Vercel → Cloudflare.
+- Hosting: Vercel → Cloudflare. Section 5 keeps a short note that Vercel hosted the websites until 9 December 2026 (historical disclosure; check the wording).
 - 8 December 2026: AI provider is Cloudflare, not Google Gemini; added consent, backups and stronger academic-integrity terms.
 - Added: Open-Meteo, Google Weather, Transport for NSW, OpenRouteService.
 - Added: Sylla and Campus Navigation sections, retention table and overseas processing.

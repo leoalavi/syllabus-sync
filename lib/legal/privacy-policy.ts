@@ -221,6 +221,10 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
             ],
           ],
         },
+        {
+          type: 'p',
+          text: 'Until 9 December 2026 the Syllabus Sync and Sylla websites were hosted on Vercel (United States), which processed website requests and stored deployment settings on our behalf. We no longer use Vercel, and our projects and settings there have been deleted.',
+        },
       ],
     },
     {
