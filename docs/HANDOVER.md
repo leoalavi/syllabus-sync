@@ -16,7 +16,7 @@ This repository is public, so credentials, University correspondence and inciden
 
 Deliberately off: registrations, live AI, the University's map and content, and automatic deployment.
 
-**Vercel is retired (9 December 2026).** Nothing runs there. `syllabus-sync.app` redirects to `www` with a Cloudflare Redirect Rule in that zone (308, keeps the path and query). The founder's site `www.leoalavi.dev` is the Cloudflare Worker `portfolio` (a Workers Route), and `leoalavi.dev`, `pouyaalavi.dev` and `www.pouyaalavi.dev` redirect to it the same way. A rollback is a Cloudflare version (section 4); there is no Vercel fallback. The portfolio's own deploy and rollback steps are in its README (`leoalavi/portfolio`). Still in the Vercel account until the founder deletes it: the unrelated `drift` project (an archive of its public site is in `~/Documents/Archives/drift-vercel-snapshot-2026-12-09`; the source code is not recoverable). Steps: section 13.
+**Vercel is retired (9 December 2026).** Nothing runs there. `syllabus-sync.app` redirects to `www` with a Cloudflare Redirect Rule in that zone (308, keeps the path and query). The founder's site `www.leoalavi.dev` is the Cloudflare Worker `portfolio` (a Workers Route), and `leoalavi.dev`, `pouyaalavi.dev` and `www.pouyaalavi.dev` redirect to it the same way. A rollback is a Cloudflare version (section 4); there is no Vercel fallback. The portfolio's own deploy and rollback steps are in its README (`leoalavi/portfolio`). The Vercel account is empty: `drift`, the last project, was deleted on 9 Dec 2026 (an archive of its compiled public site, not its source, is in `~/Documents/Archives/drift-vercel-snapshot-2026-12-09`), and the `_vercel` DNS record is gone. Only deleting the account itself is left (section 13).
 
 ## 2. Checklist
 
@@ -26,8 +26,8 @@ Deliberately off: registrations, live AI, the University's map and content, and 
 - [ ] Turn on monitoring (section 3), about 30 minutes.
 - [ ] Ten-minute smoke test (section 4).
 - [ ] Approve the privacy policy and terms (`legal/REVIEW_NOTES.md`). The note that Vercel hosted the sites until 9 Dec 2026 is on branch `legal/vercel-history-note`; merge it when you approve.
-- [ ] Replace the Supabase secret key and database password that sat in Vercel (section 6).
-- [ ] Delete `drift` and the Vercel account (section 13).
+- [ ] Replace the Supabase secret key and database password that sat in Vercel: `scripts/rotate-supabase-credentials.sh`, about 25 minutes (section 6).
+- [ ] Uninstall the Vercel GitHub App and delete the Vercel account (section 13).
 
 **Waiting on others**
 
@@ -55,7 +55,7 @@ Deliberately off: registrations, live AI, the University's map and content, and 
 
    Skip the install wizard. In each project's Settings: **Client Keys (DSN)** → copy the DSN. **Security & Privacy** → turn on **Prevent Storing of IP Addresses**; leave the scrubbers on. Add no pay-as-you-go budget.
 
-2. **[Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics)**: add two sites, `www.syllabus-sync.app` and `sylla.syllabus-sync.app`. Choose the **manual JS snippet**, not automatic. Copy only the 32-character token from each.
+2. **[Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics)**: add two sites, `www.syllabus-sync.app` and `sylla.syllabus-sync.app`. Choose the **manual JS snippet**, not automatic. Copy only the 32-character token from each. (An older, disabled `syllabus-sync.app` site from automatic setup is already listed there; leave it disabled, or the script would be injected twice.)
 
 3. **[Better Stack](https://betterstack.com/users/sign-up)** (free uptime checks every 3 minutes, which find an outage far sooner than GitHub). Create three monitors, with email alerts:
 
@@ -104,7 +104,7 @@ The automatic part takes a minute: `npm run cf:smoke -- https://www.syllabus-syn
 
 ## 5. Backups
 
-Daily (checked hourly, so a skipped GitHub run is caught), encrypted and kept 90 days, with a test restore each time. **To check:** the backups repository → Actions → Backup should show a `schedule` run each hour, with a real backup about once a day. As of 9 Dec 2026, 07:45 UTC, GitHub hadn't yet started the hourly schedule (last good backup 01:42 UTC, manual). If no scheduled run appears by 10 Dec, run Backup by hand from that page; the Cloudflare check emails you if a backup is more than 30 hours old. Full guide, including how to restore: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
+Daily (checked hourly, so a skipped GitHub run is caught), encrypted and kept 90 days, with a test restore each time. **To check:** the backups repository → Actions → Backup should show a `schedule` run each hour, with a real backup about once a day. As of 9 Dec 2026, 08:00 UTC, GitHub had never started Backup's schedule in this new repository (Watch's had run once). The workflow, its cron line and Actions settings are correct, so this is GitHub's best-effort scheduling, not a fault. The last good backup was 01:42 UTC (by hand); the rotation script runs one more. If no `schedule` run appears by 11 Dec, run Backup by hand from that page and keep checking weekly. The Cloudflare check emails you if a backup is more than 30 hours old. Full guide, including how to restore: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
 
 **Do once, or a lost Mac could mean lost backups:** follow "Keep the keys and copies safe" in that guide.
 
@@ -118,16 +118,19 @@ CLOUDFLARE_ACCOUNT_ID=d630de5216d2cdc67a6497b7fc709ea4 npx wrangler secret put <
 
 Don't replace the VAPID key unless it leaks: that cancels every student's notifications. Supabase's old keys stay disabled.
 
-**Supabase secret keys (production).** Both Workers hold one secret key as `SUPABASE_SERVICE_ROLE_KEY` (the key named `production`, created 7 Dec 2026). Campus Navigation's edge functions read `SUPABASE_SECRET_KEYS`, which Supabase fills with every secret key by name: they use `default` and otherwise any other one. The `default` key dates from Dec 2025 and was probably the copy held in Vercel, so replace both:
+**Supabase secret key and database password.** One guided run, about 25 minutes:
 
-1. Supabase → Project Settings → API Keys → **New secret key**, named `workers-2026-12`. Copy it.
-2. `scripts/rotate-production-secrets.sh supabase-secret` and paste at the hidden prompt. It tests the key, installs it on both Workers and checks Syllabus Sync's health.
-3. Open Sylla signed out and send one preview message: it must answer.
-4. Delete the keys named `production` and `default`. Then check `https://www.syllabus-sync.app/api/health` says `"database":"connected"` and that Campus Navigation can search places. If maps-places fails, create a new secret key named `default` (it's picked up without a redeploy).
+```bash
+cd ~/Documents/Projects/Syllabus-Sync && scripts/rotate-supabase-credentials.sh
+```
 
-`syllabus-sync-preview` is an old staging Worker. It still holds a Supabase key and the deleted Upstash address; nothing uses it. Delete it in Cloudflare when convenient.
+It asks for two things, both at hidden prompts: the new secret key (you create `workers_2026_12` in the dashboard when told) and, after you reset the database password and save it in your password manager, that saved password, to prove the saved copy works. In between it tells you when to delete the old `production` and `default` keys. After each change it checks real database work, not just a status page: Syllabus Sync's health check and its next 10-minute scheduled job, a Sylla chat (a quota write) and Campus Navigation's place search (a rate-limit write that fails closed). At the end it runs a full backup to prove `backup_reader` still connects. It never touches the publishable key, the JWT signing keys, `backup_reader` or the review project.
 
-**Database password.** Nothing in the apps uses the `postgres` password: the Workers use the API keys, backups use the separate `backup_reader` role (GitHub secret `BACKUP_DB_PASSWORD`, don't change it), and CI uses a throwaway local database. Resetting it (Supabase → Database → Settings → Reset database password) causes no downtime and needs no redeploy. Afterwards, the Supabase CLI asks for the new one the next time you run a migration (`supabase db push`). It can't be rolled back, so store the new one in your password manager first.
+Why this order: the Workers hold the key as `SUPABASE_SERVICE_ROLE_KEY`; the edge functions read every secret key and prefer the one named `default`, otherwise any other. Deleting `production` and then `default` leaves the new key as the only one, so they must use it. If place search fails after that, create a secret key named `default` (picked up without a redeploy).
+
+Nothing in the apps uses the database (`postgres`) password, so resetting it causes no downtime; the Supabase CLI asks for it at the next `supabase db push`. It can't be undone, so save the new one first.
+
+`syllabus-sync-preview` is an old staging Worker that still holds an old Supabase key and the deleted Upstash address; nothing uses it. Delete it in Cloudflare when convenient.
 
 ## 7. If something goes wrong
 
@@ -186,11 +189,8 @@ Commit something to this repository at least every 60 days, or GitHub switches o
 
 ## 13. Deleting the Vercel account
 
-Only `drift` (with its three `*.vercel.app` addresses) and an unused $5 AI Gateway credit remain. No payment method, no integrations, storage, webhooks, domains you bought there, or other members. The three domains listed there are registered with Cloudflare and are unaffected.
+Done already: `drift` and all its deployments deleted (9 Dec 2026), and the `_vercel` TXT record removed from `pouyaalavi.dev`. The account now has no projects, deployments, environment variables, deploy hooks, integrations, storage, webhooks, payment method or other members. The three domains it lists are only references; they're registered and served by Cloudflare and are unaffected. An unused $5 AI Gateway credit is lost on deletion.
 
-1. Vercel → `drift` → Settings → Delete Project.
-2. GitHub → Settings → Applications → Installed GitHub Apps → **Vercel** → Uninstall.
-3. Vercel → Account Settings → Delete Account (this also deletes the Perky Coders team).
-4. Afterwards: `https://www.syllabus-sync.app`, `https://sylla.syllabus-sync.app` and `https://www.leoalavi.dev` still load.
-
-- University material remains in this repository's public Git history.
+1. GitHub → Settings → Applications → Installed GitHub Apps → **Vercel** → Configure → Uninstall. Do the same under any organisation that lists it.
+2. Vercel → (avatar) → Account Settings → scroll to **Delete Account** → follow the prompts. This also deletes the Perky Coders team.
+3. Afterwards check `https://www.syllabus-sync.app`, `https://sylla.syllabus-sync.app` and `https://www.leoalavi.dev` still load, and that email to your domains still arrives.
