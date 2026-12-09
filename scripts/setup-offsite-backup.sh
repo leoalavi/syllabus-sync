@@ -68,7 +68,7 @@ printf %s "$heartbeat" | npx --yes wrangler secret put BACKUP_HEARTBEAT_SECRET -
 unset heartbeat
 
 mkdir "$tmp/repo"
-cp -R ops/offsite-backup/.github ops/offsite-backup/backup.sh ops/offsite-backup/watch.sh ops/offsite-backup/supabase-ca.crt "$tmp/repo/"
+cp -R ops/offsite-backup/.github ops/offsite-backup/backup.sh ops/offsite-backup/due.sh ops/offsite-backup/watch.sh ops/offsite-backup/supabase-ca.crt "$tmp/repo/"
 echo "$recipient" >"$tmp/repo/recipient.txt"
 echo "Encrypted database backups, made by the Backup workflow. Guide: docs/operations/backup-and-recovery.md in Syllabus Sync." >"$tmp/repo/README.md"
 git -C "$tmp/repo" init -q -b main

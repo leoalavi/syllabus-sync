@@ -4,15 +4,14 @@
  * Platform-neutral deployment environment validation.
  *
  * Validates the build-time and runtime configuration required by a Cloudflare
- * Workers or Vercel deployment. Reports variable NAMES only — never values —
+ * Workers deployment. Reports variable NAMES only — never values —
  * so it is safe to run in CI logs.
  *
  * Usage:
  *   npm run deploy:env:check
  *
- * Unlike `tools/vercel/check-required-env.mjs`, which interrogates the Vercel
- * project through the Vercel CLI, this script validates the environment of the
- * process it runs in. Both are kept: the Vercel one still guards rollback.
+ * It validates the environment of the process it runs in. (The Vercel project
+ * checker it once sat beside was removed when Vercel was retired in Dec 2026.)
  */
 
 export const REQUIRED_PUBLIC = [

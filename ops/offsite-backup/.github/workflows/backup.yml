@@ -1,17 +1,41 @@
 name: Backup
-# 3:43 am Sydney in summer. Kept 90 days, then GitHub deletes it: the same limit
-# as the privacy policy's retention rules. A failed run emails the owner; a run
-# that never starts is noticed by Syllabus Sync's own daily check, which emails.
+# Looks every hour, because GitHub drops many scheduled runs, but only backs up
+# when there's no good backup from the last 20 hours (due.sh). Kept 90 days, then
+# GitHub deletes it: the same limit as the privacy policy's retention rules. A
+# failed run emails the owner; a run that never starts is noticed by Syllabus
+# Sync's own daily check, which emails.
 on:
   schedule:
-    - cron: '43 16 * * *'
+    - cron: '37 * * * *'
   workflow_dispatch:
+    inputs:
+      only_if_due:
+        description: Skip if there's a good backup from the last 20 hours
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
 concurrency: backup
 jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        run: ./due.sh | tee -a "$GITHUB_OUTPUT"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ONLY_IF_DUE: ${{ github.event_name == 'schedule' || inputs.only_if_due }}
   backup:
+    needs: check
+    if: needs.check.outputs.due == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

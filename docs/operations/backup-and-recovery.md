@@ -59,7 +59,7 @@ Keep the password manager and the drive in different places, and delete copies o
 
 ### Check the schedule is working
 
-Due about 3:43 am Sydney time in summer (16:43 UTC), though GitHub can start late. The site checks for missed backups at 2:30 pm (03:30 UTC).
+GitHub checks every hour (at 37 minutes past) and backs up only when there's no good backup from the last 20 hours, so a dropped scheduled run is simply picked up an hour later. A manual run always backs up. The site checks for missed backups at 2:30 pm (03:30 UTC).
 
 ```bash
 gh run list -R leoalavi/syllabus-sync-backups -w backup.yml -L 3

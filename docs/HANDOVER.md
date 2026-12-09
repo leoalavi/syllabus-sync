@@ -16,6 +16,8 @@ This repository is public, so credentials, University correspondence and inciden
 
 Deliberately off: registrations, live AI, the University's map and content, and automatic deployment.
 
+**Vercel is retired (9 December 2026).** Nothing runs there. `syllabus-sync.app` redirects to `www` with a Cloudflare Redirect Rule in that zone (308, keeps the path and query). The founder's site `www.leoalavi.dev` is the Cloudflare Worker `portfolio` (a Workers Route), and `leoalavi.dev`, `pouyaalavi.dev` and `www.pouyaalavi.dev` redirect to it the same way. A rollback is a Cloudflare version (section 4); there is no Vercel fallback.
+
 ## 2. Checklist
 
 **Founder, now**
@@ -96,7 +98,7 @@ Versions are listed by `npx wrangler versions list --name syllabus-sync-producti
 
 ## 5. Backups
 
-Daily, encrypted and kept 90 days, with a test restore each time. Full guide, including how to restore: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
+Daily (checked hourly, so a skipped GitHub run is caught), encrypted and kept 90 days, with a test restore each time. Full guide, including how to restore: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
 
 **Do once, or a lost Mac could mean lost backups:** follow "Keep the keys and copies safe" in that guide.
 

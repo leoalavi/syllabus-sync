@@ -8,7 +8,7 @@ import { constantTimeCompare } from '@/lib/security/constant-time-compare';
  * Cron endpoint: deletes expired/used password reset tokens.
  *
  * Supports:
- * - GET (Vercel Cron — sends GET with Authorization: Bearer <CRON_SECRET>)
+ * - GET (Cloudflare cron via cloudflare/worker.js — sends GET with Authorization: Bearer <CRON_SECRET>)
  * - POST (manual/external cron services)
  *
  * Protected by CRON_SECRET environment variable.
