@@ -2,7 +2,7 @@
 # Install a NEW production credential safely. Run once per credential:
 #
 #   scripts/rotate-production-secrets.sh resend
-#   scripts/rotate-production-secrets.sh supabase-secret
+#   scripts/rotate-production-secrets.sh supabase-secret   (both production Workers)
 #   scripts/rotate-production-secrets.sh supabase-publishable  (then deploy both apps)
 #   scripts/rotate-production-secrets.sh gemini
 #   scripts/rotate-production-secrets.sh remove-ors      (after revoking ORS)
@@ -107,8 +107,21 @@ case "${1:-}" in
     ok "Supabase accepts the new secret key (admin API)"
     put "$SS_WORKER" SUPABASE_SERVICE_ROLE_KEY
     put "$SYLLA_WORKER" SUPABASE_SERVICE_ROLE_KEY "$SYLLA_DIR"
-    echo "  Do NOT disable the legacy keys yet: the Vercel-hosted Sylla and the"
-    echo "  browser anon key still use them (see the rotation plan, R5)." ;;
+    # Prove both Workers use the new key: the health check reads the database
+    # with the admin client; Sylla's status route answers without it, so check
+    # the Worker came back healthy rather than the key itself (the chat quota
+    # check in docs/HANDOVER.md covers Sylla's admin path).
+    sleep 5
+    h="$(curl -s "https://www.syllabus-sync.app/api/health?r=$RANDOM")"
+    [[ "$h" == *'"database":"connected"'* ]] || die "Syllabus Sync health check failed: ${h:0:120}"
+    ok "Syllabus Sync reads the database with the new key"
+    s="$(curl -s -o /dev/null -w '%{http_code}' https://sylla.syllabus-sync.app/api/sylla/status)"
+    [[ "$s" == 200 ]] || die "Sylla status returned $s"
+    ok "Sylla is up"
+    echo "  Next: run the Sylla chat check in docs/HANDOVER.md, then delete the OLD"
+    echo "  secret keys in Supabase → Project Settings → API Keys. Campus Navigation's"
+    echo "  edge functions read the key named 'default' and otherwise fall back to any"
+    echo "  remaining secret key, so check maps-places still answers afterwards." ;;
   supabase-publishable)
     # Public by design, but prompted so nobody pastes a secret key by mistake.
     ask "Supabase PUBLISHABLE key (sb_publishable_…) for the PRODUCTION project"

@@ -9,12 +9,13 @@ import { useTypedTranslation } from '@/lib/hooks/useTypedTranslation';
 /**
  * Shown on /signup instead of the form while registration is closed
  * (NEXT_PUBLIC_REGISTRATION_OPEN=false). Existing users are sent to sign in.
+ * A div, not <main>: client-layout already wraps every page in the main landmark.
  */
 export default function RegistrationClosedNotice() {
   const { t } = useTypedTranslation();
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-mq-background px-4">
+    <div className="min-h-screen flex items-center justify-center bg-mq-background px-4">
       <div
         className="w-full max-w-md rounded-mq-xl border border-mq-border bg-mq-card-background p-8 text-center shadow-sm"
         data-testid="registration-closed"
@@ -33,6 +34,6 @@ export default function RegistrationClosedNotice() {
           <Link href="/login">{t('signIn')}</Link>
         </Button>
       </div>
-    </main>
+    </div>
   );
 }
