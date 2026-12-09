@@ -206,4 +206,4 @@ if [[ -n "${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}" ]]; then
 fi
 
 npx wrangler deploy ${deploy_args[@]+"${deploy_args[@]}"}
-echo "Deployed. Smoke test: npm run cf:smoke (and docs/HANDOVER.md, section 4)."
+echo "Deployed. Smoke test: npm run cf:smoke -- https://www.syllabus-sync.app (and docs/HANDOVER.md, section 4)."
