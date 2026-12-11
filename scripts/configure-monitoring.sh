@@ -55,7 +55,12 @@ if [ -n "$dsn" ]; then
   fi
 fi
 
-token="$(read_hidden 'Cloudflare Web Analytics token (hidden, blank to skip): ')"
+# Visitor analytics: only asked for when requested (finish-monitoring.sh
+# --with-analytics), i.e. once the privacy policy describing it is published.
+token=""
+if [ "${ANALYTICS:-1}" = 1 ]; then
+  token="$(read_hidden 'Cloudflare Web Analytics token (hidden, blank to skip): ')"
+fi
 if [ -n "$token" ]; then
   if [[ "$token" =~ ^[a-fA-F0-9]{32}$ ]]; then
     set_var NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN "$token"
