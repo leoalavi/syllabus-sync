@@ -207,7 +207,9 @@ function isSameHost(host: string): boolean {
   const allowedHosts = [
     "localhost",
     "127.0.0.1",
-    configuredOrigin ? new URL(configuredOrigin).host : "syllabus-sync.vercel.app",
+    // Production sets NEXT_PUBLIC_APP_URL; never fall back to a *.vercel.app name
+    // (the Vercel account is deleted, so anyone could register it).
+    configuredOrigin ? new URL(configuredOrigin).host : "www.syllabus-sync.app",
   ];
 
   return allowedHosts.some(

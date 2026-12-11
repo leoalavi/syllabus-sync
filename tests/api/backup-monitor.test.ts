@@ -8,7 +8,9 @@ vi.mock('@/lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 let admin: unknown;
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => admin }));
 
-const { checkBackup, recordBackup } = await import('@/lib/server/backup-monitor');
+const { checkBackup, recordBackup, dispatchOverdueBackup } =
+  await import('@/lib/server/backup-monitor');
+const { logger } = await import('@/lib/logger');
 const { POST } = await import('@/app/api/cron/backup-heartbeat/route');
 
 const NOW = Date.parse('2026-12-10T03:30:00Z');
@@ -91,5 +93,55 @@ describe('heartbeat endpoint', () => {
     admin = s;
     expect((await call('test-secret')).status).toBe(200);
     expect(s.rows.backup_last_success).toBeTruthy();
+  });
+});
+
+describe('starting an overdue backup', () => {
+  const ok = () =>
+    vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }));
+  const run = (s: ReturnType<typeof store>, f: ReturnType<typeof ok>) =>
+    dispatchOverdueBackup(s as never, NOW, f as unknown as typeof fetch);
+  beforeEach(() => vi.stubEnv('BACKUP_DISPATCH_TOKEN', 'github_pat_test'));
+
+  it('is off without a token', async () => {
+    vi.stubEnv('BACKUP_DISPATCH_TOKEN', '');
+    const f = ok();
+    expect(await run(store(), f)).toBe('off');
+    expect(f).not.toHaveBeenCalled();
+  });
+  it('leaves a recent backup alone', async () => {
+    const f = ok();
+    expect(await run(store({ backup_last_success: hoursAgo(21) }), f)).toBe('fresh');
+    expect(f).not.toHaveBeenCalled();
+  });
+  it('starts the workflow, only if due, once the backup is over 22 hours old', async () => {
+    const f = ok();
+    const s = store({ backup_last_success: hoursAgo(23) });
+    expect(await run(s, f)).toBe('dispatched');
+    const [url, init] = f.mock.calls[0];
+    expect(url).toContain(
+      '/repos/leoalavi/syllabus-sync-backups/actions/workflows/backup.yml/dispatches',
+    );
+    expect(JSON.parse(String(init?.body))).toEqual({
+      ref: 'main',
+      inputs: { only_if_due: 'true' },
+    });
+    expect(s.rows.backup_last_dispatch).toBe(new Date(NOW).toISOString());
+  });
+  it('asks at most once every 6 hours', async () => {
+    const f = ok();
+    const s = store({ backup_last_success: hoursAgo(40), backup_last_dispatch: hoursAgo(2) });
+    expect(await run(s, f)).toBe('waiting');
+    expect(f).not.toHaveBeenCalled();
+    s.rows.backup_last_dispatch = hoursAgo(7);
+    expect(await run(s, f)).toBe('dispatched');
+  });
+  it('reports a refused token without logging it', async () => {
+    const f = vi.fn(async () => new Response('Bad credentials', { status: 401 }));
+    expect(await run(store(), f as never)).toBe('failed');
+    expect(JSON.stringify(vi.mocked(logger.error).mock.calls)).not.toContain('github_pat_test');
+  });
+  it('never throws when the database is down', async () => {
+    expect(await run(store({}, true), ok())).toBe('failed');
   });
 });

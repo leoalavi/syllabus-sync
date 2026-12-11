@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logger } from '@/lib/logger';
 import { sendPushNotificationToUser, isWebPushConfigured } from '@/lib/server/push';
 import { constantTimeCompare } from '@/lib/security/constant-time-compare';
+import { dispatchOverdueBackup } from '@/lib/server/backup-monitor';
 
 const DEFAULT_LOOKAHEAD_MINUTES = 10;
 
@@ -190,6 +191,9 @@ async function handlePushReminderCron() {
       ERROR_CODES.SERVICE_UNAVAILABLE,
     );
   }
+
+  // Here because the Workers Free plan's five cron triggers are all in use.
+  await dispatchOverdueBackup(admin);
 
   if (!isWebPushConfigured()) {
     return jsonError('Web push is not configured', 503, ERROR_CODES.SERVICE_UNAVAILABLE);
