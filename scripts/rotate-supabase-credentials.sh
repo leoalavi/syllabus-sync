@@ -32,6 +32,17 @@ die() { printf '\n  \033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 step() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 wait_enter() { read -r -p "  Press Enter when done (Ctrl-C to stop) " _; }
 
+# --from N resumes at step N (1-6) after an interrupted run; tool checks still run.
+FROM=0
+case "${1:-}" in
+  --from) FROM="${2:-}" ;;
+  --from=*) FROM="${1#--from=}" ;;
+  "") ;;
+  *) die "Usage: $0 [--from 1-6]" ;;
+esac
+[[ "$FROM" =~ ^[0-6]$ ]] || die "--from takes a step number, 1 to 6"
+at() { (( FROM <= $1 )); }
+
 # The browser (publishable) key: public, already in every page. Needed to call
 # the edge functions; never printed.
 PK="$(grep -hE '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' .env.production.local .env.local 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"'")"
@@ -43,9 +54,17 @@ check_ss() { # health reads the database with the admin client
   [[ "$h" == *'"database":"connected"'* ]]
 }
 check_sylla() { # anonymous preview chat reserves quota with the admin client
-  [[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST https://sylla.syllabus-sync.app/api/sylla/chat \
+  # Pass on 200, or on 429 with the database's quota answer: anonymous visitors
+  # get 3 preview messages a day, and both replies need the admin key to reach
+  # the sylla_reserve_chat_request function. A bad key gives a 5xx instead.
+  local out code
+  out="$(curl -s -w '\n%{http_code}' -X POST https://sylla.syllabus-sync.app/api/sylla/chat \
     -H 'content-type: application/json' -H 'origin: https://sylla.syllabus-sync.app' \
-    -d '{"messages":[{"id":"rotation-check","role":"user","parts":[{"type":"text","text":"Plan my week"}]}]}')" == 200 ]]
+    -d '{"messages":[{"id":"rotation-check","role":"user","parts":[{"type":"text","text":"Plan my week"}]}]}')"
+  code="${out##*$'\n'}"
+  [[ "$code" == 200 ]] && return 0
+  [[ "$code" == 429 && "$out" == *'"code":"anon_'*'"resetAt"'* ]] && return 0
+  echo "  Sylla answered HTTP $code" >&2; return 1
 }
 check_places() { # rate-limit write with the edge functions' secret key; fails closed (503)
   [[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SUPABASE_URL/functions/v1/maps-places" \
@@ -79,6 +98,7 @@ gh auth status >/dev/null 2>&1 || die "GitHub CLI isn't signed in: gh auth login
 check_all
 echo "  Keys now:"; list_keys
 
+if at 1; then
 step "1. New secret key"
 echo "  Open $DASH/settings/api-keys → Secret keys → New secret key."
 echo "  Name it workers_2026_12, create it, and copy it (it's shown once)."
@@ -96,7 +116,9 @@ done
 unset NEW_KEY code
 sleep 10
 check_all
+fi
 
+if at 2; then
 step "2. Syllabus Sync's scheduled jobs with the new key"
 # The */10 job (push reminders) uses the admin client. Watch its next run.
 wait_s=$(( (600 - $(date +%s) % 600) + 90 ))
@@ -125,13 +147,17 @@ read -r runs bad <<< "$result"
 (( runs > 0 )) || die "No scheduled run was seen. Check Cloudflare → $SS_WORKER → Observability, then run this again from step 2."
 (( bad == 0 )) || die "$bad scheduled run(s) failed: see Cloudflare → $SS_WORKER → Observability. The old keys still exist; to go back, reveal 'production' in the dashboard and run scripts/rotate-production-secrets.sh supabase-secret with it."
 ok "$runs scheduled run(s) finished without errors"
+fi
 
+if at 3; then
 step "3. Delete the old Workers key"
 echo "  In $DASH/settings/api-keys, delete the secret key named 'production'."
 wait_enter
 sleep 10
 check_all
+fi
 
+if at 4; then
 step "4. Delete the old 'default' key (the copy that was in Vercel)"
 echo "  Delete the secret key named 'default'. The edge functions then use the only"
 echo "  secret key left, workers_2026_12."
@@ -142,6 +168,9 @@ check_ss && check_sylla || die "A Worker failed after deleting 'default'"
 ok "Both Workers still fine"
 echo "  Keys now (expect one secret key, workers_2026_12; publishable unchanged):"; list_keys
 
+fi
+
+if at 5; then
 step "5. Database password"
 echo "  Nothing in the apps uses it (backups use backup_reader, which stays as it is)."
 echo "  Open $DASH/database/settings → Reset database password → Generate a password."
@@ -159,6 +188,8 @@ unset PGPASSWORD
 ok "The saved password connects"
 check_ss || die "Syllabus Sync can't read the database after the reset"
 ok "Syllabus Sync unaffected"
+
+fi
 
 step "6. Backups still connect (backup_reader)"
 gh workflow run Backup -R "$BACKUPS_REPO" >/dev/null
