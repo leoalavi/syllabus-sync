@@ -80,6 +80,7 @@ The products are complete as described in sections 1 to 3. A few things are **de
 **What to try:**
 
 - **AI preview mode:** while live AI is switched off, Sylla's replies are fixed sample text, not AI-generated. Every Sylla screen says so, and so do the banner and `/review` page. Live AI (Google Gemini) is switched on only after its terms are confirmed.
+- **Update, 16 December 2026:** the AI provider now proposed for production is Cloudflare Workers AI (Gemma, an open model), not Google Gemini. It is also switched off. This review environment hasn't changed since 2 December, so its screens still name Gemini.
 - Ask it to plan the week or break down an upcoming assessment. It uses the signed-in account's synthetic units, deadlines and to-dos.
 - Attach a short PDF or text file of your own and ask for a summary.
 

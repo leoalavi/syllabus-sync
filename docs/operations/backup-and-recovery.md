@@ -49,10 +49,16 @@ Logs show only fixed messages and counts. Error details, which can quote persona
 open -b com.apple.keychainaccess
 ```
 
-**2. Copy the local backups** somewhere that isn't this Mac or GitHub, such as a USB drive. Copy only the `db-…` folders, which are encrypted. This asks nothing and can be repeated; replace `BACKUP` with the drive's name:
+**2. One copy on an external drive (optional).** GitHub is the main store; nothing recurring is kept on the Mac. Now and then, download the newest backup to the drive (replace `SSD` with its name). The file is encrypted.
 
 ```bash
-cp -R ~/Documents/Syllabus-Sync-Backups/db-* /Volumes/BACKUP/
+gh run download "$(gh api 'repos/leoalavi/syllabus-sync-backups/actions/artifacts?per_page=100' -q '[.artifacts[] | select((.name | startswith("backup-")) and (.expired | not))] | max_by(.created_at).workflow_run.id')" -R leoalavi/syllabus-sync-backups -D /Volumes/SSD/Syllabus-Sync-Backup
+```
+
+To check your key opens it, list what's inside. Nothing is written to disk, and the key isn't shown:
+
+```bash
+security find-generic-password -s syllabus-sync-backup-age -w | age -d -i - /Volumes/SSD/Syllabus-Sync-Backup*/syllabus-sync-*.age | tar -tf -
 ```
 
 Keep the password manager and the drive in different places, and delete copies older than 90 days.
@@ -100,6 +106,8 @@ Docker must be running and the Supabase CLI signed in.
 ```bash
 scripts/backup-production-db.sh
 ```
+
+It saves to `~/Documents/Syllabus-Sync-Backups`; to save on an external drive instead, put `BACKUP_ROOT=/Volumes/SSD/Syllabus-Sync-Backups` before the command. Delete it once the migration is proved. Running the off-site Backup workflow by hand is simpler and uses no space on the Mac.
 
 Then test it. This restores into a throwaway container with no network, and prints row counts to compare with production:
 

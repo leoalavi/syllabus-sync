@@ -1,6 +1,6 @@
 # Handover guide
 
-**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 11 December 2026: the engineering phase is closed and the products are in maintenance mode.
+**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 16 December 2026: active development is closed and the products are in maintenance mode.
 
 This repository is public, so credentials, University correspondence and incident records are kept in a private folder on the founder's Mac (`.audit-2026-11/`, start with its `README.md`).
 
@@ -23,23 +23,35 @@ Redirects are Cloudflare Redirect Rules (308, keep the path and query): `syllabu
 
 Deliberately off: registrations, live AI, visitor analytics, the University's map and content, Campus Navigation's store release, and automatic deployment (Workers Builds).
 
-**Versions on 11 Dec 2026**
+**Versions on 16 Dec 2026**
 
-| What                       | Version                          | Commit                        |
-| -------------------------- | -------------------------------- | ----------------------------- |
-| `syllabus-sync-production` | `e3d21994`                       | `syllabus-sync` at this file  |
-| `sylla-production`         | `1a8d6068` (new Supabase key)    | `Sylla` `7100312`             |
-| Campus Navigation          | Edge Functions as deployed 8 Dec | `campus-navigation` `463a0bf` |
-| Review Workers             | Unchanged since 2 Dec            |                               |
+| What                       | Version                                                     | Commit                                                                                  |
+| -------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `syllabus-sync-production` | `a8907e39` (backup token added to `e3d21994`)               | app code of `syllabus-sync` `12d8b808`; later commits change only scripts and documents |
+| `sylla-production`         | `1a8d6068`                                                  | `Sylla` `7100312`                                                                       |
+| Campus Navigation          | Edge Functions as deployed 8 Dec; app 1.0.0+1, not released | `campus-navigation` `463a0bf`                                                           |
+| Review Workers             | Unchanged since 2 Dec                                       |                                                                                         |
+
+**Last full check, 16 Dec 2026**
+
+| Passed                                                                 | How                                                                                                        |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Public pages, guards, phone layouts                                    | 9 smoke checks and 51 browser tests against the live site                                                  |
+| Signed-in pages, sign-in, wrong password, sign-out, console errors     | 21 browser tests on a local copy with a local database (CI skips these: they need a test account)          |
+| Walking, driving and transit routes; OpenRouteService; live departures | Real requests to the live functions; requests without our key are refused (401)                            |
+| Sylla preview chat, its cooldown, live AI off                          | Live requests                                                                                              |
+| Sylla and Campus Navigation                                            | 265 and 806 tests; CI builds Android, iOS and web                                                          |
+| Review sites                                                           | All paths behind Cloudflare Access; only the founder's and the University reviewer's addresses are allowed |
+
+Not tested on the live site since the 11 Dec key change: a real sign-in (the last was 8 Dec), Google sign-in past Google's page, a real push notification, and Campus Navigation on a physical phone.
 
 ## 2. Checklist
 
-**Founder, one sitting (about an hour)**: the list is in section 13.
+**Founder:** section 13.
 
 **Waiting on others**
 
 - [ ] The University's written position: map and overlays, Handbook facts and dates, Unit Guides, disclaimer wording, app-store distribution, student IP, and on-campus promotion.
-- [ ] Raouf's answers (`.audit-2026-11/MESSAGE_FOR_RAOUF.md`): his Resend key, the OpenWeather key, how `data/mqUnits2026.csv` was made, and keeping the Astronomy Open Night APK release.
 - [ ] Photographers of some Campus Navigation photos (`campus-navigation/docs/ASSET_INVENTORY.md`).
 
 **Only when launching:** sections 8 to 10.
@@ -55,7 +67,9 @@ Deliberately off: registrations, live AI, visitor analytics, the University's ma
 | Scheduled jobs, errors  | [Cloudflare](https://dash.cloudflare.com) → Workers → the Worker → Observability. Error type and place only, never students' text                                                                                                                                                                                                                                                                                            |
 | Security                | GitHub Dependabot and secret-scanning alerts on all three repositories                                                                                                                                                                                                                                                                                                                                                       |
 
-**Needs your accounts (section 13, step 4)**: Sentry error reports and Better Stack's 3-minute uptime checks. Both apps are already built for Sentry with no default personal data, no session replay, no tracing, and every event and breadcrumb scrubbed of passwords, tokens, headers, request bodies, Sylla messages and academic data (`lib/observability/sentry-scrub.ts`, `Sylla/components/monitoring`; tested).
+**Better Stack** (free plan, founder's account) checks `www.syllabus-sync.app/login`, `sylla.syllabus-sync.app` and `www.syllabus-sync.app/api/health` every 3 minutes and emails. The health page answers 200 with `degraded` when the database is down, so that monitor must look at the text, not just the status: alert when the page **contains** the keyword `degraded`. On 16 Dec it held a mistyped keyword and could never alert (section 13, step 1).
+
+**Sentry is not on.** Both apps are built for it, with no default personal data, no session replay, no tracing, and every event scrubbed (`lib/observability/sentry-scrub.ts`, `Sylla/components/monitoring`; tested), but no project address (DSN) has been saved or deployed. It's optional: Cloudflare Observability already records server errors. To turn it on, create a Next.js project `syllabus-sync` and a Browser JavaScript project `sylla` on Sentry's free plan, turn on **Prevent Storing of IP Addresses** in each, and run `scripts/finish-monitoring.sh`. Required before live AI or a public launch.
 
 **Visitor analytics (Cloudflare Web Analytics) stays off** until the privacy policy that describes it is published; then run `scripts/finish-monitoring.sh --with-analytics`. An old, disabled zone-wide site for `syllabus-sync.app` is listed in Web Analytics; leave it disabled.
 
@@ -82,17 +96,27 @@ npm run cf:smoke -- https://www.syllabus-sync.app
 E2E_BASE_URL=https://www.syllabus-sync.app npm run test:e2e -- e2e/public-and-guards.spec.ts
 ```
 
-The manual part is in section 13, step 5.
+The manual part is in section 13, step 2.
 
 ## 5. Backups
 
-Encrypted, off-site, kept 90 days, each one proved by a test restore into a throwaway database. Full guide, including restoring: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
+Encrypted, kept 90 days in the private repository `leoalavi/syllabus-sync-backups`, each proved by a test restore into a throwaway database before it's encrypted. They run on GitHub and Cloudflare, so **the founder's Mac can be off**. Full guide, including restoring: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
 
-**How they're started.** The private repository `leoalavi/syllabus-sync-backups` has an hourly schedule that backs up when the newest good backup is over 20 hours old. GitHub runs schedules only when it can: in the first two days it ran 3 of about 47 hourly slots. So Syllabus Sync's 10-minute job also starts the workflow (only if due) once the last good backup is over 22 hours old, at most every 6 hours (`lib/server/backup-monitor.ts`). That needs one token, set up once in section 13, step 3; until then it is off and only GitHub's schedule runs.
+**How they're started.** GitHub checks when it can (every few hours in practice) and backs up when the newest good backup is over 20 hours old. If the newest is over 22 hours old, Syllabus Sync's 10-minute job starts the same workflow, at most every 6 hours (`lib/server/backup-monitor.ts`).
 
-**Evidence, 11 Dec 2026**: the first automatic backup ran from the schedule on 10 Dec at 05:55 UTC: dump, test restore (33 accounts, 32 tables, 94 policies, 0 errors), encrypted upload kept to 10 Mar 2027, and the success report to Syllabus Sync. The latest backup, after the Supabase key and password change, was run by hand on 11 Dec at 01:25 UTC and also passed. In Actions, a scheduled run shows `schedule`; one started by Syllabus Sync or by hand shows `workflow_dispatch` (Syllabus Sync's are logged as "Backup dispatched" in Cloudflare Observability).
+**Evidence, 16 Dec 2026**
 
-**Alerts**: a failed run emails you (GitHub). No good backup in 30 hours emails you (Syllabus Sync, daily at 03:30 UTC). If that daily check itself stops, the next backup fails and emails you.
+- **Automatic (GitHub's schedule):** good backups on 10, 12, 13, 14 and 15 Dec, 20 to 32 hours apart.
+- **By hand:** 11 Dec, and 16 Dec at 10:35 UTC (started by the token test): 33 accounts, 32 tables and 94 policies restored with 0 errors, uploaded, kept to 16 Mar 2027, and reported to Syllabus Sync.
+- **Started by Syllabus Sync:** not yet seen. The token works and is on the live Worker. It will show in the Backup runs as `workflow_dispatch`, and as "Backup dispatched" in Cloudflare Observability.
+
+**Alerts:** a failed run emails you (GitHub). No good backup in 30 hours emails you (Syllabus Sync, daily at 03:30 UTC). If that daily check itself stops, the next backup fails and emails you.
+
+**Cost:** none. About 5 MB of 500 MB, and under 300 of 2,000 minutes a month.
+
+**Not backed up:** profile photos (one file), Worker and Edge Function secrets, Supabase sign-in settings, Cloudflare DNS and Access. How to recover each: the guide, "Not in any backup". The University review database isn't backed up either; its data is synthetic and can be seeded again.
+
+**Nothing recurring is kept on the Mac**, and no local automation exists. The old folder `~/Documents/Syllabus-Sync-Backups` no longer exists; every off-site backup is still on GitHub.
 
 ## 6. Credentials
 
@@ -104,6 +128,17 @@ CLOUDFLARE_ACCOUNT_ID=d630de5216d2cdc67a6497b7fc709ea4 npx wrangler secret put <
 
 - **Supabase**: one secret key, `workers_2026_12`, on both production Workers (as `SUPABASE_SERVICE_ROLE_KEY`) and used by the edge functions. The old `production` and `default` keys are deleted and the legacy JWT keys disabled; never re-enable them. The database password was replaced on 11 Dec 2026 and is in the password manager; nothing in the apps uses it (the CLI asks for it at `supabase db push`). Backups use their own `backup_reader` login (GitHub secret `BACKUP_DB_PASSWORD`). To replace the key again: `scripts/rotate-supabase-credentials.sh` (hidden prompts, checks real database work after each step, resumable with `--from`). The edge functions prefer a secret key named `default`, otherwise any; with one key, that's it.
 - **Backup start token** (`BACKUP_DISPATCH_TOKEN` on `syllabus-sync-production`): a fine-grained GitHub token for the backups repository only, with Actions read and write. When it expires, GitHub emails you; run `scripts/setup-backup-dispatch.sh` with a new one. If it stops working, only GitHub's schedule runs and the 30-hour alert still works.
+- **Expiry:**
+
+  | Credential                                                                   | Expires                                                               |
+  | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+  | Backup start token                                                           | 1 year from 16 Dec 2026 if created as instructed. GitHub emails first |
+  | Supabase, Resend, OpenRouteService, Google, Transport for NSW and VAPID keys | None recorded                                                         |
+  | Website certificates                                                         | Feb to Mar 2027; Cloudflare renews them                               |
+  | Domains                                                                      | Apr, Jul and Aug 2027 (section 11)                                    |
+
+- **Google keys:** six in the Google Cloud project "Sylla" and two in "Syllabus Sync Review", all created since Nov 2026 and all restricted. Billing showed A$0.00.
+- **Google sign-in client** (number starting `886749`): not in any project opened in the founder's Google account on 16 Dec. Find which account owns it before changing Google sign-in; if that account closed, Google sign-in would stop (7 accounts use it).
 - **VAPID**: don't replace it unless it leaks; that cancels every student's notifications.
 - `syllabus-sync-preview` is an old staging Worker holding an old, now-deleted Supabase key and the deleted Upstash address; nothing uses it. Delete it in Cloudflare when convenient.
 
@@ -119,7 +154,7 @@ CLOUDFLARE_ACCOUNT_ID=d630de5216d2cdc67a6497b7fc709ea4 npx wrangler secret put <
 | Data lost or damaged   | Stop writing to the database. Restore into a **new** project (`operations/backup-and-recovery.md`)                                                                               |
 | Personal data exposed  | Stop the exposure, keep the evidence, and get advice promptly on whether the [Notifiable Data Breaches scheme](https://www.oaic.gov.au/privacy/notifiable-data-breaches) applies |
 
-**University review environment**: leave it alone while the University is reviewing. Don't reset its data, change passwords, send codes to the University mailbox or redeploy. It uses its own Supabase project (`hellzfoicjzyibugdfzb`) with synthetic data and its own keys, so production changes don't reach it. Reviewer guide and runbook: `review/`.
+**University review environment**: leave it alone while the University is reviewing. Don't reset its data, change passwords, send codes to the University mailbox or redeploy. It uses its own Supabase project (`hellzfoicjzyibugdfzb`) with synthetic data and its own keys, so production changes don't reach it. Reviewer guide and runbook: `docs/review/`.
 
 ## 8. Turning on Sylla's live AI
 
@@ -148,7 +183,7 @@ No daily work.
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | An alert email             | **Act:** Uptime, Watch or Backup failed; backup overdue; Better Stack; Sentry (new error); a GitHub security alert rated high or critical. One failed Uptime run followed by a pass needs nothing                                                             |
 | Every month, 10 minutes    | Merge safe dependency updates (CI must pass). Check Actions shows a successful Backup in the last day. Glance at Supabase, Cloudflare and Resend usage                                                                                                        |
-| Every 3 months, 30 minutes | Copy new backups off the Mac and delete copies over 90 days old. Try decrypting one backup                                                                                                                                                                    |
+| Every 3 months, 30 minutes | Download the newest backup to the external SSD, check it opens, and delete copies over 90 days old (`operations/backup-and-recovery.md`)                                                                                                                      |
 | Every year                 | Renew the domains before they expire (`pouyaalavi.dev` Apr, `syllabus-sync.app` Jul, `leoalavi.dev` Aug 2027): Cloudflare → Domain Registration. Renew the backup start token. Update unit data and academic dates (if permitted). Re-read the privacy policy |
 
 Commit something to this repository at least every 60 days, or GitHub switches off `uptime.yml`'s schedule (Actions → Uptime → Enable). The private backups repository isn't affected.
@@ -156,27 +191,27 @@ Commit something to this repository at least every 60 days, or GitHub switches o
 ## 12. Known limits and open exposure
 
 - Free plans: Cloudflare Workers Free (100,000 requests a day; all five cron triggers used), Supabase Free (no support, no automatic backups), GitHub Free (2,000 private Actions minutes a month), Resend Free. Nothing is billed.
-- Automatic backups: one scheduled backup has been proved; the Syllabus Sync starter is unit-tested but runs for real only once its token is set and a backup is 22 hours late.
+- Place search in Campus Navigation returns campus places only: Google's paid search is off (`PLACES_SEARCH_ENABLED`).
 - A restore has been rehearsed into throwaway databases, not onto a new hosted project.
 - Email reminders aren't built (the Settings page says so). Push reminders are.
 - Legal pages are drafts, in English only; the Vercel history note is on branch `legal/vercel-history-note`.
-- Signed-in flows, Google sign-in, real-phone push and Campus Navigation on a real phone are tested by hand only (section 13, step 5).
+- CI doesn't run the signed-in browser tests. To run them: start Docker and `npx supabase start`, create a local test user, set `E2E_EMAIL` and `E2E_PASSWORD`, point the app at the local database, and add `--workers=1 --timeout=240000`.
 - Campus Navigation's iOS build fails on this Mac (Xcode 27.2's `lipo` rejects Flutter 3.44's architecture check); it builds in CI on macOS 15.
 - No DMARC record on the three email domains (unchanged; mail flows).
-- **Public Git history still contains University material**, though none is in the current files or the live sites: in `syllabus-sync`, the review brief and email draft to the University (`docs/review/`), demo email drafts, the University logo and map-scraping scripts; in `campus-navigation`, the University map PDFs, overlays, location guides and exam-site lists (`MAP_Data/`, `MQ_Full.geojson`). Removing them needs a history rewrite and force-push, which hasn't been approved; forks, caches and archives may hold copies regardless.
+- **Public Git history still contains University material**, though none is in the current files or the live sites: in `syllabus-sync`, the review brief and email draft to the University (`docs/review/`), demo email drafts, the University logo and map-scraping scripts; in `campus-navigation`, the University map PDFs, overlays, location guides and exam-site lists (`MAP_Data/`, `MQ_Full.geojson`). Early-2026 Google keys are there too; none is in the founder's Google projects (one is known to have expired), but their own status wasn't tested. The old OpenRouteService key there is revoked. No database, email or GitHub credential was found. Removing these needs a history rewrite and force-push, which hasn't been approved; forks, caches and archives may hold copies regardless.
 
-## 13. Founder's final sitting
+## 13. Founder's remaining steps
 
-In this order. Nothing here reads the clipboard; every secret goes in at a hidden prompt.
+1. **Fix the health monitor (1 min).** [Better Stack](https://incidents.betterstack.com/team/t655126/monitors/5432050/edit): keep "URL contains a keyword", replace the keyword with `degraded`, save.
+2. **Live smoke test (10 min).** Sign in to Syllabus Sync with your password, add a deadline, reload, delete it. Open Sylla: it knows you're signed in. Sign out: Sylla is signed out too. Try **Continue with Google**. On your phone, with notifications on, a deadline due in 1 hour 5 minutes with a 1-hour reminder sends one notification within 10 minutes.
+3. **Copy the backup to the external SSD (2 min).** In Finder, copy `Documents/Syllabus-Sync-Backup-for-SSD` to the drive, then delete it from the Mac. To check it opens with your key, see "One copy on an external drive" in `operations/backup-and-recovery.md`.
 
-1. **Passwords and backup keys (10 min).** Follow "Keep the keys and copies safe" in `operations/backup-and-recovery.md`: copy the Keychain items `syllabus-sync-backup-age`, `syllabus-sync-db-backup` and `syllabus-sync-vapid-private` into your password manager (`open -b com.apple.keychainaccess`).
-2. **Backups off the Mac (5 min).** Plug in a USB drive, then `cp -R ~/Documents/Syllabus-Sync-Backups/db-* /Volumes/BACKUP/` (replace `BACKUP` with the drive's name). Keep it apart from the Mac.
-3. **Reliable backups (5 min).** Create a token at https://github.com/settings/personal-access-tokens/new: name `syllabus-sync-backup-dispatch`, expiration 1 year, resource owner `leoalavi`, only `leoalavi/syllabus-sync-backups`, Repository permissions → **Actions: Read and write**, nothing else. Then `cd ~/Documents/Projects/Syllabus-Sync && scripts/setup-backup-dispatch.sh` and paste it at the hidden prompt. It proves the token can start the workflow, stores it on the Worker and waits for the test run.
-4. **Monitoring (30 min).**
-   - [Sentry](https://sentry.io/signup/), free Developer plan, no pay-as-you-go budget. Two projects: `syllabus-sync` (platform **Next.js**) and `sylla` (platform **Browser JavaScript**). Skip the wizards. In each: Settings → **Security & Privacy** → turn on **Prevent Storing of IP Addresses**, leave the data scrubbers on; Settings → **Client Keys (DSN)** → copy the DSN. Alerts → keep the default "new issue" email only.
-   - [Better Stack](https://betterstack.com/users/sign-up), free plan, email alerts, 3-minute checks: `https://www.syllabus-sync.app/api/health` (alert when it doesn't contain `"status":"healthy"`), `https://www.syllabus-sync.app/login` and `https://sylla.syllabus-sync.app` (alert when unavailable). Set "confirm after 2 failures" so a blip doesn't email.
-   - Then `scripts/finish-monitoring.sh`: paste the two DSNs (hidden), type `deploy` (and Enter, then `keep`) for Syllabus Sync, `deploy` for Sylla. If it stops, resume with `--from syllabus-sync`, `--from sylla` or `--check`. Finish with its one-line console test on each site; each Sentry project should show "monitoring test". Resolve it.
-5. **Smoke test (15 min).** On a computer: sign in to Syllabus Sync with your password; sign out; a wrong password gives a clear error. Sign in with Google (an email account must be refused with "please log in with email"). Open Sylla from Syllabus Sync: it knows you're signed in without signing in again, and replies are labelled previews. Add a deadline, reload, delete it. Campus: the map loads and a walking route appears. On your phone, with notifications on: a deadline due in 1 hour 5 minutes with a 1-hour reminder sends one notification within 10 minutes. Campus Navigation debug build on a phone: allow location, search a building, get a route, open nearby stops.
-6. **Clipboard incident.** If anything secret was on your clipboard on 9 Dec 2026 when it was sent to HeiGIT (`.audit-2026-11/INCIDENT_2026-12-09_CLIPBOARD.md`), change it. Otherwise nothing to do.
-7. **Raouf.** Send `.audit-2026-11/MESSAGE_FOR_RAOUF.md` yourself.
-8. **Approvals, when ready.** Privacy policy and terms (`legal/REVIEW_NOTES.md`; merge `legal/vercel-history-note` with them). Live AI, registrations and the store release wait for the University (sections 8 to 10).
+**Approvals, when ready:** privacy policy and terms (`legal/REVIEW_NOTES.md`; merge `legal/vercel-history-note` with them). Live AI, registrations and the store release wait for the University (sections 8 to 10).
+
+## 14. Starting development again
+
+1. `git pull` in `Syllabus-Sync`, `Sylla` and `campus-navigation`. Read sections 1, 6 and 12 here.
+2. Syllabus Sync and Sylla: Node 22, `npm ci`, then `npm run dev`. Campus Navigation: Flutter, `flutter pub get`, `flutter test`. Set-up details: `docs/setup/ENVIRONMENT_SETUP.md`.
+3. Use a local database (`npx supabase start`, needs Docker and several GB), never production.
+4. Merge waiting security updates first, one repository at a time, with CI passing.
+5. Before any migration, run the Backup workflow by hand. Deploy as in section 4, then run the smoke test.
