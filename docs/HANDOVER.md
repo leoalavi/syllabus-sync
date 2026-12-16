@@ -53,6 +53,7 @@ Not tested on the live site since the 11 Dec key change: a real sign-in (the las
 
 - [ ] The University's written position: map and overlays, Handbook facts and dates, Unit Guides, disclaimer wording, app-store distribution, student IP, and on-campus promotion.
 - [ ] Photographers of some Campus Navigation photos (`campus-navigation/docs/ASSET_INVENTORY.md`).
+- [ ] Raouf: confirm ownership of the Google sign-in client and the early-2026 Google keys (sections 6 and 12). Nothing needs changing for the sites to keep working.
 
 **Only when launching:** sections 8 to 10.
 
@@ -67,9 +68,9 @@ Not tested on the live site since the 11 Dec key change: a real sign-in (the las
 | Scheduled jobs, errors  | [Cloudflare](https://dash.cloudflare.com) → Workers → the Worker → Observability. Error type and place only, never students' text                                                                                                                                                                                                                                                                                            |
 | Security                | GitHub Dependabot and secret-scanning alerts on all three repositories                                                                                                                                                                                                                                                                                                                                                       |
 
-**Better Stack** (free plan, founder's account) checks `www.syllabus-sync.app/login`, `sylla.syllabus-sync.app` and `www.syllabus-sync.app/api/health` every 3 minutes and emails. The health page answers 200 with `degraded` when the database is down, so that monitor must look at the text, not just the status: alert when the page **contains** the keyword `degraded`. On 16 Dec it held a mistyped keyword and could never alert (section 13, step 1).
+**Better Stack** (free plan, founder's account, email to the founder only) checks three pages every 3 minutes. `www.syllabus-sync.app/login` and `sylla.syllabus-sync.app` alert when they're unavailable. `www.syllabus-sync.app/api/health` alerts when the page **contains** `degraded`, because it answers 200 with that word when the database is down. Tested on 16 Dec: with the keyword briefly set to a word on the page (`healthy`), an incident opened within seconds and the email arrived; it was then set back to `degraded`. That incident is a test. If the whole site is down, the sign-in page monitor is the one that alerts.
 
-**Sentry is not on.** Both apps are built for it, with no default personal data, no session replay, no tracing, and every event scrubbed (`lib/observability/sentry-scrub.ts`, `Sylla/components/monitoring`; tested), but no project address (DSN) has been saved or deployed. It's optional: Cloudflare Observability already records server errors. To turn it on, create a Next.js project `syllabus-sync` and a Browser JavaScript project `sylla` on Sentry's free plan, turn on **Prevent Storing of IP Addresses** in each, and run `scripts/finish-monitoring.sh`. Required before live AI or a public launch.
+**Sentry stays off** (founder's decision, 16 Dec 2026); Cloudflare Observability already records server errors. Both apps are built for it, with every event scrubbed (`lib/observability/sentry-scrub.ts`, `Sylla/components/monitoring`), but no project address (DSN) is saved or deployed. It's required before live AI or a public launch. To turn it on, create a Next.js project `syllabus-sync` and a Browser JavaScript project `sylla` on Sentry's free plan, turn on **Prevent Storing of IP Addresses** in each, and run `scripts/finish-monitoring.sh`.
 
 **Visitor analytics (Cloudflare Web Analytics) stays off** until the privacy policy that describes it is published; then run `scripts/finish-monitoring.sh --with-analytics`. An old, disabled zone-wide site for `syllabus-sync.app` is listed in Web Analytics; leave it disabled.
 
@@ -96,7 +97,7 @@ npm run cf:smoke -- https://www.syllabus-sync.app
 E2E_BASE_URL=https://www.syllabus-sync.app npm run test:e2e -- e2e/public-and-guards.spec.ts
 ```
 
-The manual part is in section 13, step 2.
+The manual part is in section 13, step 1.
 
 ## 5. Backups
 
@@ -108,7 +109,7 @@ Encrypted, kept 90 days in the private repository `leoalavi/syllabus-sync-backup
 
 - **Automatic (GitHub's schedule):** good backups on 10, 12, 13, 14 and 15 Dec, 20 to 32 hours apart.
 - **By hand:** 11 Dec, and 16 Dec at 10:35 UTC (started by the token test): 33 accounts, 32 tables and 94 policies restored with 0 errors, uploaded, kept to 16 Mar 2027, and reported to Syllabus Sync.
-- **Started by Syllabus Sync:** not yet seen. The token works and is on the live Worker. It will show in the Backup runs as `workflow_dispatch`, and as "Backup dispatched" in Cloudflare Observability.
+- **Started by Syllabus Sync: not verified.** The token passed its test and is on the live Worker, but no backup has been over 22 hours old since, and production data wasn't changed to simulate one. The first real case will show in the Backup runs as `workflow_dispatch` that nobody started by hand, and as "Backup dispatched" in Cloudflare Observability. If it doesn't work, GitHub's schedule still makes the backups and the 30-hour alert still emails you.
 
 **Alerts:** a failed run emails you (GitHub). No good backup in 30 hours emails you (Syllabus Sync, daily at 03:30 UTC). If that daily check itself stops, the next backup fails and emails you.
 
@@ -138,7 +139,7 @@ CLOUDFLARE_ACCOUNT_ID=d630de5216d2cdc67a6497b7fc709ea4 npx wrangler secret put <
   | Domains                                                                      | Apr, Jul and Aug 2027 (section 11)                                    |
 
 - **Google keys:** six in the Google Cloud project "Sylla" and two in "Syllabus Sync Review", all created since Nov 2026 and all restricted. Billing showed A$0.00.
-- **Google sign-in client** (number starting `886749`): not in any project opened in the founder's Google account on 16 Dec. Find which account owns it before changing Google sign-in; if that account closed, Google sign-in would stop (7 accounts use it).
+- **Google sign-in client** (project number 886749619590): Google names **Raouf's** Google account as its support contact, and the founder's account has no access to the project. So it's almost certainly in Raouf's account; only Raouf can confirm that, or change it. Seven accounts sign in with it: Raouf shouldn't delete that project or client. To move it, create a client in the founder's project, put it in Supabase, test it, and only then retire the old one.
 - **VAPID**: don't replace it unless it leaks; that cancels every student's notifications.
 - `syllabus-sync-preview` is an old staging Worker holding an old, now-deleted Supabase key and the deleted Upstash address; nothing uses it. Delete it in Cloudflare when convenient.
 
@@ -198,13 +199,12 @@ Commit something to this repository at least every 60 days, or GitHub switches o
 - CI doesn't run the signed-in browser tests. To run them: start Docker and `npx supabase start`, create a local test user, set `E2E_EMAIL` and `E2E_PASSWORD`, point the app at the local database, and add `--workers=1 --timeout=240000`.
 - Campus Navigation's iOS build fails on this Mac (Xcode 27.2's `lipo` rejects Flutter 3.44's architecture check); it builds in CI on macOS 15.
 - No DMARC record on the three email domains (unchanged; mail flows).
-- **Public Git history still contains University material**, though none is in the current files or the live sites: in `syllabus-sync`, the review brief and email draft to the University (`docs/review/`), demo email drafts, the University logo and map-scraping scripts; in `campus-navigation`, the University map PDFs, overlays, location guides and exam-site lists (`MAP_Data/`, `MQ_Full.geojson`). Early-2026 Google keys are there too; none is in the founder's Google projects (one is known to have expired), but their own status wasn't tested. The old OpenRouteService key there is revoked. No database, email or GitHub credential was found. Removing these needs a history rewrite and force-push, which hasn't been approved; forks, caches and archives may hold copies regardless.
+- **Public Git history still contains University material**, though none is in the current files or the live sites: in `syllabus-sync`, the review brief and email draft to the University (`docs/review/`), demo email drafts, the University logo and map-scraping scripts; in `campus-navigation`, the University map PDFs, overlays, location guides and exam-site lists (`MAP_Data/`, `MQ_Full.geojson`). Six Google API keys from January to April 2026 are there too (one in `syllabus-sync`, five in `campus-navigation`). Four were first committed by Raouf and two by the founder. None is a current key: all current ones were created since November 2026, and none of the six shows as recently deleted in the founder's project. One was rejected by Google as expired in early December; **whether the other five still work isn't confirmed**. Whoever owns them can check in Google Cloud → Credentials and delete any dated before November 2026 that nothing uses. The old OpenRouteService key there is revoked. No database, email or GitHub credential was found. Removing these needs a history rewrite and force-push, which hasn't been approved; forks, caches and archives may hold copies regardless.
 
 ## 13. Founder's remaining steps
 
-1. **Fix the health monitor (1 min).** [Better Stack](https://incidents.betterstack.com/team/t655126/monitors/5432050/edit): keep "URL contains a keyword", replace the keyword with `degraded`, save.
-2. **Live smoke test (10 min).** Sign in to Syllabus Sync with your password, add a deadline, reload, delete it. Open Sylla: it knows you're signed in. Sign out: Sylla is signed out too. Try **Continue with Google**. On your phone, with notifications on, a deadline due in 1 hour 5 minutes with a 1-hour reminder sends one notification within 10 minutes.
-3. **Copy the backup to the external SSD (2 min).** In Finder, copy `Documents/Syllabus-Sync-Backup-for-SSD` to the drive, then delete it from the Mac. To check it opens with your key, see "One copy on an external drive" in `operations/backup-and-recovery.md`.
+1. **Live smoke test (10 min).** Sign in to Syllabus Sync with your password, add a deadline, reload, delete it. Open Sylla: it knows you're signed in. Sign out: Sylla is signed out too. Try **Continue with Google**. On your phone, with notifications on, a deadline due in 1 hour 5 minutes with a 1-hour reminder sends one notification within 10 minutes.
+2. **Check the backup on the external SSD (2 min).** The file is `syllabus-sync-20261216T103550Z.tar.age` (472,811 bytes). It was prepared in `Documents` on 16 Dec and was no longer on the Mac that evening. If it isn't on the drive, download it again: the same backup is on GitHub until 16 Mar 2027. Commands to download it and to check your key opens it: "One copy on an external drive" in `operations/backup-and-recovery.md`.
 
 **Approvals, when ready:** privacy policy and terms (`legal/REVIEW_NOTES.md`; merge `legal/vercel-history-note` with them). Live AI, registrations and the store release wait for the University (sections 8 to 10).
 
