@@ -25,12 +25,12 @@ Configure the following variables in the Vercel Dashboard under **Settings > Env
 
 ### Core Application
 
-| Variable                        | Visibility | Description                                                                                                  |
-| :------------------------------ | :--------- | :----------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Public     | Supabase project URL.                                                                                        |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public     | Supabase anonymous/public key.                                                                               |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Secret     | Supabase service role key. Server-side only.                                                                 |
-| `NEXT_PUBLIC_APP_URL`           | Public     | Primary production domain (e.g., `https://www.syllabus-sync.app`). Falls back to `VERCEL_URL` if not set.      |
+| Variable                        | Visibility | Description                                                                                               |
+| :------------------------------ | :--------- | :-------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Public     | Supabase project URL.                                                                                     |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public     | Supabase anonymous/public key.                                                                            |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Secret     | Supabase service role key. Server-side only.                                                              |
+| `NEXT_PUBLIC_APP_URL`           | Public     | Primary production domain (e.g., `https://www.syllabus-sync.app`). Falls back to `VERCEL_URL` if not set. |
 
 ### Email (Resend)
 
