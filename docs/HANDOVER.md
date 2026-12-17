@@ -109,7 +109,7 @@ Encrypted, kept 90 days in the private repository `leoalavi/syllabus-sync-backup
 
 - **Automatic (GitHub's schedule):** good backups on 10, 12, 13, 14 and 15 Dec, 20 to 32 hours apart.
 - **By hand:** 11 Dec, and 16 Dec at 10:35 UTC (started by the token test): 33 accounts, 32 tables and 94 policies restored with 0 errors, uploaded, kept to 16 Mar 2027, and reported to Syllabus Sync.
-- **Started by Syllabus Sync: not verified.** The token passed its test and is on the live Worker, but no backup has been over 22 hours old since, and production data wasn't changed to simulate one. The first real case will show in the Backup runs as `workflow_dispatch` that nobody started by hand, and as "Backup dispatched" in Cloudflare Observability. If it doesn't work, GitHub's schedule still makes the backups and the 30-hour alert still emails you.
+- **Started by Syllabus Sync: verified 17 Dec 2026.** With the newest backup 22 hours old, the 10-minute job started the workflow at 08:40:29 UTC (`backup_last_dispatch`). GitHub's run began 3 seconds later and the backup succeeded at 08:41:54. Nothing was changed to trigger it. GitHub shows the founder as the starter, because the token is the founder's.
 
 **Alerts:** a failed run emails you (GitHub). No good backup in 30 hours emails you (Syllabus Sync, daily at 03:30 UTC). If that daily check itself stops, the next backup fails and emails you.
 
