@@ -1,11 +1,15 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { APP_CONFIG } from '@/lib/config';
+import { TERMS } from '@/lib/legal/terms';
 import TermsClient from './terms-client';
 
 export const metadata: Metadata = {
   title: `Terms of Use — ${APP_CONFIG.name}`,
   description: 'Terms of use for Syllabus Sync, Sylla and Campus Navigation.',
+  alternates: { canonical: '/terms' },
+  // Unapproved drafts stay out of search results until they are published.
+  robots: TERMS.status === 'draft' ? { index: false, follow: true } : undefined,
   openGraph: {
     title: `Terms of Use — ${APP_CONFIG.name}`,
     description: 'Terms of use for Syllabus Sync, Sylla and Campus Navigation.',

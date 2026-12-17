@@ -6,6 +6,7 @@ import AboutClient from './about-client';
 export const metadata: Metadata = {
   title: `About — ${APP_CONFIG.name}`,
   description: APP_CONFIG.fullDescription,
+  alternates: { canonical: '/about' },
   openGraph: {
     title: `About — ${APP_CONFIG.name}`,
     description: APP_CONFIG.fullDescription,

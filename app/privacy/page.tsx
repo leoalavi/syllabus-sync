@@ -1,12 +1,16 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { APP_CONFIG } from '@/lib/config';
+import { PRIVACY_POLICY } from '@/lib/legal/privacy-policy';
 import PrivacyPolicyClient from './privacy-client';
 
 export const metadata: Metadata = {
   title: `Privacy Policy — ${APP_CONFIG.name}`,
   description:
     'How Syllabus Sync, Sylla and Campus Navigation collect, use and protect personal information.',
+  alternates: { canonical: '/privacy' },
+  // Unapproved drafts stay out of search results until they are published.
+  robots: PRIVACY_POLICY.status === 'draft' ? { index: false, follow: true } : undefined,
   openGraph: {
     title: `Privacy Policy — ${APP_CONFIG.name}`,
     description:

@@ -6,6 +6,7 @@ import ContactClient from './contact-client';
 export const metadata: Metadata = {
   title: `Contact — ${APP_CONFIG.name}`,
   description: `Get in touch with the ${APP_CONFIG.name} team. Send feedback, report bugs, or ask questions.`,
+  alternates: { canonical: '/contact' },
   openGraph: {
     title: `Contact — ${APP_CONFIG.name}`,
     description: `Get in touch with the ${APP_CONFIG.name} team. Send feedback, report bugs, or ask questions.`,

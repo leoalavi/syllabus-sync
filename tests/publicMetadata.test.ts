@@ -8,9 +8,10 @@ describe('public metadata routes', () => {
     const siteOrigin = new URL(APP_CONFIG.url).origin;
     expect(robots().sitemap).toBe(`${siteOrigin}/sitemap.xml`);
 
+    // /terms and /privacy are unpublished drafts, so they are left out.
     const entries = sitemap();
     expect(entries.map((entry) => entry.url)).toEqual(
-      ['/about', '/contact', '/terms', '/privacy'].map((path) => `${siteOrigin}${path}`),
+      ['/about', '/contact'].map((path) => `${siteOrigin}${path}`),
     );
   });
 });
