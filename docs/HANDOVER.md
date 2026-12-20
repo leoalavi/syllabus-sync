@@ -19,7 +19,9 @@ Everything runs on Cloudflare and Supabase. **Vercel is gone**: the projects wer
 | Astronomy Open Night | https://aon.syllabus-sync.app                                              | Cloudflare Worker `astronomy-open-night`; its Android APK is a release in Raouf's `syllabus-sync-info-site` repository |
 | Founder's site       | https://www.leoalavi.dev                                                   | Cloudflare Worker `portfolio`; deploy and rollback in its README                                                       |
 
-Redirects are Cloudflare Redirect Rules (308, keep the path and query): `syllabus-sync.app` → `www`, and `leoalavi.dev`, `pouyaalavi.dev`, `www.pouyaalavi.dev` → `www.leoalavi.dev`. All four domains are registered with Cloudflare Registrar; their email is Cloudflare Email Routing (MX, SPF and DKIM in each zone), and Syllabus Sync's own email is sent by Resend from `send.syllabus-sync.app`. Certificates are Cloudflare's and renew themselves.
+Redirects are Cloudflare Redirect Rules (308, keep the path and query): `syllabus-sync.app` → `www`, and `leoalavi.dev`, `pouyaalavi.dev`, `www.pouyaalavi.dev` → `www.leoalavi.dev`. All four domains are registered with Cloudflare Registrar; their email is Cloudflare Email Routing (MX, SPF and DKIM in each zone), and Syllabus Sync's own email is sent by Resend from `send.syllabus-sync.app`.
+
+Addresses at `syllabus-sync.app` (Email Routing, forwarding only; nothing sends from them): `leo@` is the current address (added 20 Dec 2026), `pouya@` is kept as a legacy alias, and both forward to the same personal Gmail. `raouf@` points at an address that was never verified, so it delivers nothing. The catch-all is off. Public contact pages, legal pages and the backup alert still use `leo@leoalavi.dev` (`APP_CONFIG.contactEmail` in `lib/config.ts`). Certificates are Cloudflare's and renew themselves.
 
 Deliberately off: registrations, live AI, visitor analytics, the University's map and content, Campus Navigation's store release, and automatic deployment (Workers Builds).
 
