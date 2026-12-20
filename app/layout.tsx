@@ -75,7 +75,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    // Same identifiers as leoalavi.dev and the information website.
+    '@id': 'https://www.syllabus-sync.app/#organization',
     name: APP_CONFIG.name,
+    founder: [
+      {
+        '@type': 'Person',
+        '@id': 'https://www.leoalavi.dev/#person',
+        name: 'Leo Alavi',
+        url: 'https://www.leoalavi.dev',
+      },
+      {
+        '@type': 'Person',
+        '@id': 'https://info.syllabus-sync.app/#raouf-abedini',
+        name: 'Mohammad Raouf Abedini',
+        sameAs: 'https://github.com/Raoof128',
+      },
+    ],
     // The organisation described here is Syllabus Sync, so both the URL and the
     // logo must resolve against this app's own origin rather than the
     // university's website.
