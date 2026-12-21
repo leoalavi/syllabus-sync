@@ -1,6 +1,6 @@
 # Handover guide
 
-**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 16 December 2026: active development is closed and the products are in maintenance mode.
+**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 21 December 2026: active development is closed and the products are in maintenance mode.
 
 This repository is public, so credentials, University correspondence and incident records are kept in a private folder on the founder's Mac (`.audit-2026-11/`, start with its `README.md`).
 
@@ -25,25 +25,32 @@ Addresses at `syllabus-sync.app` (Email Routing, forwarding only; nothing sends 
 
 Deliberately off: registrations, live AI, visitor analytics, the University's map and content, Campus Navigation's store release, and automatic deployment (Workers Builds).
 
-**Versions on 16 Dec 2026**
+**Versions on 21 Dec 2026**
 
-| What                       | Version                                                     | Commit                                                                                  |
-| -------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `syllabus-sync-production` | `a8907e39` (backup token added to `e3d21994`)               | app code of `syllabus-sync` `12d8b808`; later commits change only scripts and documents |
-| `sylla-production`         | `1a8d6068`                                                  | `Sylla` `7100312`                                                                       |
-| Campus Navigation          | Edge Functions as deployed 8 Dec; app 1.0.0+1, not released | `campus-navigation` `463a0bf`                                                           |
-| Review Workers             | Unchanged since 2 Dec                                       |                                                                                         |
+| What                       | Version                                                     | Commit                                                                     |
+| -------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `syllabus-sync-production` | `6ddb8d0e`                                                  | `syllabus-sync` `d2bc08eb` (adds the founders to the organisation data)    |
+| `sylla-production`         | `71017c0d`                                                  | `Sylla` `f524253`                                                          |
+| `syllabus-sync-info`       | `0d6c30ff`                                                  | `syllabus-sync-info-site` `751d28a`                                        |
+| `astronomy-open-night`     | `120dbfb3` (web build 1.0.0+6)                              | `MQ-Astronomy-Open-Night-2026` `382e1dc`, deployed from the info-site repo |
+| `portfolio`                | `25834159`                                                  | `portfolio` `287ae80`                                                      |
+| Campus Navigation          | Edge Functions as deployed 8 Dec; app 1.0.0+1, not released | `campus-navigation` `463a0bf`                                              |
+| Review Workers             | Unchanged since 2 Dec                                       |                                                                            |
 
-**Last full check, 16 Dec 2026**
+To roll back any of these, deploy the version that was live before it (`npx wrangler versions list --name <worker>`, then `versions deploy <version>@100%`). Before 21 Dec they were: `dbcf587e` (Syllabus Sync), `60fa60f3` (information site), `da937851` (Astronomy Open Night) and `6601ebf3` (portfolio). Don't roll Astronomy Open Night back to `da937851`: it was a dashboard upload without the single-page fallback, so reloading an app page such as `/program` returned 404.
 
-| Passed                                                                 | How                                                                                                        |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Public pages, guards, phone layouts                                    | 9 smoke checks and 51 browser tests against the live site                                                  |
-| Signed-in pages, sign-in, wrong password, sign-out, console errors     | 21 browser tests on a local copy with a local database (CI skips these: they need a test account)          |
-| Walking, driving and transit routes; OpenRouteService; live departures | Real requests to the live functions; requests without our key are refused (401)                            |
-| Sylla preview chat, its cooldown, live AI off                          | Live requests                                                                                              |
-| Sylla and Campus Navigation                                            | 265 and 806 tests; CI builds Android, iOS and web                                                          |
-| Review sites                                                           | All paths behind Cloudflare Access; only the founder's and the University reviewer's addresses are allowed |
+**Last full check, 21 Dec 2026** (rows without a date were last done on 16 Dec)
+
+| Passed                                                                 | How                                                                                                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Public pages, guards, phone layouts                                    | 9 smoke checks and 51 browser tests against the live site, 21 Dec                                      |
+| Signed-in pages, sign-in, wrong password, sign-out, console errors     | 21 browser tests on a local copy with a local database (CI skips these: they need a test account)      |
+| Walking, driving and transit routes; OpenRouteService; live departures | Real requests to the live functions; requests without our key are refused (401)                        |
+| Sylla preview chat, its cooldown, live AI off                          | Live requests, 21 Dec                                                                                  |
+| Sylla and Campus Navigation                                            | 265 and 806 tests, 21 Dec; CI builds Android, iOS and web                                              |
+| Information site and Astronomy Open Night                              | 45 unit and 59 browser tests (info), 1,751 tests and 22 browser tests (AON), 21 Dec                    |
+| Search: sitemaps, canonicals, links                                    | 27 sitemap URLs, 33 assets and 89 links on the four public sites, 21 Dec                               |
+| Review sites                                                           | All paths behind Cloudflare Access, 21 Dec; only the founder's and the University reviewer's addresses |
 
 Not tested on the live site since the 11 Dec key change: a real sign-in (the last was 8 Dec), Google sign-in past Google's page, a real push notification, and Campus Navigation on a physical phone.
 
@@ -197,7 +204,10 @@ Commit something to this repository at least every 60 days, or GitHub switches o
 - Place search in Campus Navigation returns campus places only: Google's paid search is off (`PLACES_SEARCH_ENABLED`).
 - A restore has been rehearsed into throwaway databases, not onto a new hosted project.
 - Email reminders aren't built (the Settings page says so). Push reminders are.
-- Legal pages are drafts, in English only; the Vercel history note is on branch `legal/vercel-history-note`.
+- Legal pages are drafts, in English only; the Vercel history note is on branch `legal/vercel-history-note`. On the information site, the website terms and the placeholder `/status` page are `noindex` and out of the sitemap; its own privacy page is indexed but its approval is still unticked in its `docs/launch-checklist.md`.
+- Astronomy Open Night serves its app for any address, so invalid addresses there answer 200 with the app (canonical `/`), not 404. That's what keeps app pages refresh-safe; Search Console may list them as duplicates or soft 404s, which is harmless.
+- The information site's build tooling has six moderate advisories inside OpenNext's pinned dependencies; clearing them needs Next.js 16.5. Production dependencies have none.
+- Dependabot alerts are off on `portfolio`, `MQ-Astronomy-Open-Night-2026`, `syllabus-sync-backups` and Raouf's `syllabus-sync-info-site` (on for this repository, `Sylla` and `campus-navigation`).
 - CI doesn't run the signed-in browser tests. To run them: start Docker and `npx supabase start`, create a local test user, set `E2E_EMAIL` and `E2E_PASSWORD`, point the app at the local database, and add `--workers=1 --timeout=240000`.
 - Campus Navigation's iOS build fails on this Mac (Xcode 27.2's `lipo` rejects Flutter 3.44's architecture check); it builds in CI on macOS 15.
 - No DMARC record on the three email domains (unchanged; mail flows).
