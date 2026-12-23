@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
+import { BRAND_OG_IMAGE } from '@/lib/brand';
 import { APP_CONFIG } from '@/lib/config';
 import AboutClient from './about-client';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     title: `About — ${APP_CONFIG.name}`,
     description: APP_CONFIG.fullDescription,
     type: 'website',
+    images: [{ url: BRAND_OG_IMAGE, width: 1200, height: 630, alt: APP_CONFIG.name }],
   },
 };
 

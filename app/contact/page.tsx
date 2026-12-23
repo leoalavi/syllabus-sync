@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
+import { BRAND_OG_IMAGE } from '@/lib/brand';
 import { APP_CONFIG } from '@/lib/config';
 import ContactClient from './contact-client';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     title: `Contact — ${APP_CONFIG.name}`,
     description: `Get in touch with the ${APP_CONFIG.name} team. Send feedback, report bugs, or ask questions.`,
     type: 'website',
+    images: [{ url: BRAND_OG_IMAGE, width: 1200, height: 630, alt: APP_CONFIG.name }],
   },
 };
 
