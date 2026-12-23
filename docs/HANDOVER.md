@@ -1,6 +1,6 @@
 # Handover guide
 
-**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 21 December 2026: active development is closed and the products are in maintenance mode.
+**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 23 December 2026: active development is closed and the products are in maintenance mode.
 
 This repository is public, so credentials, University correspondence and incident records are kept in a private folder on the founder's Mac (`.audit-2026-11/`, start with its `README.md`).
 
@@ -25,32 +25,36 @@ Addresses at `syllabus-sync.app` (Email Routing, forwarding only; nothing sends 
 
 Deliberately off: registrations, live AI, visitor analytics, the University's map and content, Campus Navigation's store release, and automatic deployment (Workers Builds).
 
-**Versions on 21 Dec 2026**
+**Versions on 23 Dec 2026**
 
 | What                       | Version                                                     | Commit                                                                     |
 | -------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `syllabus-sync-production` | `6ddb8d0e`                                                  | `syllabus-sync` `d2bc08eb` (adds the founders to the organisation data)    |
-| `sylla-production`         | `71017c0d`                                                  | `Sylla` `f524253`                                                          |
-| `syllabus-sync-info`       | `0d6c30ff`                                                  | `syllabus-sync-info-site` `751d28a`                                        |
+| `syllabus-sync-production` | `f60558e6`                                                  | `syllabus-sync` `b394e9cb`                                                 |
+| `sylla-production`         | `75d37abe`                                                  | `Sylla` `24fd5d0`                                                          |
+| `syllabus-sync-info`       | `e92fbdd3`                                                  | `syllabus-sync-info-site` `130d7c8`                                        |
 | `astronomy-open-night`     | `120dbfb3` (web build 1.0.0+6)                              | `MQ-Astronomy-Open-Night-2026` `382e1dc`, deployed from the info-site repo |
-| `portfolio`                | `25834159`                                                  | `portfolio` `287ae80`                                                      |
+| `portfolio`                | `111c21e9`                                                  | `portfolio` `22ec068`                                                      |
 | Campus Navigation          | Edge Functions as deployed 8 Dec; app 1.0.0+1, not released | `campus-navigation` `463a0bf`                                              |
 | Review Workers             | Unchanged since 2 Dec                                       |                                                                            |
 
-To roll back any of these, deploy the version that was live before it (`npx wrangler versions list --name <worker>`, then `versions deploy <version>@100%`). Before 21 Dec they were: `dbcf587e` (Syllabus Sync), `60fa60f3` (information site), `da937851` (Astronomy Open Night) and `6601ebf3` (portfolio). Don't roll Astronomy Open Night back to `da937851`: it was a dashboard upload without the single-page fallback, so reloading an app page such as `/program` returned 404.
+To roll back any of these, deploy the version that was live before it (`npx wrangler versions list --name <worker>`, then `versions deploy <version>@100%`). Last good versions before the 23 Dec changes: `6ddb8d0e` (Syllabus Sync), `71017c0d` (Sylla), `0d6c30ff` (information site) and `d6f5fcbc` (portfolio). Never use portfolio `18a16887`: it returned errors on about 1 request in 8. Don't roll Astronomy Open Night back to `da937851`: it was a dashboard upload without the single-page fallback, so reloading an app page such as `/program` returned 404.
 
-**Last full check, 21 Dec 2026** (rows without a date were last done on 16 Dec)
+**Page cache (portfolio and information site).** Their pages are prerendered and served from a static cache (`open-next.config.ts`). Before 23 Dec every visit re-rendered them, and bursts or cancelled requests could return 500 or 503. Deploy them only with `npm run cf:deploy`, which uploads the cache; plain `wrangler deploy` doesn't.
 
-| Passed                                                                 | How                                                                                                    |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Public pages, guards, phone layouts                                    | 9 smoke checks and 51 browser tests against the live site, 21 Dec                                      |
-| Signed-in pages, sign-in, wrong password, sign-out, console errors     | 21 browser tests on a local copy with a local database (CI skips these: they need a test account)      |
-| Walking, driving and transit routes; OpenRouteService; live departures | Real requests to the live functions; requests without our key are refused (401)                        |
-| Sylla preview chat, its cooldown, live AI off                          | Live requests, 21 Dec                                                                                  |
-| Sylla and Campus Navigation                                            | 265 and 806 tests, 21 Dec; CI builds Android, iOS and web                                              |
-| Information site and Astronomy Open Night                              | 45 unit and 59 browser tests (info), 1,751 tests and 22 browser tests (AON), 21 Dec                    |
-| Search: sitemaps, canonicals, links                                    | 27 sitemap URLs, 33 assets and 89 links on the four public sites, 21 Dec                               |
-| Review sites                                                           | All paths behind Cloudflare Access, 21 Dec; only the founder's and the University reviewer's addresses |
+**Last full check, 23 Dec 2026** (rows without a date were last done on 16 Dec)
+
+| Passed                                                                 | How                                                                                                                    |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Public pages, guards, phone layouts                                    | 9 smoke checks and 51 browser tests against the live site, 23 Dec                                                      |
+| Signed-in pages, sign-in, wrong password, sign-out, console errors     | 21 browser tests on a local copy with a local database (CI skips these: they need a test account)                      |
+| Walking, driving and transit routes; OpenRouteService; live departures | Real requests to the live functions; requests without our key are refused (401)                                        |
+| Sylla preview chat, live AI off                                        | Live requests, 23 Dec                                                                                                  |
+| Sylla and Campus Navigation                                            | 266 and 806 tests, 23 Dec; CI builds Android, iOS and web                                                              |
+| Information site and Astronomy Open Night                              | 57 unit and 59 browser tests (info), 23 Dec; 1,751 tests and 22 browser tests (AON), 21 Dec                            |
+| Accessibility, console errors, layout                                  | Public pages of the portfolio, information site, Syllabus Sync and Sylla at three widths, light and dark, live, 23 Dec |
+| Bursts of requests                                                     | No errors on those four sites, 23 Dec                                                                                  |
+| Search: sitemaps, canonicals, links                                    | 27 sitemap URLs, 33 assets and 89 links on the four public sites, 21 Dec                                               |
+| Review sites                                                           | All paths behind Cloudflare Access, 23 Dec; only the founder's and the University reviewer's addresses                 |
 
 Not tested on the live site since the 11 Dec key change: a real sign-in (the last was 8 Dec), Google sign-in past Google's page, a real push notification, and Campus Navigation on a physical phone.
 
@@ -114,11 +118,12 @@ Encrypted, kept 90 days in the private repository `leoalavi/syllabus-sync-backup
 
 **How they're started.** GitHub checks when it can (every few hours in practice) and backs up when the newest good backup is over 20 hours old. If the newest is over 22 hours old, Syllabus Sync's 10-minute job starts the same workflow, at most every 6 hours (`lib/server/backup-monitor.ts`).
 
-**Evidence, 16 Dec 2026**
+**Evidence, December 2026**
 
+- **Newest checked, 22 Dec:** 33 accounts, 32 tables and 94 policies restored with 0 errors, encrypted, kept to 22 Mar 2027. Opening it with the founder's key wasn't tested.
 - **Automatic (GitHub's schedule):** good backups on 10, 12, 13, 14 and 15 Dec, 20 to 32 hours apart.
 - **By hand:** 11 Dec, and 16 Dec at 10:35 UTC (started by the token test): 33 accounts, 32 tables and 94 policies restored with 0 errors, uploaded, kept to 16 Mar 2027, and reported to Syllabus Sync.
-- **Started by Syllabus Sync: verified 17 Dec 2026.** With the newest backup 22 hours old, the 10-minute job started the workflow at 08:40:29 UTC (`backup_last_dispatch`). GitHub's run began 3 seconds later and the backup succeeded at 08:41:54. Nothing was changed to trigger it. GitHub shows the founder as the starter, because the token is the founder's.
+- **Started by Syllabus Sync: verified 17 Dec 2026.** With the newest backup 22 hours old, the 10-minute job started the workflow at 08:40:29 UTC (`backup_last_dispatch`). GitHub's run began 3 seconds later and the backup succeeded at 08:41:54. Nothing was changed to trigger it. It started another on 19 Dec. GitHub shows the founder as the starter, because the token is the founder's.
 
 **Alerts:** a failed run emails you (GitHub). No good backup in 30 hours emails you (Syllabus Sync, daily at 03:30 UTC). If that daily check itself stops, the next backup fails and emails you.
 
