@@ -89,7 +89,7 @@ export default function ContactClient() {
             <div>
               <div className="flex items-center gap-3">
                 <span className="block h-px w-8 bg-mq-primary" aria-hidden="true" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary">
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary dark:text-red-300">
                   {t('contact_reachOut')}
                 </p>
               </div>
@@ -180,7 +180,7 @@ export default function ContactClient() {
           >
             <div className="flex items-center gap-3">
               <span className="block h-px w-8 bg-mq-primary" aria-hidden="true" />
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary dark:text-red-300">
                 {t('contact_getInTouch')}
               </p>
             </div>
