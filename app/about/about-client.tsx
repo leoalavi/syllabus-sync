@@ -150,7 +150,7 @@ export default function AboutClient() {
         >
           <div className="flex items-center gap-3">
             <span className="block h-px w-8 bg-mq-primary" aria-hidden="true" />
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary dark:text-red-300">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary">
               {t('about_whatWeStandFor')}
             </p>
           </div>
@@ -190,7 +190,7 @@ export default function AboutClient() {
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
             <div className="flex items-center gap-3">
               <span className="block h-px w-8 bg-mq-primary" aria-hidden="true" />
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary dark:text-red-300">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary">
                 {t('about_whatWeBuild')}
               </p>
             </div>
@@ -235,7 +235,7 @@ export default function AboutClient() {
         >
           <div className="flex items-center gap-3">
             <span className="block h-px w-8 bg-mq-primary" aria-hidden="true" />
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary dark:text-red-300">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mq-primary">
               {t('about_theTeam')}
             </p>
           </div>

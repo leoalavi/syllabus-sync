@@ -12,6 +12,7 @@
 
   /* Brand Colors - --c-[name] format */
   --c-red: #a6192e;
+  --c-red-text: var(--c-red);
   --c-bright-red: #d6001c;
   --c-deep-red: #76232f;
   --c-magenta: #c6007e;
@@ -275,6 +276,7 @@
 
   /* mq-dark brand colors for enhanced contrast */
   --c-red: #d6001c;
+  --c-red-text: #fca5a5;
   /* mq-dark-red - brighter for dark backgrounds */
   --c-bright-red: #ff1a1a;
   /* enhanced bright red */

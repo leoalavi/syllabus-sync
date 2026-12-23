@@ -80,6 +80,7 @@
 
   /* Colors - Macquarie University Design Tokens */
   --color-mq-primary: var(--c-red);
+  --text-color-mq-primary: var(--c-red-text); /* text only: readable on dark surfaces */
   --color-mq-secondary: var(--c-sand-200);
   --color-mq-red: var(--c-red);
   --color-mq-red-bright: var(--c-bright-red);
