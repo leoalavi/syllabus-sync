@@ -12,7 +12,10 @@ set -euo pipefail
 umask 077
 : "${PGHOST:?}" "${PGPASSWORD:?}" "${AGE_RECIPIENT:?}"
 export PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE="${PGSSLMODE:-verify-full}" PGSSLROOTCERT=/ca.crt
-IMAGE="${IMAGE:-public.ecr.aws/supabase/postgres:17.12.0.006}"
+# Supabase's Postgres 17.12.0.006. Its three official registries serve the same
+# image; the digest means only that exact one can run, wherever it came from.
+DIGEST=sha256:1fe65f6411963e7aee04b9bbf4dbec784879cf179e447ca54b040454bb01e6a7
+REGISTRIES="${REGISTRIES:-public.ecr.aws ghcr.io docker.io}"
 NET="${DUMP_NETWORK:-host}"
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${OUT_DIR:-$PWD/out}"; mkdir -p "$out"
@@ -40,6 +43,17 @@ SOURCES="auth.users auth.identities auth.mfa_factors storage.buckets storage.obj
 
 # First, so a key this age can't use fails before any data is read.
 step="check the encryption key"; age -r "$AGE_RECIPIENT" -o /dev/null </dev/null
+
+# Before the dump, because registries sometimes refuse GitHub's shared machines.
+step="download the database tools (no registry answered)"; IMAGE=
+for wait in 0 15 45; do
+  sleep "$wait"
+  for registry in $REGISTRIES; do
+    if docker pull -q "$registry/supabase/postgres@$DIGEST"; then IMAGE="$registry/supabase/postgres@$DIGEST"; break 2; fi
+    say "  $registry didn't answer, trying the next"
+  done
+done
+[[ -n "$IMAGE" ]] || exit 1
 
 step="dump"; say "1/4 dump"
 {
