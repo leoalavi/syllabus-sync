@@ -112,6 +112,20 @@ E2E_BASE_URL=https://www.syllabus-sync.app npm run test:e2e -- e2e/public-and-gu
 
 By hand: sign in, add a deadline, reload, delete it. Open Sylla: it knows you're signed in. Sign out: Sylla is signed out too.
 
+### The information site's two repositories
+
+Since 28 Dec 2026 the founder has a fork, `leoalavi/syllabus-sync-info-site`, of Raouf's `Raoof128/syllabus-sync-info-site`. Raouf's stays the shared original. In the local folder (`syllabus-sync-info-site/`), `origin` is the fork, `upstream` is Raouf's, and `main` tracks the fork. The live site is still deployed by hand from that folder (`npm run cf:deploy`), so neither repository deploys anything by itself.
+
+Bring Raouf's changes into the fork before starting work:
+
+```bash
+git switch main && git fetch upstream && git merge --ff-only upstream/main && git push origin main
+```
+
+If `--ff-only` refuses, the two have diverged: run `git merge upstream/main` and resolve any conflicts. Never force-push. To send work to Raouf, push a branch to `origin` and open a pull request into `Raoof128/syllabus-sync-info-site`.
+
+**Keep Raouf's repository and its releases**: the Astronomy Open Night Android download links to a file there, and a fork doesn't copy releases.
+
 ## 5. Backups
 
 Encrypted, kept 90 days in the private repository `leoalavi/syllabus-sync-backups`, each proved by a test restore into a throwaway database before it's encrypted. They run on GitHub and Cloudflare, so **the founder's Mac can be off**. Full guide, including restoring: [`operations/backup-and-recovery.md`](operations/backup-and-recovery.md).
