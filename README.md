@@ -179,7 +179,7 @@ The current app is Macquarie-focused. Institution-specific adapters and broader 
 
 ### Maintainers
 
-This repository is Raouf Abedini's copy of the shared project. The upstream that the team deploys from is [leoalavi/syllabus-sync](https://github.com/leoalavi/syllabus-sync), which is why issue, security-report and clone links below point there. This copy carries the July–August 2026 backend security work (security test suites, migrations and audit records) merged onto the October 2026 trunk.
+This is the team's main repository, and the one production is deployed from. It includes the July–August 2026 backend security work (security test suites, migrations and audit records), merged onto the October 2026 trunk.
 
 | Name          | Role                                                            |
 | ------------- | --------------------------------------------------------------- |
@@ -188,12 +188,12 @@ This repository is Raouf Abedini's copy of the shared project. The upstream that
 
 ### Connected products and project boundaries
 
-| Name                          | Relationship                                           | Current status                                                            |
-| ----------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- |
-| **Syllabus Sync**             | Core academic planning and student-experience platform | Macquarie-focused web app under active development and validation         |
-| **Sylla**                     | Connected AI-assisted study layer                      | Separate app; optional configured link and shared-login setup             |
-| **Campus Navigation**         | Connected mobile wayfinding companion                  | Separate Flutter app with deep-link integration; under active development |
-| **Astronomy Open Night 2026** | Separate event project by the same team                | Not a Syllabus Sync product                                               |
+| Name                          | Relationship                                           | Current status                                                           |
+| ----------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------ |
+| **Syllabus Sync**             | Core academic planning and student-experience platform | Operational preview; Macquarie-focused web app                           |
+| **Sylla**                     | Connected AI-assisted study layer                      | Preview — Live AI Temporarily Disabled; separate app with shared sign-in |
+| **Campus Navigation**         | Connected mobile wayfinding companion                  | In Development — Public Release Pending; separate Flutter app            |
+| **Astronomy Open Night 2026** | Separate event project by the same team                | Not a Syllabus Sync product                                              |
 
 See the [public project information site](https://info.syllabus-sync.app) for the broader vision. Current features and future directions are deliberately separated in this README.
 
