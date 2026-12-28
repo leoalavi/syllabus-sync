@@ -1,6 +1,6 @@
 # Handover guide
 
-**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 23 December 2026: active development is closed and the products are in maintenance mode.
+**The one guide and the one checklist** for Syllabus Sync, Sylla and Campus Navigation. Anything older that disagrees with it is out of date. Final state, 28 December 2026: active development is closed and the products are in maintenance mode.
 
 This repository is public, so credentials, University correspondence and incident records are kept in a private folder on the founder's Mac (`.audit-2026-11/`, start with its `README.md`).
 
@@ -21,15 +21,15 @@ Everything runs on Cloudflare and Supabase. **Vercel is gone**: the projects wer
 
 Redirects are Cloudflare Redirect Rules (308, keep the path and query): `syllabus-sync.app` → `www`, and `leoalavi.dev`, `pouyaalavi.dev`, `www.pouyaalavi.dev` → `www.leoalavi.dev`. All four domains are registered with Cloudflare Registrar; their email is Cloudflare Email Routing (MX, SPF and DKIM in each zone), and Syllabus Sync's own email is sent by Resend from `send.syllabus-sync.app`.
 
-Addresses at `syllabus-sync.app` (Email Routing, forwarding only; nothing sends from them): `leo@` is the primary project address (added 20 Dec 2026) and `pouya@` is kept as a legacy alias. Both forward to `leo.alavi.dev@gmail.com` (verified destination; switched from `pouyaalavi1378@gmail.com` on 20 Dec 2026 and tested end to end from an outside Outlook sender). Gmail may file forwarded mail as spam until it is marked "Not spam". `raouf@` points at an address that was never verified, so it delivers nothing. The catch-all is off. Public contact pages, legal pages and the backup alert still use `leo@leoalavi.dev` (`APP_CONFIG.contactEmail` in `lib/config.ts`). Certificates are Cloudflare's and renew themselves.
+Addresses at `syllabus-sync.app` (Email Routing, forwarding only): `leo@` is the primary project address (added 20 Dec 2026) and `pouya@` is kept as a legacy alias. Both forward to `leo.alavi.dev@gmail.com` (verified destination; switched from `pouyaalavi1378@gmail.com` on 20 Dec 2026 and tested end to end from an outside Outlook sender). Gmail may file forwarded mail as spam until it is marked "Not spam". `raouf@` points at an address that was never verified, so it delivers nothing. The catch-all is off. Public contact pages, legal pages and the backup alert still use `leo@leoalavi.dev` (`APP_CONFIG.contactEmail` in `lib/config.ts`). Certificates are Cloudflare's and renew themselves.
 
 Deliberately off: registrations, live AI, visitor analytics, the University's map and content, Campus Navigation's store release, and automatic deployment (Workers Builds).
 
-**Versions on 23 Dec 2026**
+**Versions on 28 Dec 2026**
 
 | What                       | Version                                                     | Commit                                                                     |
 | -------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `syllabus-sync-production` | `f60558e6`                                                  | `syllabus-sync` `b394e9cb`                                                 |
+| `syllabus-sync-production` | `f0fe7896`                                                  | `syllabus-sync` `ea5bea13`                                                 |
 | `sylla-production`         | `75d37abe`                                                  | `Sylla` `24fd5d0`                                                          |
 | `syllabus-sync-info`       | `e92fbdd3`                                                  | `syllabus-sync-info-site` `130d7c8`                                        |
 | `astronomy-open-night`     | `120dbfb3` (web build 1.0.0+6)                              | `MQ-Astronomy-Open-Night-2026` `382e1dc`, deployed from the info-site repo |
@@ -37,7 +37,7 @@ Deliberately off: registrations, live AI, visitor analytics, the University's ma
 | Campus Navigation          | Edge Functions as deployed 8 Dec; app 1.0.0+1, not released | `campus-navigation` `463a0bf`                                              |
 | Review Workers             | Unchanged since 2 Dec                                       |                                                                            |
 
-To roll back any of these, deploy the version that was live before it (`npx wrangler versions list --name <worker>`, then `versions deploy <version>@100%`). Last good versions before the 23 Dec changes: `6ddb8d0e` (Syllabus Sync), `71017c0d` (Sylla), `0d6c30ff` (information site) and `d6f5fcbc` (portfolio). Never use portfolio `18a16887`: it returned errors on about 1 request in 8. Don't roll Astronomy Open Night back to `da937851`: it was a dashboard upload without the single-page fallback, so reloading an app page such as `/program` returned 404.
+To roll back any of these, deploy the version that was live before it (`npx wrangler versions list --name <worker>`, then `versions deploy <version>@100%`). Before the 28 Dec form fix, Syllabus Sync ran `206461d6`. Last good versions before the 23 Dec changes: `6ddb8d0e` (Syllabus Sync), `71017c0d` (Sylla), `0d6c30ff` (information site) and `d6f5fcbc` (portfolio). Never use portfolio `18a16887`: it returned errors on about 1 request in 8. Don't roll Astronomy Open Night back to `da937851`: it was a dashboard upload without the single-page fallback, so reloading an app page such as `/program` returned 404.
 
 **Page cache (portfolio and information site).** Their pages are prerendered and served from a static cache (`open-next.config.ts`). Before 23 Dec every visit re-rendered them, and bursts or cancelled requests could return 500 or 503. Deploy them only with `npm run cf:deploy`, which uploads the cache; plain `wrangler deploy` doesn't.
 
@@ -81,7 +81,7 @@ Not tested on the live site since the 11 Dec key change: a real sign-in (the las
 | Scheduled jobs, errors  | [Cloudflare](https://dash.cloudflare.com) → Workers → the Worker → Observability. Error type and place only, never students' text                                                                                                                                                                                                                                                                                            |
 | Security                | GitHub Dependabot and secret-scanning alerts on all three repositories                                                                                                                                                                                                                                                                                                                                                       |
 
-**Better Stack** (free plan, founder's account, email to the founder only) checks three pages every 3 minutes. `www.syllabus-sync.app/login` and `sylla.syllabus-sync.app` alert when they're unavailable. `www.syllabus-sync.app/api/health` alerts when the page **contains** `degraded`, because it answers 200 with that word when the database is down. Tested on 16 Dec: with the keyword briefly set to a word on the page (`healthy`), an incident opened within seconds and the email arrived; it was then set back to `degraded`. That incident is a test. If the whole site is down, the sign-in page monitor is the one that alerts.
+**Better Stack** (free plan, founder's account, email to the founder only) checks three pages every 3 minutes. `www.syllabus-sync.app/login` and `sylla.syllabus-sync.app` alert when they're unavailable. `www.syllabus-sync.app/api/health` alerts when the page **contains** `degraded`, because it answers 200 with that word when the database is down. Tested on 16 Dec: with the keyword briefly set to a word on the page (`healthy`), an incident opened within seconds and the email arrived; it was then set back to `degraded`. That incident is a test. Checked again on 28 Dec: all three were Up, the 16 Dec test was the health monitor's only incident, and a Better Stack test alert reached the founder's Gmail inbox. If the whole site is down, the sign-in page monitor is the one that alerts.
 
 **Sentry stays off** (founder's decision, 16 Dec 2026); Cloudflare Observability already records server errors. Both apps are built for it, with every event scrubbed (`lib/observability/sentry-scrub.ts`, `Sylla/components/monitoring`), but no project address (DSN) is saved or deployed. It's required before live AI or a public launch. To turn it on, create a Next.js project `syllabus-sync` and a Browser JavaScript project `sylla` on Sentry's free plan, turn on **Prevent Storing of IP Addresses** in each, and run `scripts/finish-monitoring.sh`.
 
@@ -120,7 +120,8 @@ Encrypted, kept 90 days in the private repository `leoalavi/syllabus-sync-backup
 
 **Evidence, December 2026**
 
-- **Newest checked, 22 Dec:** 33 accounts, 32 tables and 94 policies restored with 0 errors, encrypted, kept to 22 Mar 2027. On 23 Dec it was downloaded, its checksum matched GitHub's, the founder's key opened it, and it restored into a throwaway database with no network: the same counts, 0 errors, row-level security on all 32 tables. Every copy was then deleted.
+- **Newest checked, 28 Dec 03:12 UTC** (kept to 28 Mar 2027): downloaded, checksum matched GitHub's, the founder's key opened it, and it restored into a throwaway database with no network: 33 accounts, 32 tables, 94 policies, row-level security on all 32 tables, 0 errors. Good backups ran every day from 24 to 28 Dec.
+- **22 Dec:** 33 accounts, 32 tables and 94 policies restored with 0 errors, encrypted, kept to 22 Mar 2027. On 23 Dec it was downloaded, its checksum matched GitHub's, the founder's key opened it, and it restored into a throwaway database with no network: the same counts, 0 errors, row-level security on all 32 tables. Every copy was then deleted.
 - **Automatic (GitHub's schedule):** good backups on 10, 12, 13, 14 and 15 Dec, 20 to 32 hours apart.
 - **By hand:** 11 Dec, and 16 Dec at 10:35 UTC (started by the token test): 33 accounts, 32 tables and 94 policies restored with 0 errors, uploaded, kept to 16 Mar 2027, and reported to Syllabus Sync.
 - **Started by Syllabus Sync: verified 17 Dec 2026.** With the newest backup 22 hours old, the 10-minute job started the workflow at 08:40:29 UTC (`backup_last_dispatch`). GitHub's run began 3 seconds later and the backup succeeded at 08:41:54. Nothing was changed to trigger it. It started another on 19 Dec. GitHub shows the founder as the starter, because the token is the founder's.
@@ -220,10 +221,12 @@ Commit something to this repository at least every 60 days, or GitHub switches o
 
 ## 13. Founder's remaining steps
 
-1. **Live smoke test (10 min).** Sign in to Syllabus Sync with your password, add a deadline, reload, delete it. Open Sylla: it knows you're signed in. Sign out: Sylla is signed out too. Try **Continue with Google**. On your phone, with notifications on, a deadline due in 1 hour 5 minutes with a 1-hour reminder sends one notification within 10 minutes.
-2. **Copy the newest backup to the external SSD (2 min).** The drive wasn't connected on 23 Dec, so the copy there is unchecked. Follow "One copy on an external drive" in `operations/backup-and-recovery.md`: it downloads the newest backup and checks your key opens it. The 16 Dec copy (`syllabus-sync-20261216T103550Z.tar.age`) can then go.
-3. **Check the sender address (1 min).** Resend → Emails → the From column. If it shows `pouya@syllabus-sync.app`, run `npx wrangler secret put VERIFICATION_EMAIL_FROM --name syllabus-sync-production` with the account ID as in section 6, and enter `leo@syllabus-sync.app`. Anything else at `syllabus-sync.app` needs no change.
-4. **Glance at Better Stack (1 min).** Three monitors show Up, and alerts go to an inbox you read. Last checked 16 Dec.
+Checked on the live site on 28 Dec 2026: password sign-in; a test deadline added, reloaded, edited and deleted, with nothing left behind; sign-out; Sylla's panel in preview mode; the campus map. All reminder types are on in the founder's settings, but push is off in that browser and wasn't tested.
+
+1. **Google sign-in (2 min, only with an account created through Google).** On 28 Dec Google approved `leo.alavi.dev@gmail.com`, then Supabase refused it (`signup_disabled`): no Syllabus Sync account is linked to it and registrations are closed. That refusal is correct, but **a completed Google sign-in hasn't been seen since the 11 Dec key change**. Seven accounts use it.
+2. **SSD copy (2 min).** The founder copied the 28 Dec backup to the SSD; that copy wasn't checked. Add the recovery instructions beside it, then run the two checks in their `README.txt`.
+3. **Sender address: set, sending not proven.** `VERIFICATION_EMAIL_FROM` was set to `leo@syllabus-sync.app` on 28 Dec; its earlier value couldn't be read. Resend shows the domain verified. Only the overdue-backup alert uses it, and Resend shows no email sent in the 30 days before, so the first real alert will be the first proof. GitHub's own failure emails don't depend on it.
+4. **Optional:** a push reminder on a real phone. With notifications on, a deadline due in 1 hour 5 minutes with a 1-hour reminder sends one notification within 10 minutes.
 
 **Approvals, when ready:** privacy policy and terms (`legal/REVIEW_NOTES.md`; merge `legal/vercel-history-note` with them). Live AI, registrations and the store release wait for the University (sections 8 to 10).
 
