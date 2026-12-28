@@ -110,7 +110,7 @@ npm run cf:smoke -- https://www.syllabus-sync.app
 E2E_BASE_URL=https://www.syllabus-sync.app npm run test:e2e -- e2e/public-and-guards.spec.ts
 ```
 
-The manual part is in section 13, step 1.
+By hand: sign in, add a deadline, reload, delete it. Open Sylla: it knows you're signed in. Sign out: Sylla is signed out too.
 
 ## 5. Backups
 
